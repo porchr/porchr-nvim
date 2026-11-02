@@ -1,0 +1,99 @@
+# porchr-nvim
+
+> **2026-10-31 방향 변경.** 이 프로젝트는 원래 `claude-code-vim`이라는 이름의 Claude Code mod 모음이었다. 이제는 **porchr UI 클라이언트의 플러그인이자 기본 테마 중 하나**다. Claude Code mod는 쓰지 않는다.
+> 아래 "방향 (초안)"부터 끝까지는 옛 계획(Claude Code mod)의 조사 기록이다. 하려는 것(키 조작 방식)의 참고로만 남겨 둔다.
+> 전체 설계: `../porchr-meta/docs/` (porchr 공통 문서, 계획은 `env-overhaul-plan.md`)
+
+## 목적
+
+porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색만이 아니라 키맵, 모드, 레이아웃까지 바꾼다.
+
+**기본 플러그인 (2026-11-02, ADR-0011):** `porchr`를 설치하면 켜진 채로 깔린다. 그래서 porchr의 기본 조작은 nvim식이다. nvim 말고 다른 조작 플러그인이 생기면 처음 실행할 때 고르는 창을 띄운다.
+
+- **하는 것**: 모달 키 조작, `:` 명령줄, 모드가 보이는 상태 바, 대화 기록을 키보드로 탐색(`j`/`k`/`gg`/`G`, `/` 검색, 마크), leader 키 메뉴, LazyVim 플러그인 같은 패널(lazygit 같은 터미널 패인 포함).
+- **하지 않는 것**: 특정 에이전트 CLI(Claude Code 등)의 원래 UI를 고치는 것. 에이전트 작업을 nvim에서 실시간으로 보는 것(nvim ↔ 에이전트 브리지).
+
+## (옛 계획) 방향 — Claude Code mod 기준, 폐기
+
+1. **기본 vim 모드 위에 얹는다.** Claude Code에는 입력창용 vim 모드가 이미 있다(`/config` → Editor mode → vim). 입력창의 모달 편집은 새로 만들지 않고, 부족한 부분만 mod로 채운다.
+2. **빈 곳을 mod로 채운다.** 후보:
+   - 대화 기록 탐색: `j`/`k`/`gg`/`G`, `/` 검색, mark와 점프
+   - `:` 명령줄
+   - vim 스타일 상태 바(NORMAL/INSERT 등)
+   - leader 키 / which-key 스타일 메뉴
+   - LazyVim 플러그인을 참고한 패널(lazygit 스타일 git 패널, 파일 트리 등)
+3. **기존 커뮤니티 mod를 먼저 써 본다.** 겹치는 건 그대로 쓰거나 기여하고, 아무도 안 만든 것만 직접 구현한다.
+
+## 참고: 이미 있는 mod
+
+출처: [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods) `data/mods.json` (2026-10-22 기준, mod 6,750개). 전부 별 0~3개짜리 개인 프로젝트이고, 코드는 아직 안 읽어 봤다.
+
+| mod | 내용 | 설치 |
+|---|---|---|
+| thefuga/claude-x `vim` | `:` 명령줄. `:w`/`:e` 초안 저장·불러오기, `:q` 종료, `:<이름>` 슬래시 커맨드 실행, Tab 자동완성. `statusline`의 바 안에 그려짐 | `/plugin install vim --marketplace thefuga/claude-x` |
+| thefuga/claude-x `statusline` | vim 스타일 하단 상태 바(편집 모드, 권한 모드, 모델, git, 커서). 입력창 줄 번호 | `/plugin install statusline --marketplace thefuga/claude-x` |
+| AH-Merii/claude-plugins `vim-ux` | 기본 vim 모드에서 INSERT는 막대 커서, NORMAL/VISUAL은 블록 커서. Ctrl+C는 입력창만 비움 | `/plugin install vim-ux --marketplace AH-Merii/claude-plugins` |
+| DazzleML/claude-bookmarks | 대화 기록에 vim 스타일 mark, 점프, 읽던 위치 기억 | `/plugin install bookmarks --marketplace DazzleML/claude-bookmarks` |
+| Malkiz/claude-reply-comments `spikes/transcript-layouts` | 대화 기록 위에서 vim 커서 이동. 시험작이라 설치용 marketplace 파일 없음 | — |
+
+아직 아무도 안 만든 것: 대화 기록 `hjkl`/`gg`/`G` 스크롤(시험작 하나뿐), leader 키 / which-key.
+
+## mod로 바꿀 수 있는 UI 범위 (1차 조사)
+
+### 다시 그릴 수 있는 곳
+
+`ui.render` 훅으로 그릴 수 있는 곳은 15곳이다.
+
+- **대화 기록 행**: `UserMessage`, `AssistantMessage`, `ToolUse`, `ToolResult`, `ToolGroup`, `ToolProgress`, `CommandOutput`, `TurnDuration`, `InfoNotice`
+- **그 외 엔진 영역**: `Spinner`, `SessionMode`, `PromptHint`, `AskUserQuestion`(질문 대화상자 주변)
+- **mod가 직접 여는 곳**: `AbovePrompt`(프롬프트 위 띠), `Pane`(전체 화면 레이아웃에서는 옆에 붙는 패널, 일반 화면에서는 인라인)
+
+**바꿀 수 없는 곳**
+- 권한 확인 대화상자: 엔진만 그린다. mod는 `$.ui.notice`로 설명을 덧붙이는 정도만 할 수 있다.
+- 프롬프트 입력창 자체: 그릴 수 있는 곳 목록에 없다. `prompt.edit`으로 편집 내용을 가로채거나 바꿀 수만 있다.
+- 전체 레이아웃: 영역 배치를 바꾸거나 새 영역을 만드는 API는 못 찾았다.
+
+### 쓸 수 있는 요소 (터미널)
+
+`Box`, `Text`, `Button`, `Input`, `Select`, `Link`, `Code`(구문 강조, `format: 'diff'`), `Markdown`, `Raster`(색칠한 셀 그리드), `Image`, `Client`.
+
+- `Image`: kitty 그래픽 프로토콜을 쓴다(Ghostty 지원). tmux 안에서는 `allow-passthrough`와 `focus-events`를 켜야 하고, 바이트로 넘긴 이미지만 그려진다.
+- `Client`: mod 안에 따로 둔 "surface module"이 그 영역을 직접 그린다. raw 키(`onKey`), 마우스(`onPointer`), 타이머(`every`)를 받는다. 단, **키는 클릭으로 포커스를 받았을 때만** 들어오고, Esc를 누르면 포커스가 돌아간다.
+
+### 키 입력
+
+- **Button `hotkey`**: 글자나 숫자 하나. 그 패널이나 띠가 포커스를 쥐고 있을 때만 동작한다(ctrl+x tab, 클릭, `$.ui.open({ focus })`).
+- **Button `action`**: 엔진의 keybinding 액션 이름(예: `app:cycleDiffBase`)과 연결하면, 사용자가 그 액션에 묶어 둔 chord로 프롬프트에서도 누를 수 있다.
+- **`prompt.edit`**: 입력창에서 편집이 일어날 때마다 불리고, 누른 키 정보가 함께 온다. 편집을 바꾸거나 삼킬 수 있다. 다만 "편집으로 처리된 키"만 오기 때문에, Esc나 방향키처럼 편집이 아닌 키는 안 올 수 있다. 그래서 입력창 모달 편집을 mod로 다시 만드는 건 어려울 수 있다(확인 필요).
+- **대화 기록 스크롤**: `$.ui.scroll({ to: { requestId } })`로 특정 메시지까지 스크롤할 수 있다. 단, 사용자 입력에 응답하는 중일 때만 허용된다.
+- 프롬프트에서 아무 키(예: 맨 `j`)나 전역으로 가로채는 API는 못 찾았다.
+
+### 외부 프로그램
+
+- `$.process.run` / `$.process.spawn`: argv, cwd, env, stdin 문자열을 받는다. stdin은 한 번 쓰고 바로 닫힌다. **PTY는 없다.**
+- mod는 TS 모듈이고 Node나 DOM이 없다. 바깥과는 `$`로만 통한다.
+
+### lazygit 같은 LazyVim 플러그인을 옮길 수 있나
+
+| 방식 | 가능성 | 이유 |
+|---|---|---|
+| lazygit 바이너리를 패널 안에서 그대로 실행 | ✗ | PTY도 없고 터미널 에뮬레이터 요소도 없다. stdin을 계속 넣어 줄 수도 없다 |
+| nvim 플러그인(Lua)을 그대로 돌리기 | ✗ | 실행 환경이 다르다(TS 모듈, `$` API) |
+| 기능을 다시 구현(git CLI + Pane/Client) | ○ (작업량 큼) | `git status/diff/log`는 `$.process.run`으로, diff 표시는 `Code format:'diff'`로, 키 조작은 hotkey나 `Client onKey`로 처리 |
+| 슬래시 커맨드로 tmux 팝업 열기(`tmux display-popup -E lazygit`) | △ (확인 필요) | tmux 안에서만 된다. lazygit 자체는 Claude Code 밖에서 뜬다. 가장 현실적인 방법 |
+
+## 다음 세션에서 확인할 것
+
+- [ ] 목적과 방향을 다시 맞추고, 범위(MVP)를 정한다
+- [ ] 기본 vim 모드의 한계: 텍스트 오브젝트, visual 모드, 레지스터 등
+- [ ] `prompt.edit`에 Esc와 방향키가 오는지 → 입력창 자체에 모드를 만들 수 있는지
+- [ ] `Client onKey` 포커스를 클릭 말고 `$.ui.focus`나 `open({ focus })`로도 줄 수 있는지
+- [ ] Malkiz spike 코드 읽기: 대화 기록 위 커서를 어떻게 구현했는지
+- [ ] thefuga/claude-x 코드 읽기: `:` 명령줄을 어디에, 어떻게 그리는지
+- [ ] `tmux display-popup`으로 lazygit을 띄우는 커맨드 PoC
+
+## 개발 메모
+
+- mod 하나의 구조: `.claude-plugin/plugin.json`, `hooks/hooks.json`(`{ "modules": ["./register.tsx"] }`), `hooks/register.tsx`
+- 실행: `claude --plugin-dir <mod 폴더>`. 검사: `claude plugin validate <mod 폴더>`, `claude plugin test <mod 폴더>`
+- API 레퍼런스: `/plugin-authoring` 스킬을 불러오면 생기는 `claude-code.d.ts`(약 22,000줄). 이벤트 이름이나 요소 이름으로 grep해서 찾는다
