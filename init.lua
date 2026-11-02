@@ -38,6 +38,11 @@ p.keymap.set(n, "<CR>", "block.toggle")
 -- 엉뚱한 답이 될 수 있다 (porchr-meta/docs/p0-prototype.md 9장)
 p.keymap.set(n, "<leader>a", "ask.focus", "답 창")
 
+-- 여러 세션 (LazyVim의 버퍼 바꾸기 <leader>, · 파일 탐색 <leader>e 자리). 고르기 창이 열리면 모든 키를 고르기 창이 받는다
+p.keymap.set(n, "<leader>,", "session.pick", "세션 고르기")
+p.keymap.set(n, "<leader>e", "side.toggle", "곁 창")
+p.keymap.set(n, "<leader>j", "session.next_waiting", "답 대기 세션으로")
+
 -- 에이전트와 세션 (leader = Space)
 p.keymap.set(n, "<leader>c", "agent.cancel")
 p.keymap.set(n, "<leader>n", "session.new")
@@ -46,7 +51,7 @@ p.keymap.set(n, "<leader>q", "quit")
 
 -- insert에서 Enter는 보내기(내장 키맵 그대로). 보낸 뒤에도 insert에 남는다. Esc로 normal
 
--- 상태줄: 모드 │ 세션 상태 │ 로그인 │ 권한 모드 │ 문맥 │ 사용률 │ MCP 연결 중 │ 권한 대기 │ 연결
+-- 상태줄: 모드 │ 세션 상태 │ 로그인 │ 권한 모드 │ 문맥 │ 사용률 │ MCP 연결 중 │ 답 대기 │ 다른 세션 대기 │ 연결
 local function pct(v)
   if v == nil then return "?" end
   return string.format("%d%%", math.floor(v * 100 + 0.5))
@@ -67,6 +72,7 @@ p.statusline(function(s)
     local what = ({ permission = "권한 대기", plan = "계획 승인 대기", question = "질문 대기" })[s.ask_kind] or "답 대기"
     table.insert(parts, what .. " " .. s.pending .. " (Tab)")
   end
+  if s.waiting_others > 0 then table.insert(parts, "다른 세션 대기 " .. s.waiting_others .. " (Space j)") end
   if not s.connected then table.insert(parts, "코어 끊김 (Space r)") end
   return table.concat(parts, " │ ") .. " "
 end)
