@@ -33,9 +33,10 @@ p.keymap.set(n, "<C-u>", "block.page_up")
 p.keymap.set(n, "za", "block.toggle")
 p.keymap.set(n, "<CR>", "block.toggle")
 
--- 권한 요청 (기다리는 요청이 없으면 아무것도 안 한다). 선택 위젯은 porchr-ui 단계 1에서 온다
-p.keymap.set(n, "y", "permission.allow")
-p.keymap.set(n, "n", "permission.deny")
+-- 답 창 (권한 요청·질문·계획 승인): ↑↓·Ctrl+N/P·숫자·Enter·Esc는 porchr-ui가 이 키맵보다 먼저 받는다.
+-- 답 창에 있을 때 j/k(block.next/prev)는 답 줄을 옮긴다. y/n은 묶지 않는다: 한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서
+-- 엉뚱한 답이 될 수 있다 (porchr-meta/docs/p0-prototype.md 9장)
+p.keymap.set(n, "<leader>a", "ask.focus", "답 창")
 
 -- 에이전트와 세션 (leader = Space)
 p.keymap.set(n, "<leader>c", "agent.cancel")
@@ -62,7 +63,10 @@ p.statusline(function(s)
   if s.context then table.insert(parts, "문맥 " .. pct(s.context)) end
   if s.rate_limit then table.insert(parts, "5h " .. pct(s.rate_limit.five_hour) .. " 7d " .. pct(s.rate_limit.seven_day)) end
   if s.mcp_pending > 0 then table.insert(parts, "MCP 연결 중 " .. s.mcp_pending) end
-  if s.pending > 0 then table.insert(parts, "권한 대기 " .. s.pending .. "개 (y/n)") end
+  if s.pending > 0 then
+    local what = ({ permission = "권한 대기", plan = "계획 승인 대기", question = "질문 대기" })[s.ask_kind] or "답 대기"
+    table.insert(parts, what .. " " .. s.pending .. " (Tab)")
+  end
   if not s.connected then table.insert(parts, "코어 끊김 (Space r)") end
   return table.concat(parts, " │ ") .. " "
 end)
