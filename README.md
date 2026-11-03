@@ -20,7 +20,7 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
 - 끄기: 설정에 `[ui] plugins = []`, 또는 `porchr ui --no-plugins`. 플러그인이 없거나 고장 나면 porchr-ui 내장 키맵으로 돈다
 - 개발: `porchr ui --plugin <이 저장소 폴더>`로 설치된 것 대신 이 폴더를 읽는다
 - **답 창 (2026-11-02, P1 단계 1):** 권한 요청·질문·계획 승인의 답 창 키(↑↓·Ctrl+N/P·숫자·Enter·Esc)는 porchr-ui가 이 플러그인 키맵보다 먼저 받는다. 답 창에 있을 때 `j`/`k`는 답 줄을 옮긴다. `y`/`n`은 묶지 않는다 (한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서 엉뚱한 답이 될 수 있다). `Space aa`로 답 창에 간다
-- **키 (2026-11-03, P1 단계 4 묶음 A, LazyVim 관례):** `../porchr-meta/docs/ui-overhaul.md` 6장 키 표대로 묶는다. Space를 누르고 잠깐 있으면 which-key 창이 뜨고, 전체 키는 `Space sk`로 본다. 그래서 바닥 안내 줄은 끈다(`hintline = false`). porchr-ui 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다(`builtin_keys = false`). 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표)는 porchr-ui 것이 남는다
+- **키 (2026-11-03, P1 단계 4 묶음 A·B, LazyVim 관례):** `../porchr-meta/docs/ui-overhaul.md` 6장 키 표대로 묶는다. Space를 누르고 잠깐 있으면 which-key 창이 뜨고, 전체 키는 `Space sk`로 본다. 그래서 바닥 안내 줄은 끈다(`hintline = false`). porchr-ui 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다(`builtin_keys = false`). 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표)는 porchr-ui 것이 남는다
 
   | 키 | 동작 |
   |---|---|
@@ -30,10 +30,15 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   | `[b` / `]b` / `Space bb` | 이전·다음 세션(만든 순서) / 바로 전 세션 |
   | `Space fn` | 새 세션 |
   | `Space sk` / `Space n` | 키맵 목록 / 지난 알림 |
-  | `i` `a` / `Esc` | INSERT / NORMAL |
-  | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` `Enter` | 블록 이동 / 펼치기·접기 |
+  | `Ctrl+h/j/k/l` | 창 이동 (위에서부터 대화 → 답 창 → 입력창). 가장자리면 tmux 패인으로. NORMAL에서만 |
+  | `Space ui` | 입력창 켜기/끄기 (켜면 입력창으로) |
+  | `i` `a` (입력창에서) / `Esc` | INSERT / NORMAL. 본문(대화 창)에서 `i`·`a`는 아무것도 하지 않는다 |
+  | `Enter` | 대화 창: 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
+  | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` | 블록 이동 / 펼치기·접기 (대화 창에서) |
 
-  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). Ctrl+h/j/k/l 창 이동, `Space ui` 입력창 켜고 끄기는 묶음 B, 세션 트리 안 키는 묶음 C, `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다
+  NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 아래 상태줄은 없앴다.
+  **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다 (ADR-0017).
+  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). 세션 트리 안 키는 묶음 C, `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다
 - **플러그인 API는 P3까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## (옛 계획) 방향 — Claude Code mod 기준, 폐기

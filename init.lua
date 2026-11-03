@@ -17,7 +17,8 @@ p.opt.builtin_keys = false
 p.opt.hintline = false
 p.opt.timeoutlen = 300
 
-p.mode.define("normal", { label = "NORMAL", focus = "transcript", input = false, cursor = "block" })
+-- normal은 창을 옮기지 않는다: 입력창에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 창 사이는 Ctrl+h/j/k/l
+p.mode.define("normal", { label = "NORMAL", input = false, cursor = "block" })
 p.mode.define("insert", { label = "INSERT", focus = "input", input = true, cursor = "bar" })
 p.mode.set("normal")
 
@@ -25,11 +26,23 @@ local n, i = "normal", "insert"
 local map = p.keymap.set
 local group = p.keymap.group
 
--- 모드
-map(n, "i", "mode.insert", "입력")
-map(n, "a", "mode.insert", "입력")
+-- 모드: i·a는 입력창에서만 INSERT로 간다. 본문(대화 창)에서는 아무것도 하지 않는다 (읽기 전용 버퍼, ADR-0016)
+local function insert_here()
+  if p.state().focus == "input" then p.mode.set("insert") end
+end
+map(n, "i", insert_here, "입력 (입력창에서)")
+map(n, "a", insert_here, "입력 (입력창에서)")
 map(i, "<Esc>", "mode.normal", "NORMAL")
 -- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
+
+-- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
+-- 사용자 tmux의 is_vim에 porchr-ui가 있어야 키가 여기까지 온다 (ADR-0017). INSERT에서는 묶지 않는다 (Ctrl+h는 지우기)
+map(n, "<C-h>", "window.left", "왼쪽 창")
+map(n, "<C-j>", "window.down", "아래 창")
+map(n, "<C-k>", "window.up", "위 창")
+map(n, "<C-l>", "window.right", "오른쪽 창")
+group("<leader>u", "화면")
+map(n, "<leader>ui", "input.toggle", "입력창 켜기/끄기")
 
 -- 대화 기록: 블록 단위 (본문 vim 모드는 단계 4 묶음 D)
 map(n, "j", "block.next")
@@ -41,7 +54,10 @@ map(n, "G", "block.last")
 map(n, "<C-d>", "block.page_down")
 map(n, "<C-u>", "block.page_up")
 map(n, "za", "block.toggle")
-map(n, "<CR>", "block.toggle")
+-- Enter: 대화 창에서는 블록 펼치기/접기, 입력창(normal)에서는 보내기
+map(n, "<CR>", function()
+  if p.state().focus == "input" then p.action("prompt.submit") else p.action("block.toggle") end
+end, "펼치기/접기 · 입력창에서는 보내기")
 
 -- 에이전트 (LazyVim의 <leader>a = AI 묶음).
 -- 답 창(권한 요청·질문·계획 승인)은 ↑↓·Ctrl+N/P·숫자·Enter·Esc를 이 키맵보다 먼저 받는다.
@@ -74,32 +90,7 @@ map(n, "<leader>qq", "quit", "나가기")
 group("g", "가기")
 group("z", "접기")
 
--- 상태줄: 모드 │ 세션 상태 │ 로그인 │ 권한 모드 │ 문맥 │ 사용률 │ MCP 연결 중 │ 답 대기 │ 다른 세션 대기 │ 연결
--- (단계 4 묶음 B에서 대화 맨 아래의 에이전트 줄로 바뀐다)
-local function pct(v)
-  if v == nil then return "?" end
-  return string.format("%d%%", math.floor(v * 100 + 0.5))
-end
-
-p.statusline(function(s)
-  local parts = { " " .. (s.mode_label or "?"), s.session_state or "?" }
-  if s.login == "subscription" then
-    table.insert(parts, "구독")
-  elseif s.login then
-    table.insert(parts, s.login)
-  end
-  if s.permission_mode then table.insert(parts, "권한 " .. s.permission_mode) end
-  if s.context then table.insert(parts, "문맥 " .. pct(s.context)) end
-  if s.rate_limit then table.insert(parts, "5h " .. pct(s.rate_limit.five_hour) .. " 7d " .. pct(s.rate_limit.seven_day)) end
-  if s.mcp_pending > 0 then table.insert(parts, "MCP 연결 중 " .. s.mcp_pending) end
-  if s.pending > 0 then
-    local what = ({ permission = "권한 대기", plan = "계획 승인 대기", question = "질문 대기" })[s.ask_kind] or "답 대기"
-    table.insert(parts, what .. " " .. s.pending .. " (Space aa)")
-  end
-  if s.waiting_others > 0 then table.insert(parts, "다른 세션 대기 " .. s.waiting_others .. " (Space aj)") end
-  if not s.connected then table.insert(parts, "코어 끊김 (Space ar)") end
-  return table.concat(parts, " │ ") .. " "
-end)
+-- 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 문구를 바꾸려면 p.agentline(function(s) ... end)
 
 -- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase)
 p.on("turn_ended", function(ev)
