@@ -15,13 +15,26 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
 
 ## 기본 플러그인: 설치와 켜기 (2026-11-02)
 
-- 파일: `porchr-plugin.toml`(매니페스트: `name`, `version`, `api = 1`, `entry = "init.lua"`), `init.lua`
+- 파일: `porchr-plugin.toml`(매니페스트: `name`, `version`, `api = 2`, `entry = "init.lua"`), `init.lua`
 - **porchr 설치 스크립트가 깔고 켠다.** 설치 위치는 `~/.local/share/porchr/plugins/porchr-nvim/`이다 (`~/.config` 밖, ADR-0008). 설정 파일(`~/.config/porchr/config.toml`)에 `[ui] plugins`가 없으면 porchr-ui가 설치된 porchr-nvim을 켠다. 그래서 설치 스크립트가 `~/.config`에 쓰지 않는다
 - 끄기: 설정에 `[ui] plugins = []`, 또는 `porchr ui --no-plugins`. 플러그인이 없거나 고장 나면 porchr-ui 내장 키맵으로 돈다
 - 개발: `porchr ui --plugin <이 저장소 폴더>`로 설치된 것 대신 이 폴더를 읽는다
-- **답 창 (2026-11-02, P1 단계 1):** 권한 요청·질문·계획 승인의 답 창 키(↑↓·Ctrl+N/P·숫자·Enter·Esc)는 porchr-ui가 이 플러그인 키맵보다 먼저 받는다. 답 창에 있을 때 `j`/`k`는 답 줄을 옮긴다. `y`/`n`은 묶지 않는다 (한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서 엉뚱한 답이 될 수 있다). `Space a`로 답 창에 간다
-- **여러 세션 (P1 단계 3):** `Space ,` 세션 고르기(LazyVim 버퍼 바꾸기 자리), `Space e` 곁 창(LazyVim 탐색기 자리), `Space j` 답을 기다리는 다른 세션으로. 상태줄에 "다른 세션 대기 n"
-- **플러그인 API는 P3까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 1)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
+- **답 창 (2026-11-02, P1 단계 1):** 권한 요청·질문·계획 승인의 답 창 키(↑↓·Ctrl+N/P·숫자·Enter·Esc)는 porchr-ui가 이 플러그인 키맵보다 먼저 받는다. 답 창에 있을 때 `j`/`k`는 답 줄을 옮긴다. `y`/`n`은 묶지 않는다 (한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서 엉뚱한 답이 될 수 있다). `Space aa`로 답 창에 간다
+- **키 (2026-11-03, P1 단계 4 묶음 A, LazyVim 관례):** `../porchr-meta/docs/ui-overhaul.md` 6장 키 표대로 묶는다. Space를 누르고 잠깐 있으면 which-key 창이 뜨고, 전체 키는 `Space sk`로 본다. 그래서 바닥 안내 줄은 끈다(`hintline = false`). porchr-ui 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다(`builtin_keys = false`). 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표)는 porchr-ui 것이 남는다
+
+  | 키 | 동작 |
+  |---|---|
+  | `Space qq` | 나가기 |
+  | `Space aa` / `Space ac` / `Space aj` / `Space ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
+  | `Space ,` / `Space e` | 세션 고르기 / 세션 목록 |
+  | `[b` / `]b` / `Space bb` | 이전·다음 세션(만든 순서) / 바로 전 세션 |
+  | `Space fn` | 새 세션 |
+  | `Space sk` / `Space n` | 키맵 목록 / 지난 알림 |
+  | `i` `a` / `Esc` | INSERT / NORMAL |
+  | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` `Enter` | 블록 이동 / 펼치기·접기 |
+
+  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). Ctrl+h/j/k/l 창 이동, `Space ui` 입력창 켜고 끄기는 묶음 B, 세션 트리 안 키는 묶음 C, `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다
+- **플러그인 API는 P3까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## (옛 계획) 방향 — Claude Code mod 기준, 폐기
 

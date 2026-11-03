@@ -2,6 +2,6 @@
 name = "porchr-nvim"
 version = "0.1.0-dev.0"
 # 플러그인 API 버전. porchr-ui가 아는 버전과 다르면 읽지 않고 알린다. API는 P3까지 바뀔 수 있다 (ADR-0007)
-api = 1
+api = 2
 # 시작 파일 (이 폴더 안의 상대 경로)
 entry = "init.lua"
