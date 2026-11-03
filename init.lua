@@ -33,6 +33,8 @@ end
 map(n, "i", insert_here, "입력 (입력창에서)")
 map(n, "a", insert_here, "입력 (입력창에서)")
 map(i, "<Esc>", "mode.normal", "NORMAL")
+-- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
+map(i, "<C-c>", "mode.normal", "NORMAL")
 -- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
 
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.

@@ -32,7 +32,7 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   | `Space sk` / `Space n` | 키맵 목록 / 지난 알림 |
   | `Ctrl+h/j/k/l` | 창 이동 (위에서부터 대화 → 답 창 → 입력창). 가장자리면 tmux 패인으로. NORMAL에서만 |
   | `Space ui` | 입력창 켜기/끄기 (켜면 입력창으로) |
-  | `i` `a` (입력창에서) / `Esc` | INSERT / NORMAL. 본문(대화 창)에서 `i`·`a`는 아무것도 하지 않는다 |
+  | `i` `a` (입력창에서) / `Esc` `Ctrl+C` | INSERT / NORMAL. 본문(대화 창)에서 `i`·`a`는 아무것도 하지 않는다 |
   | `Enter` | 대화 창: 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
   | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` | 블록 이동 / 펼치기·접기 (대화 창에서) |
 
