@@ -26,8 +26,8 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   |---|---|
   | `Space qq` | 나가기 |
   | `Space aa` / `Space ac` / `Space aj` / `Space ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
-  | `Space ,` / `Space e` | 세션 고르기 / 세션 목록 |
-  | `[b` / `]b` / `Space bb` | 이전·다음 세션(만든 순서) / 바로 전 세션 |
+  | `Space ,` / `Space e` | 세션 고르기 / 세션 트리 (열면 트리로, 열려 있으면 닫기) |
+  | `[b` / `]b` / `Space bb` / `Space bd` | 이전·다음 세션(만든 순서) / 바로 전 세션 / 지금 세션 지우기 |
   | `Space fn` | 새 세션 |
   | `Space sk` / `Space n` | 키맵 목록 / 지난 알림 |
   | `Ctrl+h/j/k/l` | 창 이동 (위에서부터 대화 → 답 창 → 입력창). 가장자리면 tmux 패인으로. NORMAL에서만 |
@@ -35,10 +35,14 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   | `i` `a` (입력창에서) / `Esc` `Ctrl+C` | INSERT / NORMAL. 본문(대화 창)에서 `i`·`a`는 아무것도 하지 않는다 |
   | `Enter` | 대화 창: 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
   | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` | 블록 이동 / 펼치기·접기 (대화 창에서) |
+  | 트리에서: `j` `k` `gg` `G` / `Enter` | 줄 이동 / 그 세션으로 (포커스는 대화 쪽), 폴더 접기·펴기 |
+  | 트리에서: `a` / `d` / `q` | 커서 폴더에 새 세션 / 지우기 (확인 창: `y`·Enter, `n`·Esc) / 트리 닫기 |
+  | 트리에서: `V` → `j k gg G` → `Enter` / `d` / `Esc` | 여러 개 고르기: 범위 → 고르기·풀기(범위를 닫는다) / 고른 것 지우기 / 그만 |
 
+  트리 키는 창 전용 키맵(`{ win = "tree" }`)으로 묶었다. 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (nvim buffer-local, neo-tree `window.mappings`). Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 아래 상태줄은 없앴다.
   **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다 (ADR-0017).
-  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). 세션 트리 안 키는 묶음 C, `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다
+  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다
 - **플러그인 API는 P3까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## (옛 계획) 방향 — Claude Code mod 기준, 폐기

@@ -71,17 +71,35 @@ map(n, "<leader>ac", "agent.cancel", "턴 멈추기")
 map(n, "<leader>aj", "session.next_waiting", "답 대기 세션으로")
 map(n, "<leader>ar", "core.reconnect", "코어 다시 붙기")
 
--- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>e 탐색기, <leader>fn 새 파일)
+-- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", "세션 고르기")
-map(n, "<leader>e", "side.toggle", "세션 목록")
+map(n, "<leader>e", "tree.toggle", "세션 트리")
 group("[", "이전")
 group("]", "다음")
 map(n, "[b", "session.prev", "이전 세션")
 map(n, "]b", "session.next", "다음 세션")
 group("<leader>b", "세션")
 map(n, "<leader>bb", "session.other", "바로 전 세션")
+map(n, "<leader>bd", "session.delete", "세션 지우기")
 group("<leader>f", "새로 만들기")
 map(n, "<leader>fn", "session.new", "새 세션")
+
+-- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
+-- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동
+-- 여러 개 고르기: V로 범위를 시작하고 j k gg G로 늘린다. Enter는 범위(없으면 커서 줄)를 고르거나 풀고, d는 고른 것을 지운다
+local function tmap(keys, target, desc)
+  map(n, keys, target, { desc = desc, win = "tree" })
+end
+tmap("j", "tree.down", "아래")
+tmap("k", "tree.up", "위")
+tmap("gg", "tree.first", "맨 위")
+tmap("G", "tree.last", "맨 아래")
+tmap("<CR>", "tree.open", "열기 · 폴더 접기/펴기 · 고르기 중이면 고르기/풀기")
+tmap("a", "tree.new", "새 세션 (이 폴더)")
+tmap("d", "tree.delete", "지우기 (휴지통으로)")
+tmap("V", "tree.select", "여러 개 고르기")
+tmap("<Esc>", "tree.cancel", "고르기 그만")
+tmap("q", "tree.toggle", "트리 닫기")
 
 -- 찾기·알림·나가기
 group("<leader>s", "찾기")
