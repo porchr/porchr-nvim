@@ -35,11 +35,11 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   | `i` `a` (입력창에서) / `Esc` `Ctrl+C` | INSERT / NORMAL. 본문(대화 창)에서 `i`·`a`는 아무것도 하지 않는다 |
   | `Enter` | 대화 창: 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
   | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` | 블록 이동 / 펼치기·접기 (대화 창에서) |
-  | 트리에서: `j` `k` `gg` `G` / `Enter` | 줄 이동 / 그 세션으로 (포커스는 대화 쪽), 폴더 접기·펴기 |
-  | 트리에서: `a` / `d` / `q` | 커서 폴더에 새 세션 / 지우기 (확인 창: `y`·Enter, `n`·Esc) / 트리 닫기 |
+  | 트리에서: `j` `k` `↑` `↓` `gg` `G` `{` `}` / `Enter` | 줄 이동, 폴더 단위 이동 (숫자 접두: `3j`, `2}`, `5G`) / 그 세션으로 (포커스는 대화 쪽), 폴더 접기·펴기 |
+  | 트리에서: `a` / `d` / `q` / `?` | 커서 폴더에 새 세션 / 지우기 (확인 창: `y`·Enter, `n`·Esc) / 트리 닫기 / 이 창의 키 도움말 |
   | 트리에서: `V` → `j k gg G` → `Enter` / `d` / `Esc` | 여러 개 고르기: 범위 → 고르기·풀기(범위를 닫는다) / 고른 것 지우기 / 그만 |
 
-  트리 키는 창 전용 키맵(`{ win = "tree" }`)으로 묶었다. 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (nvim buffer-local, neo-tree `window.mappings`). Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
+  숫자 접두는 NORMAL 어디서나 된다 (대화 창에서도 `3j`는 세 블록). 트리 도움말(`?`)에는 기본 vim 이동을 빼 두었다 (`hidden = true`). 트리 키는 창 전용 키맵(`{ win = "tree" }`)으로 묶었다. 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (nvim buffer-local, neo-tree `window.mappings`). Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 아래 상태줄은 없앴다.
   **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다 (ADR-0017).
   한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다

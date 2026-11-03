@@ -85,21 +85,27 @@ group("<leader>f", "새로 만들기")
 map(n, "<leader>fn", "session.new", "새 세션")
 
 -- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
--- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동
+-- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동.
+-- 숫자 접두가 된다 (3j, 2}, 5G = 다섯째 줄). ?는 이 창의 키 도움말 (기본 vim 이동은 hidden으로 빼 둔다)
 -- 여러 개 고르기: V로 범위를 시작하고 j k gg G로 늘린다. Enter는 범위(없으면 커서 줄)를 고르거나 풀고, d는 고른 것을 지운다
-local function tmap(keys, target, desc)
-  map(n, keys, target, { desc = desc, win = "tree" })
+local function tmap(keys, target, desc, hidden)
+  map(n, keys, target, { desc = desc, win = "tree", hidden = hidden })
 end
-tmap("j", "tree.down", "아래")
-tmap("k", "tree.up", "위")
-tmap("gg", "tree.first", "맨 위")
-tmap("G", "tree.last", "맨 아래")
+tmap("j", "tree.down", "아래", true)
+tmap("k", "tree.up", "위", true)
+tmap("<Down>", "tree.down", "아래", true)
+tmap("<Up>", "tree.up", "위", true)
+tmap("gg", "tree.first", "맨 위", true)
+tmap("G", "tree.last", "맨 아래", true)
+tmap("{", "tree.prev_folder", "앞 폴더", true)
+tmap("}", "tree.next_folder", "다음 폴더", true)
 tmap("<CR>", "tree.open", "열기 · 폴더 접기/펴기 · 고르기 중이면 고르기/풀기")
 tmap("a", "tree.new", "새 세션 (이 폴더)")
-tmap("d", "tree.delete", "지우기 (휴지통으로)")
-tmap("V", "tree.select", "여러 개 고르기")
+tmap("d", "tree.delete", "지우기 (확인 창: y·Enter 예, n·Esc 아니오)")
+tmap("V", "tree.select", "여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)")
 tmap("<Esc>", "tree.cancel", "고르기 그만")
 tmap("q", "tree.toggle", "트리 닫기")
+tmap("?", "keymap.window", "이 도움말")
 
 -- 찾기·알림·나가기
 group("<leader>s", "찾기")
