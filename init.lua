@@ -131,12 +131,16 @@ map(nv, "`", "mark.jump", "마크 글자로 (+ a~z)")
 map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
 -- 자동완성 (P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋). 엔진은 porchr-ui (슬래시 명령 + 입력창·보낸 글·본문의 낱말).
--- 슬래시 명령은 입력 맨 앞 /에서 뜨고 첫 줄을 미리 고른다. 낱말은 두 글자부터 쓰는 대로 뜨고 미리 고르지 않는다 (Enter는 보내기).
+-- 슬래시 명령은 /에서 창이 뜨고(글 가운데는 스킬만) 첫 줄을 미리 고른다. 낱말은 두 글자부터 첫 후보를 흐리게 보이고 Tab으로 받는다.
+-- 낱말 창은 Ctrl+Space·Ctrl+N으로 열 때만 뜨고 미리 고르지 않는다 (Enter는 보내기).
 -- 메뉴가 열려 있을 때만 먹는 키는 win = "completion". 그 동작이 할 일이 없으면(고른 줄 없이 Enter 등) 원래 키로 간다 (blink fallback).
 -- 닫힌 메뉴는 Ctrl+Space로 열고 열린 메뉴는 Ctrl+Space로 닫는다. Ctrl+N도 연다 (vim INSERT의 Ctrl+N 낱말 완성. macOS에서 Ctrl+Space가 입력 소스 바꾸기일 수 있다).
--- Tab은 묶지 않는다 (LazyVim과 같다). 옵션: p.opt.completion = { auto_show = true, min_length = 2, docs = true }
+-- 옵션: p.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }
 map(i, "<C-Space>", "completion.show", "자동완성 열기")
 map(i, "<C-n>", "completion.show", "자동완성 열기")
+-- 흐린 글 받기: 낱말의 첫 후보(쓰는 대로 커서 뒤에 흐리게), 빈 입력창의 다음 질문 추천 (Claude Code와 같다, 사용자 결정 2026-11-04).
+-- 흐린 글이 없으면 Tab은 아무것도 하지 않는다 (LazyVim도 AI 흐린 글을 Tab으로 받는다)
+map(i, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
 for _, m in ipairs({
   -- Ctrl+Space는 열기·닫기를 오간다 (blink는 열린 메뉴에서 설명 창을 켜고 끄지만, 설명 창은 저절로 뜬다. 사용자 요청 2026-11-04)
   { "<C-Space>", "completion.hide", "자동완성 닫기" },
