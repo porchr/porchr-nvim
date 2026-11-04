@@ -21,6 +21,9 @@ p.opt.hintline = false
 p.opt.timeoutlen = 300
 -- y d c x는 시스템 클립보드에도 넣고, p는 시스템 클립보드에서 꺼낸다 (LazyVim의 clipboard=unnamedplus와 같다)
 p.opt.clipboard = "unnamedplus"
+-- 찾기: 소문자만 치면 대소문자를 가리지 않고, 대문자가 있으면 가린다 (LazyVim 기본). hlsearch·incsearch·wrapscan은 porchr-ui 기본(켬)
+p.opt.ignorecase = true
+p.opt.smartcase = true
 
 -- normal은 창을 옮기지 않는다: 입력창에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 창 사이는 Ctrl+h/j/k/l
 p.mode.define("normal", { label = "NORMAL", input = false, cursor = "block" })
@@ -101,6 +104,26 @@ map(vis, "d", "op.delete", "지우기")
 map(vis, "x", "op.delete", "지우기")
 map(vis, "c", "op.change", "바꾸기")
 map(vis, "y", "op.yank", "복사")
+
+-- 찾기 (묶음 D-3): 지금 창(대화 창·입력창)의 글. / ?는 머리줄 자리에 찾기 줄을 연다 (LazyVim noice bottom_search 자리).
+-- 치는 동안 찾은 곳으로 따라가고(Esc면 원래 자리로), 대화 창에서는 접힌 블록 안도 찾아서 편다. 찾은 곳 칠하기는 Esc로 끈다 (LazyVim과 같다)
+map(nv, "/", "search.forward", "찾기")
+map(nv, "?", "search.backward", "뒤로 찾기")
+map(nv, "n", "search.next", "다음 찾은 곳")
+map(nv, "N", "search.prev", "앞 찾은 곳")
+map(nv, "*", "search.word_forward", "커서 낱말 찾기")
+map(nv, "#", "search.word_backward", "커서 낱말 뒤로 찾기")
+map(n, "<Esc>", "search.clear", { desc = "찾은 곳 칠하기 끄기", hidden = true })
+-- 턴 점프·마크 (묶음 D-3, 대화 창에서 먹는다). 블록 { }가 vim 문단이면 턴은 한 단계 큰 절(section) [[ ]]다.
+-- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } [[ ]] 마크로 가기).
+-- ' `를 누르고 기다리면 which-key 창에 마크 목록이 뜬다
+map(nv, "]]", "turn.next", "다음 턴")
+map(nv, "[[", "turn.prev", "앞 턴 (턴 가운데면 그 턴 처음)")
+map(n, "m", "mark.set", "마크 두기 (+ a~z)")
+map(nv, "'", "mark.jump_line", "마크 줄로 (+ a~z, '' 뛰기 전)")
+map(nv, "`", "mark.jump", "마크 글자로 (+ a~z)")
+-- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
+map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
 -- 사용자 tmux의 is_vim에 porchr-ui가 있어야 키가 여기까지 온다 (ADR-0017). INSERT에서는 묶지 않는다 (Ctrl+h는 지우기)
