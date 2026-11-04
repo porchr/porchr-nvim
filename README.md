@@ -61,14 +61,14 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
 
   | 키 (INSERT) | 메뉴가 열려 있을 때 | 닫혀 있을 때 |
   |---|---|---|
-  | `Ctrl+Space` | 설명 창 켜기/끄기 | 열기 |
+  | `Ctrl+Space` | 닫기 | 열기 |
   | `Ctrl+N` `↓` / `Ctrl+P` `↑` | 다음·앞 후보 (고른 글을 미리 넣는다) | `Ctrl+N`은 열기, 나머지는 원래 키 |
   | `Enter` | 고른 후보 넣기 (고른 줄이 없으면 보내기) | 보내기 |
   | `Ctrl+Y` / `Ctrl+E` | 고르고 넣기 (고른 줄이 없으면 첫 줄) / 닫기 | — |
   | `Ctrl+F` `Ctrl+B` | 설명 창 아래·위로 | — |
   | `Esc` | 닫고 NORMAL로 | NORMAL로 |
 
-  `Tab`은 묶지 않는다 (LazyVim과 같다). 낱말 메뉴를 쓰는 대로 띄우지 않으려면 `porchr.opt.completion.auto_show = false` (그러면 `Ctrl+Space`·`Ctrl+N`으로만 연다)
+  `Tab`은 묶지 않는다 (LazyVim과 같다). blink는 열린 메뉴의 `Ctrl+Space`로 설명 창을 켜고 끄지만, 여기서는 닫기다 (설명 창은 고른 줄에 잠깐 머물면 저절로 뜬다. 사용자 요청 2026-11-04). 한글 입력 상태에서는 `Ctrl+N`·`Ctrl+P`가 Ctrl이 빠진 `ㅜ`·`ㅔ`로 와서(tmux 안) 후보를 옮기지 못한다. `↓`·`↑`를 쓴다. 낱말 메뉴를 쓰는 대로 띄우지 않으려면 `porchr.opt.completion.auto_show = false` (그러면 `Ctrl+Space`·`Ctrl+N`으로만 연다)
 - **테마·아이콘 (2026-11-04, 묶음 E):** 이 플러그인은 테마와 아이콘을 정하지 않는다. porchr-ui 기본은 `terminal` 테마(터미널 색을 따른다)와 `plain` 아이콘이다. 내장 테마는 `terminal`, `catppuccin-mocha`, `catppuccin-latte`이고, `~/.config/porchr/themes/*.toml`에 테마 파일을 두면 같이 고를 수 있다 (모양은 porchr-ui `src/theme.rs` 맨 위 주석, 예는 porchr-ui `themes/`). 늘 쓸 테마·아이콘은 설정 파일에 적는다:
 
   ```toml
