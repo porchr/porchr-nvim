@@ -58,6 +58,11 @@ for _, m in ipairs({
 }) do
   map(nv, m[1], m[2], { hidden = true })
 end
+-- 여러 줄 이동: { } 앞·다음 빈 줄(문단), Ctrl+d·Ctrl+u 반 화면 (보이는 곳도 같이. 대화 창에서는 블록 이동이 먼저다)
+map(nv, "{", "motion.paragraph_prev", "앞 빈 줄 (문단)")
+map(nv, "}", "motion.paragraph_next", "다음 빈 줄 (문단)")
+map(nv, "<C-d>", "scroll.half_down", "반 화면 아래")
+map(nv, "<C-u>", "scroll.half_up", "반 화면 위")
 -- 연산자 + 이동·텍스트 객체 (dw, ciw, yy). 같은 연산자를 두 번 누르면 줄 단위 (dd cc yy)
 map(n, "d", "op.delete", "지우기")
 map(n, "c", "op.change", "바꾸기")
