@@ -57,6 +57,18 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   **입력창 vim 편집 (2026-11-04, 묶음 D-1):** 엔진은 porchr-ui에 있고(ADR-0016) 여기서는 키만 묶는다. 연산자 뒤 텍스트 객체는 `operator` 키맵(nvim omap)에 묶는다. `clipboard = "unnamedplus"`라 `y` `d` `c` `x`는 시스템 클립보드에도 들어가고 `p`는 시스템 클립보드에서 꺼낸다 (LazyVim과 같다). 단어는 nvim처럼 글자 갈래로 나눈다 (`porchr를`은 두 단어, `W`는 하나).
   **본문 읽기 전용 버퍼 (2026-11-04, 묶음 D-2):** 대화 창에 글자 커서가 생겼다. 들어가면 맨 아래 줄(기억한 자리가 화면에 보이면 그 자리)이고, 커서가 맨 아래 줄이면 새 글을 따라간다. 커서 위아래에 4줄을 남기고 스크롤한다
   **찾기·턴 점프·마크·`$EDITOR` (2026-11-04, 묶음 D-3):** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]` `m` `'`는 입력창에서는 아무것도 하지 않는다 (`m` `'` 다음 글자는 먹는다)
+- **자동완성 (2026-11-04, P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋):** 엔진은 porchr-ui, 여기서는 키만 묶는다. 슬래시 명령은 입력 맨 앞 `/`에서 뜨고(이름·별칭으로 거른다, 첫 줄을 미리 고른다, 오른쪽에 설명 창), 고르면 `/이름 `까지 넣고 보내지 않는다 (인자 힌트가 입력창에 흐리게 보인다). 낱말(입력창 > 이 세션에서 보낸 글 > 본문)은 두 글자부터 쓰는 대로 뜨고 미리 고르지 않는다. 메뉴가 열려 있을 때만 먹는 키는 `{ win = "completion" }`으로 묶었다. 할 일이 없으면 원래 키로 간다 (blink `fallback`: 고른 줄이 없으면 Enter는 보내기)
+
+  | 키 (INSERT) | 메뉴가 열려 있을 때 | 닫혀 있을 때 |
+  |---|---|---|
+  | `Ctrl+Space` | 설명 창 켜기/끄기 | 열기 |
+  | `Ctrl+N` `↓` / `Ctrl+P` `↑` | 다음·앞 후보 (고른 글을 미리 넣는다) | `Ctrl+N`은 열기, 나머지는 원래 키 |
+  | `Enter` | 고른 후보 넣기 (고른 줄이 없으면 보내기) | 보내기 |
+  | `Ctrl+Y` / `Ctrl+E` | 고르고 넣기 (고른 줄이 없으면 첫 줄) / 닫기 | — |
+  | `Ctrl+F` `Ctrl+B` | 설명 창 아래·위로 | — |
+  | `Esc` | 닫고 NORMAL로 | NORMAL로 |
+
+  `Tab`은 묶지 않는다 (LazyVim과 같다). 낱말 메뉴를 쓰는 대로 띄우지 않으려면 `porchr.opt.completion.auto_show = false` (그러면 `Ctrl+Space`·`Ctrl+N`으로만 연다)
 - **테마·아이콘 (2026-11-04, 묶음 E):** 이 플러그인은 테마와 아이콘을 정하지 않는다. porchr-ui 기본은 `terminal` 테마(터미널 색을 따른다)와 `plain` 아이콘이다. 내장 테마는 `terminal`, `catppuccin-mocha`, `catppuccin-latte`이고, `~/.config/porchr/themes/*.toml`에 테마 파일을 두면 같이 고를 수 있다 (모양은 porchr-ui `src/theme.rs` 맨 위 주석, 예는 porchr-ui `themes/`). 늘 쓸 테마·아이콘은 설정 파일에 적는다:
 
   ```toml

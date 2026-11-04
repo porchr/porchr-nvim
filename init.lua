@@ -130,6 +130,28 @@ map(nv, "`", "mark.jump", "마크 글자로 (+ a~z)")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
 map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
+-- 자동완성 (P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋). 엔진은 porchr-ui (슬래시 명령 + 입력창·보낸 글·본문의 낱말).
+-- 슬래시 명령은 입력 맨 앞 /에서 뜨고 첫 줄을 미리 고른다. 낱말은 두 글자부터 쓰는 대로 뜨고 미리 고르지 않는다 (Enter는 보내기).
+-- 메뉴가 열려 있을 때만 먹는 키는 win = "completion". 그 동작이 할 일이 없으면(고른 줄 없이 Enter 등) 원래 키로 간다 (blink fallback).
+-- 닫힌 메뉴는 Ctrl+Space로 연다. Ctrl+N도 연다 (vim INSERT의 Ctrl+N 낱말 완성. macOS에서 Ctrl+Space가 입력 소스 바꾸기일 수 있다).
+-- Tab은 묶지 않는다 (LazyVim과 같다). 옵션: p.opt.completion = { auto_show = true, min_length = 2, docs = true }
+map(i, "<C-Space>", "completion.show", "자동완성 열기")
+map(i, "<C-n>", "completion.show", "자동완성 열기")
+for _, m in ipairs({
+  { "<C-Space>", "completion.docs", "설명 창 켜기/끄기" },
+  { "<C-e>", "completion.hide", "자동완성 닫기" },
+  { "<CR>", "completion.accept", "고른 후보 넣기 (없으면 보내기)" },
+  { "<C-y>", "completion.select_and_accept", "고르고 넣기" },
+  { "<C-n>", "completion.next", "다음 후보" },
+  { "<C-p>", "completion.prev", "앞 후보" },
+  { "<Down>", "completion.next", "다음 후보" },
+  { "<Up>", "completion.prev", "앞 후보" },
+  { "<C-f>", "completion.docs_down", "설명 아래로" },
+  { "<C-b>", "completion.docs_up", "설명 위로" },
+}) do
+  map(i, m[1], m[2], { desc = m[3], win = "completion" })
+end
+
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
 -- 사용자 tmux의 is_vim에 porchr-ui가 있어야 키가 여기까지 온다 (ADR-0017). INSERT에서는 묶지 않는다 (Ctrl+h는 지우기)
 map(n, "<C-h>", "window.left", "왼쪽 창")
