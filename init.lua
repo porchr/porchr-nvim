@@ -5,7 +5,8 @@
 -- 키는 LazyVim 관례를 따른다 (porchr-meta/docs/ui-overhaul.md 6장). leader(Space)를 누르고 잠깐 있으면 which-key 창이 뜨고,
 -- 전체 키는 Space sk로 본다. 그래서 바닥 안내 줄은 끈다.
 -- 입력창은 vim처럼 편집한다 (묶음 D): normal·insert·visual, 이동·연산자·텍스트 객체·붙이기·실행 취소. 엔진은 porchr-ui(Rust),
--- 여기서는 키만 묶는다 (ADR-0016). 대화 창·트리·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
+-- 여기서는 키만 묶는다 (ADR-0016). 대화 창(본문)은 읽기 전용 버퍼다 (묶음 D-2): 글자 커서로 같은 이동을 쓰고, v V y로 고르고 복사한다.
+-- 트리·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
 -- 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다. 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표 등)는 porchr-ui 것이 남는다.
 -- 키 제약: F키를 쓰지 않는다. Option+숫자는 AeroSpace가 쓴다.
 
@@ -36,7 +37,7 @@ local o = "operator"
 local map = p.keymap.set
 local group = p.keymap.group
 
--- INSERT로: 편집 동작은 입력창에서만 먹는다. 본문(대화 창)에서 i·a는 아무것도 하지 않는다 (읽기 전용 버퍼, ADR-0016)
+-- INSERT로: 편집 동작은 입력창에서만 먹는다. 본문(대화 창)은 읽기 전용이라 i a o p x d c u 등은 아무것도 하지 않는다 (ADR-0016)
 map(n, "i", "edit.insert", "여기서 입력")
 map(n, "a", "edit.append", "뒤에서 입력")
 map(n, "I", "edit.insert_start", "줄 첫 글자에서 입력")
@@ -48,7 +49,8 @@ map(i, "<Esc>", "mode.normal", "NORMAL")
 map(i, "<C-c>", "mode.normal", "NORMAL")
 -- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
 
--- 입력창 vim 편집 (묶음 D). 이동은 normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다
+-- vim 이동 (묶음 D). normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다.
+-- 입력창과 대화 창이 같은 키를 쓴다. 대화 창에서 j k(숫자 없는 gg G도)는 화면 줄 단위다 (LazyVim의 j → gj와 같다)
 for _, m in ipairs({
   { "h", "motion.left" }, { "l", "motion.right" }, { "j", "motion.down" }, { "k", "motion.up" },
   { "w", "motion.word_next" }, { "b", "motion.word_prev" }, { "e", "motion.word_end" },
@@ -58,12 +60,12 @@ for _, m in ipairs({
 }) do
   map(nv, m[1], m[2], { hidden = true })
 end
--- 여러 줄 이동: { } 앞·다음 빈 줄(문단), Ctrl+d·Ctrl+u 반 화면 (보이는 곳도 같이. 대화 창에서는 블록 이동이 먼저다)
+-- 여러 줄 이동: { } 앞·다음 빈 줄(문단, 대화 창에서는 블록), Ctrl+d·Ctrl+u 반 화면 (보이는 곳도 같이)
 map(nv, "{", "motion.paragraph_prev", "앞 빈 줄 (문단)")
 map(nv, "}", "motion.paragraph_next", "다음 빈 줄 (문단)")
 map(nv, "<C-d>", "scroll.half_down", "반 화면 아래")
 map(nv, "<C-u>", "scroll.half_up", "반 화면 위")
--- 연산자 + 이동·텍스트 객체 (dw, ciw, yy). 같은 연산자를 두 번 누르면 줄 단위 (dd cc yy)
+-- 연산자 + 이동·텍스트 객체 (dw, ciw, yy). 같은 연산자를 두 번 누르면 줄 단위 (dd cc yy). 대화 창에서는 y만 먹는다
 map(n, "d", "op.delete", "지우기")
 map(n, "c", "op.change", "바꾸기")
 map(n, "y", "op.yank", "복사")
@@ -77,10 +79,11 @@ map(n, "p", "edit.paste_after")
 map(n, "P", "edit.paste_before")
 map(n, "u", "edit.undo")
 map(n, "<C-r>", "edit.redo")
--- visual: v는 글자, V는 줄. 입력창에서만 (대화 창의 visual은 묶음 D-2)
+-- visual: v는 글자, V는 줄. 입력창과 대화 창에서 (대화 창에서는 y로 복사만)
 local function visual(mode)
   return function()
-    if p.state().focus == "input" then p.mode.set(mode) end
+    local f = p.state().focus
+    if f == "input" or f == "transcript" then p.mode.set(mode) end
   end
 end
 map(n, "v", visual(v), "고르기 (글자)")
@@ -108,19 +111,16 @@ map(n, "<C-l>", "window.right", "오른쪽 창")
 group("<leader>u", "화면")
 map(n, "<leader>ui", "input.toggle", "입력창 켜기/끄기")
 
--- 대화 기록: 블록 단위. 대화 창에서만 먹는 키다 (win = "transcript", 본문 vim 모드는 묶음 D-2)
-local function cmap(keys, target, desc, hidden)
-  map(n, keys, target, { desc = desc, win = "transcript", hidden = hidden })
+-- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
+-- { }는 앞·다음 블록 처음으로 (블록 가운데에서 {는 그 블록 처음으로, 숫자 접두가 된다. visual에서는 고른 범위를 늘린다),
+-- za·Enter는 커서가 있는 블록 펼치기/접기, Y는 그 블록의 원문 복사 (에이전트 글은 Markdown, 도구는 명령과 결과 전체)
+local function cmap(modes, keys, target, desc)
+  map(modes, keys, target, { desc = desc, win = "transcript" })
 end
-cmap("j", "block.next", "아래 블록", true)
-cmap("k", "block.prev", "위 블록", true)
-cmap("gg", "block.first", "처음", true)
-cmap("G", "block.last", "끝", true)
-cmap("}", "block.next", "아래 블록")
-cmap("{", "block.prev", "위 블록")
-cmap("<C-d>", "block.page_down", "아래로 5")
-cmap("<C-u>", "block.page_up", "위로 5")
-cmap("za", "block.toggle", "펼치기/접기")
+cmap(nv, "}", "block.next", "다음 블록")
+cmap(nv, "{", "block.prev", "앞 블록 (블록 가운데면 그 블록 처음)")
+cmap(n, "za", "block.toggle", "펼치기/접기")
+cmap(n, "Y", "block.yank", "블록 원문 복사")
 -- 답 창: j k는 답 줄을 옮긴다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
 map(n, "j", "block.next", { desc = "아래 답", win = "permission", hidden = true })
 map(n, "k", "block.prev", { desc = "위 답", win = "permission", hidden = true })
