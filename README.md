@@ -32,9 +32,13 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   | `Space sk` / `Space n` | 키맵 목록 / 지난 알림 |
   | `Ctrl+h/j/k/l` | 창 이동 (위에서부터 대화 → 답 창 → 입력창). 가장자리면 tmux 패인으로. NORMAL에서만 |
   | `Space ui` | 입력창 켜기/끄기 (켜면 입력창으로) |
-  | `i` `a` (입력창에서) / `Esc` `Ctrl+C` | INSERT / NORMAL. 본문(대화 창)에서 `i`·`a`는 아무것도 하지 않는다 |
+  | `i` `a` `I` `A` `o` `O` (입력창에서) / `Esc` `Ctrl+C` | INSERT (여기서·뒤에서·줄 첫 글자·줄 끝·아래 줄·위 줄) / NORMAL. 본문(대화 창)에서는 아무것도 하지 않는다 |
   | `Enter` | 대화 창: 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
-  | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` | 블록 이동 / 펼치기·접기 (대화 창에서) |
+  | 입력창: `h l j k w b e W B E 0 ^ $ gg G` | 이동 (숫자 접두: `3w`, `10l`, `5G` = 다섯째 줄). 화살표·Home·End도 이동 |
+  | 입력창: `d` `c` `y` + 이동·`iw`·`aw`, `dd` `cc` `yy` | 지우기·바꾸기·복사 (`d2w` = `2dw`). 누르는 중인 키는 입력창 제목에 (`· d2`) |
+  | 입력창: `x` `X` `D` `C` / `p` `P` / `u` `Ctrl+r` | 글자 지우기 / 붙이기 / 실행 취소·다시 하기 (INSERT 하나가 실행 취소 한 번) |
+  | 입력창: `v` `V` → 이동·`iw`·`aw`·`o` → `d` `x` `c` `y` / `Esc` | 글자·줄로 고르고 지우기·바꾸기·복사 / 그만 |
+  | `j` `k` `{` `}` `gg` `G` `Ctrl+d` `Ctrl+u` / `za` | 블록 이동 / 펼치기·접기 (대화 창 전용 키, `win = "transcript"`) |
   | 트리에서: `j` `k` `↑` `↓` `gg` `G` `{` `}` / `Enter` | 줄 이동, 폴더 단위 이동 (숫자 접두: `3j`, `2}`, `5G`) / 그 세션으로 (포커스는 대화 쪽), 폴더 접기·펴기 |
   | 트리에서: `a` / `d` / `q` / `?` | 커서 폴더에 새 세션 / 지우기 (확인 창: `y`·Enter, `n`·Esc) / 트리 닫기 / 이 창의 키 도움말 |
   | 트리에서: `V` → `j k gg G` → `Enter` / `d` / `Esc` | 여러 개 고르기: 범위 → 고르기·풀기(범위를 닫는다) / 고른 것 지우기 / 그만 |
@@ -42,7 +46,8 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   숫자 접두는 NORMAL 어디서나 된다 (대화 창에서도 `3j`는 세 블록). 트리 도움말(`?`)에는 기본 vim 이동을 빼 두었다 (`hidden = true`). 트리 키는 창 전용 키맵(`{ win = "tree" }`)으로 묶었다. 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (nvim buffer-local, neo-tree `window.mappings`). Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 아래 상태줄은 없앴다.
   **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다 (ADR-0017).
-  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `hangul_keys`). `/` 찾기와 본문 vim 모드는 묶음 D, `Space uC` 테마는 묶음 E에서 더한다
+  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `ㅇㅇ` = `dd`, `hangul_keys`. Shift 글자 `A` `I` `D` 등은 한글 상태에서 소문자가 된다).
+  **입력창 vim 편집 (2026-11-04, 묶음 D-1):** 엔진은 porchr-ui에 있고(ADR-0016) 여기서는 키만 묶는다. 연산자 뒤 텍스트 객체는 `operator` 키맵(nvim omap)에 묶는다. `clipboard = "unnamedplus"`라 `y` `d` `c` `x`는 시스템 클립보드에도 들어가고 `p`는 시스템 클립보드에서 꺼낸다 (LazyVim과 같다). 단어는 nvim처럼 글자 갈래로 나눈다 (`porchr를`은 두 단어, `W`는 하나). 본문 vim 모드·`/` 찾기·턴 점프는 묶음 D-2·D-3, `Space uC` 테마는 묶음 E에서 더한다
 - **플러그인 API는 P3까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## (옛 계획) 방향 — Claude Code mod 기준, 폐기

@@ -4,6 +4,8 @@
 -- API: porchr-ui/src/plugin.rs 맨 위 주석 (플러그인 API 2, P3까지 바뀔 수 있다).
 -- 키는 LazyVim 관례를 따른다 (porchr-meta/docs/ui-overhaul.md 6장). leader(Space)를 누르고 잠깐 있으면 which-key 창이 뜨고,
 -- 전체 키는 Space sk로 본다. 그래서 바닥 안내 줄은 끈다.
+-- 입력창은 vim처럼 편집한다 (묶음 D): normal·insert·visual, 이동·연산자·텍스트 객체·붙이기·실행 취소. 엔진은 porchr-ui(Rust),
+-- 여기서는 키만 묶는다 (ADR-0016). 대화 창·트리·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
 -- 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다. 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표 등)는 porchr-ui 것이 남는다.
 -- 키 제약: F키를 쓰지 않는다. Option+숫자는 AeroSpace가 쓴다.
 
@@ -16,26 +18,81 @@ p.opt.hangul_keys = true
 p.opt.builtin_keys = false
 p.opt.hintline = false
 p.opt.timeoutlen = 300
+-- y d c x는 시스템 클립보드에도 넣고, p는 시스템 클립보드에서 꺼낸다 (LazyVim의 clipboard=unnamedplus와 같다)
+p.opt.clipboard = "unnamedplus"
 
 -- normal은 창을 옮기지 않는다: 입력창에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 창 사이는 Ctrl+h/j/k/l
 p.mode.define("normal", { label = "NORMAL", input = false, cursor = "block" })
 p.mode.define("insert", { label = "INSERT", focus = "input", input = true, cursor = "bar" })
+p.mode.define("visual", { label = "VISUAL", visual = "char", cursor = "block" })
+p.mode.define("vline", { label = "V-LINE", visual = "line", cursor = "block" })
 p.mode.set("normal")
 
-local n, i = "normal", "insert"
+local n, i, v, vl = "normal", "insert", "visual", "vline"
+local vis = { v, vl }
+local nv = { n, v, vl }
+-- 연산자(d c y) 뒤에 먼저 찾는 키맵 (nvim의 omap). 이동 키는 normal 것을 그대로 쓴다
+local o = "operator"
 local map = p.keymap.set
 local group = p.keymap.group
 
--- 모드: i·a는 입력창에서만 INSERT로 간다. 본문(대화 창)에서는 아무것도 하지 않는다 (읽기 전용 버퍼, ADR-0016)
-local function insert_here()
-  if p.state().focus == "input" then p.mode.set("insert") end
-end
-map(n, "i", insert_here, "입력 (입력창에서)")
-map(n, "a", insert_here, "입력 (입력창에서)")
+-- INSERT로: 편집 동작은 입력창에서만 먹는다. 본문(대화 창)에서 i·a는 아무것도 하지 않는다 (읽기 전용 버퍼, ADR-0016)
+map(n, "i", "edit.insert", "여기서 입력")
+map(n, "a", "edit.append", "뒤에서 입력")
+map(n, "I", "edit.insert_start", "줄 첫 글자에서 입력")
+map(n, "A", "edit.append_end", "줄 끝에서 입력")
+map(n, "o", "edit.open_below", "아래에 줄 열기")
+map(n, "O", "edit.open_above", "위에 줄 열기")
 map(i, "<Esc>", "mode.normal", "NORMAL")
 -- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
 map(i, "<C-c>", "mode.normal", "NORMAL")
 -- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
+
+-- 입력창 vim 편집 (묶음 D). 이동은 normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다
+for _, m in ipairs({
+  { "h", "motion.left" }, { "l", "motion.right" }, { "j", "motion.down" }, { "k", "motion.up" },
+  { "w", "motion.word_next" }, { "b", "motion.word_prev" }, { "e", "motion.word_end" },
+  { "W", "motion.WORD_next" }, { "B", "motion.WORD_prev" }, { "E", "motion.WORD_end" },
+  { "0", "motion.line_start" }, { "^", "motion.first_char" }, { "$", "motion.line_end" },
+  { "gg", "motion.first_line" }, { "G", "motion.last_line" },
+}) do
+  map(nv, m[1], m[2], { hidden = true })
+end
+-- 연산자 + 이동·텍스트 객체 (dw, ciw, yy). 같은 연산자를 두 번 누르면 줄 단위 (dd cc yy)
+map(n, "d", "op.delete", "지우기")
+map(n, "c", "op.change", "바꾸기")
+map(n, "y", "op.yank", "복사")
+map(o, "iw", "textobj.inner_word")
+map(o, "aw", "textobj.a_word")
+map(n, "x", "edit.delete_char")
+map(n, "X", "edit.delete_char_back")
+map(n, "D", "edit.delete_to_end")
+map(n, "C", "edit.change_to_end")
+map(n, "p", "edit.paste_after")
+map(n, "P", "edit.paste_before")
+map(n, "u", "edit.undo")
+map(n, "<C-r>", "edit.redo")
+-- visual: v는 글자, V는 줄. 입력창에서만 (대화 창의 visual은 묶음 D-2)
+local function visual(mode)
+  return function()
+    if p.state().focus == "input" then p.mode.set(mode) end
+  end
+end
+map(n, "v", visual(v), "고르기 (글자)")
+map(n, "V", visual(vl), "고르기 (줄)")
+map(v, "v", "mode.normal", "고르기 그만")
+map(v, "V", "mode.vline", "줄로 고르기")
+map(vl, "V", "mode.normal", "고르기 그만")
+map(vl, "v", "mode.visual", "글자로 고르기")
+map(vis, "<Esc>", "mode.normal", "고르기 그만")
+map(vis, "<C-c>", "mode.normal", "고르기 그만")
+map(vis, "o", "visual.swap")
+map(vis, "iw", "textobj.inner_word")
+map(vis, "aw", "textobj.a_word")
+map(vis, "d", "op.delete", "지우기")
+map(vis, "x", "op.delete", "지우기")
+map(vis, "c", "op.change", "바꾸기")
+map(vis, "y", "op.yank", "복사")
 
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
 -- 사용자 tmux의 is_vim에 porchr-ui가 있어야 키가 여기까지 온다 (ADR-0017). INSERT에서는 묶지 않는다 (Ctrl+h는 지우기)
@@ -46,16 +103,22 @@ map(n, "<C-l>", "window.right", "오른쪽 창")
 group("<leader>u", "화면")
 map(n, "<leader>ui", "input.toggle", "입력창 켜기/끄기")
 
--- 대화 기록: 블록 단위 (본문 vim 모드는 단계 4 묶음 D)
-map(n, "j", "block.next")
-map(n, "k", "block.prev")
-map(n, "}", "block.next")
-map(n, "{", "block.prev")
-map(n, "gg", "block.first")
-map(n, "G", "block.last")
-map(n, "<C-d>", "block.page_down")
-map(n, "<C-u>", "block.page_up")
-map(n, "za", "block.toggle")
+-- 대화 기록: 블록 단위. 대화 창에서만 먹는 키다 (win = "transcript", 본문 vim 모드는 묶음 D-2)
+local function cmap(keys, target, desc, hidden)
+  map(n, keys, target, { desc = desc, win = "transcript", hidden = hidden })
+end
+cmap("j", "block.next", "아래 블록", true)
+cmap("k", "block.prev", "위 블록", true)
+cmap("gg", "block.first", "처음", true)
+cmap("G", "block.last", "끝", true)
+cmap("}", "block.next", "아래 블록")
+cmap("{", "block.prev", "위 블록")
+cmap("<C-d>", "block.page_down", "아래로 5")
+cmap("<C-u>", "block.page_up", "위로 5")
+cmap("za", "block.toggle", "펼치기/접기")
+-- 답 창: j k는 답 줄을 옮긴다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
+map(n, "j", "block.next", { desc = "아래 답", win = "permission", hidden = true })
+map(n, "k", "block.prev", { desc = "위 답", win = "permission", hidden = true })
 -- Enter: 대화 창에서는 블록 펼치기/접기, 입력창(normal)에서는 보내기
 map(n, "<CR>", function()
   if p.state().focus == "input" then p.action("prompt.submit") else p.action("block.toggle") end
@@ -63,7 +126,7 @@ end, "펼치기/접기 · 입력창에서는 보내기")
 
 -- 에이전트 (LazyVim의 <leader>a = AI 묶음).
 -- 답 창(권한 요청·질문·계획 승인)은 ↑↓·Ctrl+N/P·숫자·Enter·Esc를 이 키맵보다 먼저 받는다.
--- 답 창에 있을 때 j/k(block.next/prev)는 답 줄을 옮긴다. y/n은 묶지 않는다: 한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서
+-- 답 창에 y/n은 묶지 않는다 (y는 복사 연산자라 답 창에서는 아무것도 안 한다): 한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서
 -- 엉뚱한 답이 될 수 있다 (porchr-meta/docs/p0-prototype.md 9장)
 group("<leader>a", "에이전트")
 map(n, "<leader>aa", "ask.focus", "답 창으로")
