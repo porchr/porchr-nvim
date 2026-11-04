@@ -24,6 +24,11 @@ p.opt.clipboard = "unnamedplus"
 -- 찾기: 소문자만 치면 대소문자를 가리지 않고, 대문자가 있으면 가린다 (LazyVim 기본). hlsearch·incsearch·wrapscan은 porchr-ui 기본(켬)
 p.opt.ignorecase = true
 p.opt.smartcase = true
+-- 테마·아이콘은 정하지 않는다 (porchr-ui 기본: terminal 테마 = 터미널 색, plain 아이콘). nerd font가 없는 터미널에서 네모 글자가
+-- 보이지 않게 하려는 것이다. 바꾸려면 설정 파일 [ui] theme = "catppuccin-mocha", [ui] icons = "nerd" (이 값보다 먼저다).
+-- 테마는 Space uC로 미리 보며 고른다
+-- p.opt.theme = "terminal"
+-- p.opt.icons = "plain"
 
 -- normal은 창을 옮기지 않는다: 입력창에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 창 사이는 Ctrl+h/j/k/l
 p.mode.define("normal", { label = "NORMAL", input = false, cursor = "block" })
@@ -133,6 +138,7 @@ map(n, "<C-k>", "window.up", "위 창")
 map(n, "<C-l>", "window.right", "오른쪽 창")
 group("<leader>u", "화면")
 map(n, "<leader>ui", "input.toggle", "입력창 켜기/끄기")
+map(n, "<leader>uC", "theme.pick", "테마 고르기 (미리 보기)")
 
 -- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
 -- { }는 앞·다음 블록 처음으로 (블록 가운데에서 {는 그 블록 처음으로, 숫자 접두가 된다. visual에서는 고른 범위를 늘린다),
