@@ -6,7 +6,7 @@
 -- 전체 키는 Space sk로 본다. 그래서 바닥 안내 줄은 끈다.
 -- 입력창은 vim처럼 편집한다 (묶음 D): normal·insert·visual, 이동·연산자·텍스트 객체·붙이기·실행 취소. 엔진은 porchr-ui(Rust),
 -- 여기서는 키만 묶는다 (ADR-0016). 대화 창(본문)은 읽기 전용 버퍼다 (묶음 D-2): 글자 커서로 같은 이동을 쓰고, v V y로 고르고 복사한다.
--- 트리·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
+-- 트리·맥락 보드·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
 -- 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다. 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표 등)는 porchr-ui 것이 남는다.
 -- 키 제약: F키를 쓰지 않는다. Option+숫자는 AeroSpace가 쓴다.
 
@@ -230,6 +230,40 @@ tmap("V", "tree.select", "여러 개 고르기 (j k gg G로 범위, Enter 고르
 tmap("<Esc>", "tree.cancel", "고르기 그만")
 tmap("q", "tree.toggle", "트리 닫기")
 tmap("?", "keymap.window", "이 도움말")
+
+-- 맥락 보드 (P1 단계 5-2, ADR-0020. LazyVim의 outline·Trouble 자리: 오른쪽 위아래 끝까지).
+-- Claude가 porchr MCP 도구로 결정·정할 것·할 일·메모를 적고, 여기서 보고 고친다. 원본은 세션 폴더의 board.md (nvim으로 고쳐도 된다).
+-- Space mm 열기/닫기 (열면 보드로), Space ma 대화 창의 지금 블록(visual이면 고른 글)을 보드에 (더하기 창이 뜬다. 칸은 Tab으로)
+group("<leader>m", "맥락 보드")
+map(n, "<leader>mm", "board.toggle", "맥락 보드 열기/닫기")
+map(nv, "<leader>ma", function()
+  local visual = p.state().visual ~= nil
+  p.action("board.add_block")
+  if visual then p.mode.set("normal") end
+end, "지금 블록(고른 글)을 보드에")
+-- 보드 창에서만 먹는 키 (win = "board", 트리와 같은 방식). Ctrl+h로 대화 쪽, 대화 쪽에서 Ctrl+l로 보드.
+-- Enter는 원래 메시지로 (대화 창의 그 블록. '' 로 돌아온다), p는 대화 창만 옮겨 미리 본다 (보드에 남는다).
+-- 더하기·고치기 창: 첫 줄이 글, Alt+Enter로 다음 줄부터 자세히, Tab 칸 바꾸기, Enter 저장, Esc 그만
+local function bmap(keys, target, desc, hidden)
+  map(n, keys, target, { desc = desc, win = "board", hidden = hidden })
+end
+bmap("j", "board.down", "아래", true)
+bmap("k", "board.up", "위", true)
+bmap("<Down>", "board.down", "아래", true)
+bmap("<Up>", "board.up", "위", true)
+bmap("gg", "board.first", "맨 위", true)
+bmap("G", "board.last", "맨 아래", true)
+bmap("{", "board.prev_section", "앞 칸", true)
+bmap("}", "board.next_section", "다음 칸", true)
+bmap("<CR>", "board.open", "원래 메시지로 · 칸 접기/펴기")
+bmap("p", "board.preview", "미리 보기 (대화 창만 옮긴다)")
+bmap("a", "board.add", "더하기 (커서 칸에)")
+bmap("r", "board.edit", "고치기 (첫 줄 글, 다음 줄부터 자세히)")
+bmap("x", "board.done", "끝 표시 (할 일·정할 것)")
+bmap("d", "board.delete", "지우기 (확인 창)")
+bmap("za", "board.fold", "칸 접기/펴기")
+bmap("q", "board.toggle", "보드 닫기")
+bmap("?", "keymap.window", "이 도움말")
 
 -- 찾기·알림·나가기
 group("<leader>s", "찾기")
