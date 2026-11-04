@@ -243,6 +243,7 @@ map(nv, "<leader>ma", function()
 end, "지금 블록(고른 글)을 보드에")
 -- 보드 창에서만 먹는 키 (win = "board", 트리와 같은 방식). Ctrl+h로 대화 쪽, 대화 쪽에서 Ctrl+l로 보드.
 -- Enter는 원래 메시지로 (대화 창의 그 블록. '' 로 돌아온다), p는 대화 창만 옮겨 미리 본다 (보드에 남는다).
+-- 그 뒤 입력창으로 가도 대화 창은 그 자리를 지킨다 (보드와 그 메시지를 보며 쓴다). 보내면 다시 맨 아래를 따라간다.
 -- 더하기·고치기 창: 첫 줄이 글, Alt+Enter로 다음 줄부터 자세히, Tab 칸 바꾸기, Enter 저장, Esc 그만
 local function bmap(keys, target, desc, hidden)
   map(n, keys, target, { desc = desc, win = "board", hidden = hidden })
@@ -255,6 +256,8 @@ bmap("gg", "board.first", "맨 위", true)
 bmap("G", "board.last", "맨 아래", true)
 bmap("{", "board.prev_section", "앞 칸", true)
 bmap("}", "board.next_section", "다음 칸", true)
+bmap("<C-d>", "board.half_down", "반 화면 아래")
+bmap("<C-u>", "board.half_up", "반 화면 위")
 bmap("<CR>", "board.open", "원래 메시지로 · 칸 접기/펴기")
 bmap("p", "board.preview", "미리 보기 (대화 창만 옮긴다)")
 bmap("a", "board.add", "더하기 (커서 칸에)")
