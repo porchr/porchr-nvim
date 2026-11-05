@@ -141,6 +141,9 @@ map(i, "<C-n>", "completion.show", "자동완성 열기")
 -- 흐린 글 받기: 낱말의 첫 후보(쓰는 대로 커서 뒤에 흐리게), 빈 입력창의 다음 질문 추천 (Claude Code와 같다, 사용자 결정 2026-11-04).
 -- 흐린 글이 없으면 Tab은 아무것도 하지 않는다 (LazyVim도 AI 흐린 글을 Tab으로 받는다)
 map(i, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
+-- NORMAL Tab: 입력창의 다음 질문 추천 받기. 받은 뒤 NORMAL Enter가 바로 보낸다 (사용자 요청 2026-11-06).
+-- 추천이 없거나 입력창이 아니면 아무것도 하지 않는다 (전에도 NORMAL Tab은 비어 있었다)
+map(n, "<Tab>", "completion.accept_ghost", "다음 질문 추천 받기 (입력창)")
 for _, m in ipairs({
   -- Ctrl+Space는 열기·닫기를 오간다 (blink는 열린 메뉴에서 설명 창을 켜고 끄지만, 설명 창은 저절로 뜬다. 사용자 요청 2026-11-04)
   { "<C-Space>", "completion.hide", "자동완성 닫기" },
