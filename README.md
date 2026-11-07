@@ -26,6 +26,7 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   |---|---|
   | `Space qq` | 나가기 |
   | `Space aa` / `Space ac` / `Space aj` / `Space ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
+  | `Space ap` | 권한 모드 다시 고르기 (porchr-ui 처음 실행 창, `setup.permission`, 2026-11-07) |
   | `Space ,` / `Space e` | 세션 고르기 / 세션 트리 (열면 트리로, 열려 있으면 닫기) |
   | `[b` / `]b` / `Space bb` / `Space bd` | 이전·다음 세션(만든 순서) / 바로 전 세션 / 지금 세션 지우기 |
   | `Space fn` | 새 세션 |
