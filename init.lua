@@ -298,6 +298,7 @@ map(n, "<leader>sk", "keymap.list", "키맵 목록")
 -- 세션 찾기 (P1 단계 6-2, ADR-0026. LazyVim의 grep 자리): 모든 세션의 기록(질문·답·생각·도구 제목·질문 창·보드·출력)에서 찾는
 -- 가운데 창. 치고 멈추면 찾는다. 창 안: Ctrl+N/P·↑↓ 옮기기, Enter 가기(그 세션의 그 메시지, 찾은 말이 / 찾는 글이 되어 n N),
 -- Esc 닫기, Ctrl+T 이 폴더 아래만 ↔ 모든 세션. 다시 열면 지난 말·결과가 그대로다. 다른 세션에서 왔으면 Space bb로 돌아간다
+-- 세션 id 앞 4글자 이상(또는 전체 id)을 치면 그 세션 줄이 결과 맨 위에 뜬다 (Enter로 그 세션으로, porchr ui <id 앞자리>와 같은 규칙)
 map(n, "<leader>sg", "search.sessions", "세션 찾기 (모든 세션)")
 map(n, "<leader>/", "search.sessions", "세션 찾기 (모든 세션)")
 map(nv, "<leader>sw", function()
