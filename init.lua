@@ -280,6 +280,19 @@ cmap(n, "za", "block.toggle", "펼치기/접기")
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기 (고치기-2, 사용자 결정 2026-11-06)
 cmap(n, "zO", "block.full", "전부 펴기")
 cmap(n, "zc", "block.close", "한 단계 접기")
+-- 본문 접기 (로드맵 T-2b, nvim 접기 키. 블록 하나가 접기 하나다): zo 한 단계 펴기 (zc의 거꾸로: 접힘 → 30줄 → 전부), zC 다 접기,
+-- zA 접혔으면 전부 ↔ 다 접기, zR zM 모든 블록 전부 펴기·접기, zv 커서 블록이 접혔으면 펴기,
+-- zj 다음 접는 블록(생각·도구·출력) 처음, zk 앞 접는 블록 끝, [z ]z 펼친 접는 블록의 처음·끝
+for _, m in ipairs({
+  { "zo", "block.open", "한 단계 펴기" }, { "zC", "block.close_all", "다 접기" }, { "zA", "block.toggle_all", "전부 펴기 ↔ 다 접기" },
+  { "zR", "block.open_every", "모든 블록 전부 펴기" }, { "zM", "block.close_every", "모든 블록 접기" }, { "zv", "block.reveal", "접혔으면 펴기" },
+  { "zj", "block.next_fold", "다음 접는 블록" }, { "zk", "block.prev_fold", "앞 접는 블록 끝" },
+}) do
+  cmap(nv, m[1], m[2], m[3])
+end
+-- [ ]로 시작하는 대화 창 전용 키를 두면 그 창에서 [[ [b가 가려진다: [z ]z는 보통 키 (다른 창에서는 아무것도 안 한다)
+hmap(nv, "[z", "block.fold_start")
+hmap(nv, "]z", "block.fold_end")
 -- 대화 창 전용 z 키(za zO zc)가 있으면 그 창에서는 z로 시작하는 보통 키를 보지 않는다: 화면 스크롤 z 키도 대화 창에 묶는다
 for _, m in ipairs(scrolls) do
   if m[1]:sub(1, 1) == "z" then
