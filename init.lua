@@ -82,6 +82,9 @@ map(n, "d", "op.delete", "지우기")
 map(n, "c", "op.change", "바꾸기")
 map(n, "y", "op.yank", "복사")
 map(o, "iw", "textobj.inner_word")
+-- 연산자 뒤 v V: 다음 이동을 글자·줄 단위로 (dvj, dVw. nvim o_v o_V, 로드맵 T-2b)
+map(o, "v", "op.force_char")
+map(o, "V", "op.force_line")
 map(o, "aw", "textobj.a_word")
 map(n, "x", "edit.delete_char")
 map(n, "X", "edit.delete_char_back")
@@ -172,7 +175,8 @@ end
 for _, m in ipairs({ { "gu", "op.lower" }, { "gU", "op.upper" }, { "g~", "op.toggle_case" }, { "g?", "op.rot13" }, { ">", "op.shift_right" }, { "<lt>", "op.shift_left" } }) do
   hmap(nv, m[1], m[2])
 end
-for _, m in ipairs({ { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" }, { "?", "op.rot13" } }) do
+-- g??는 g? 뒤의 ?(찾기 키)를 porchr-ui가 같은 연산자 두 번으로 친다 (연산자 뒤 ?는 뒤로 찾기: d?글<CR>)
+for _, m in ipairs({ { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" } }) do
   map(o, m[1], m[2])
 end
 -- 편집 (입력창): r 글자 바꾸기, J gJ 줄 잇기, ~ 대소문자, s S, Y(y$), gp gP, gI, Ctrl+a Ctrl+x 숫자, . 되풀이, gv 지난 고르기
@@ -217,6 +221,15 @@ map(nv, "N", "search.prev", "앞 찾은 곳")
 map(nv, "*", "search.word_forward", "커서 낱말 찾기")
 map(nv, "#", "search.word_backward", "커서 낱말 뒤로 찾기")
 map(n, "<Esc>", "search.clear", { desc = "찾은 곳 칠하기 끄기", hidden = true })
+-- 찾기 잇기 (로드맵 T-2b): gn gN 다음·앞 찾은 곳 고르기 (연산자 뒤면 그 곳: cgn으로 바꾸고 . 로 다음 곳도), g* g# 낱말 일부도 찾기,
+-- gd gD 커서 낱말이 처음 나오는 곳 (글에는 함수가 없어 둘이 같다). 연산자 뒤 / ? n N은 찾은 곳 바로 앞까지 (d/글<CR>, dn)
+for _, m in ipairs({ { "gn", "textobj.next_match" }, { "gN", "textobj.prev_match" } }) do
+  hmap(nv, m[1], m[2])
+  map(o, m[1], m[2])
+end
+for _, m in ipairs({ { "g*", "search.part_forward" }, { "g#", "search.part_backward" }, { "gd", "search.declaration" }, { "gD", "search.declaration" } }) do
+  hmap(nv, m[1], m[2])
+end
 -- 턴 점프·마크 (묶음 D-3, 대화 창에서 먹는다). 블록 { }가 vim 문단이면 턴은 한 단계 큰 절(section) [[ ]]다.
 -- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } [[ ]] 마크로 가기).
 -- ' `를 누르고 기다리면 which-key 창에 마크 목록이 뜬다
