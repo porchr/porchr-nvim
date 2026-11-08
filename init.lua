@@ -37,6 +37,8 @@ p.opt.smartcase = true
 -- normal은 창을 옮기지 않는다: 입력창에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 창 사이는 Ctrl+h/j/k/l
 p.mode.define("normal", { label = "NORMAL", input = false, cursor = "block" })
 p.mode.define("insert", { label = "INSERT", focus = "input", input = true, cursor = "bar" })
+-- 바꿔 쓰기 (R, nvim Replace 모드. 로드맵 T-2b): 친 글자가 커서 글자를 덮고, BS는 덮은 글자를 되살린다. Insert 키로 INSERT와 오간다
+p.mode.define("replace", { label = "REPLACE", focus = "input", input = true, cursor = "underline", replace = true })
 p.mode.define("visual", { label = "VISUAL", visual = "char", cursor = "block" })
 p.mode.define("vline", { label = "V-LINE", visual = "line", cursor = "block" })
 p.mode.set("normal")
@@ -57,6 +59,10 @@ map(n, "A", "edit.append_end", "줄 끝에서 입력")
 map(n, "o", "edit.open_below", "아래에 줄 열기")
 map(n, "O", "edit.open_above", "위에 줄 열기")
 map(i, "<Esc>", "mode.normal", "NORMAL")
+map("replace", "<Esc>", "mode.normal", "NORMAL")
+map("replace", "<C-c>", "mode.normal", "NORMAL")
+map(i, "<Insert>", "mode.replace", { desc = "바꿔 쓰기", hidden = true })
+map("replace", "<Insert>", "mode.insert", { desc = "INSERT", hidden = true })
 -- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
 map(i, "<C-c>", "mode.normal", "NORMAL")
 -- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
@@ -250,6 +256,7 @@ for _, m in ipairs({
 end
 hmap(n, "gi", "edit.insert_last")
 hmap(n, "U", "edit.undo_line")
+hmap(n, "R", "edit.replace_mode")
 -- 그 밖 (로드맵 T-2b): [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
 -- gx 커서의 주소·경로 열기 (macOS open). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
 for _, m in ipairs({
