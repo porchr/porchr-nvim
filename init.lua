@@ -249,6 +249,7 @@ for _, m in ipairs({
   hmap(nv, m[1], m[2])
 end
 hmap(n, "gi", "edit.insert_last")
+hmap(n, "U", "edit.undo_line")
 -- 그 밖 (로드맵 T-2b): [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
 -- gx 커서의 주소·경로 열기 (macOS open). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
 for _, m in ipairs({
