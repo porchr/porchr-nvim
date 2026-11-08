@@ -37,6 +37,8 @@ p.opt.smartcase = true
 -- normal은 창을 옮기지 않는다: 입력창에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 창 사이는 Ctrl+h/j/k/l
 p.mode.define("normal", { label = "NORMAL", input = false, cursor = "block" })
 p.mode.define("insert", { label = "INSERT", focus = "input", input = true, cursor = "bar" })
+-- 바꿔 쓰기 (R, nvim Replace 모드. 로드맵 T-2b): 친 글자가 커서 글자를 덮고, BS는 덮은 글자를 되살린다. Insert 키로 INSERT와 오간다
+p.mode.define("replace", { label = "REPLACE", focus = "input", input = true, cursor = "underline", replace = true })
 p.mode.define("visual", { label = "VISUAL", visual = "char", cursor = "block" })
 p.mode.define("vline", { label = "V-LINE", visual = "line", cursor = "block" })
 p.mode.set("normal")
@@ -57,6 +59,10 @@ map(n, "A", "edit.append_end", "줄 끝에서 입력")
 map(n, "o", "edit.open_below", "아래에 줄 열기")
 map(n, "O", "edit.open_above", "위에 줄 열기")
 map(i, "<Esc>", "mode.normal", "NORMAL")
+map("replace", "<Esc>", "mode.normal", "NORMAL")
+map("replace", "<C-c>", "mode.normal", "NORMAL")
+map(i, "<Insert>", "mode.replace", { desc = "바꿔 쓰기", hidden = true })
+map("replace", "<Insert>", "mode.insert", { desc = "INSERT", hidden = true })
 -- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
 map(i, "<C-c>", "mode.normal", "NORMAL")
 -- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
@@ -82,6 +88,9 @@ map(n, "d", "op.delete", "지우기")
 map(n, "c", "op.change", "바꾸기")
 map(n, "y", "op.yank", "복사")
 map(o, "iw", "textobj.inner_word")
+-- 연산자 뒤 v V: 다음 이동을 글자·줄 단위로 (dvj, dVw. nvim o_v o_V, 로드맵 T-2b)
+map(o, "v", "op.force_char")
+map(o, "V", "op.force_line")
 map(o, "aw", "textobj.a_word")
 map(n, "x", "edit.delete_char")
 map(n, "X", "edit.delete_char_back")
@@ -134,6 +143,22 @@ for _, m in ipairs({
 }) do
   hmap(nv, m[1], m[2])
 end
+-- 화면 스크롤 (로드맵 T-2b): Ctrl+e Ctrl+y 한 줄, Ctrl+f Ctrl+b(PageDown PageUp Shift+↓↑) 한 쪽, zt zz zb 커서 줄을 위·가운데·아래로
+-- (z<CR> z. z-는 첫 글자로), z+ z^ 다음·앞 쪽, H M L 보이는 곳의 위·가운데·아래 줄. 입력창과 대화 창에서.
+-- 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄로 간다)
+local scrolls = {
+  { "<C-e>", "scroll.line_down" }, { "<C-y>", "scroll.line_up" }, { "<C-f>", "scroll.page_down" }, { "<C-b>", "scroll.page_up" },
+  { "<PageDown>", "scroll.page_down" }, { "<PageUp>", "scroll.page_up" }, { "<S-Down>", "scroll.page_down" }, { "<S-Up>", "scroll.page_up" },
+  { "zt", "scroll.cursor_top" }, { "z<CR>", "scroll.cursor_top_first" }, { "zz", "scroll.cursor_middle" }, { "z.", "scroll.cursor_middle_first" },
+  { "zb", "scroll.cursor_bottom" }, { "z-", "scroll.cursor_bottom_first" }, { "z+", "scroll.below_window" }, { "z^", "scroll.above_window" },
+  { "H", "motion.window_top" }, { "M", "motion.window_middle" }, { "L", "motion.window_bottom" },
+}
+for _, m in ipairs(scrolls) do
+  hmap(nv, m[1], m[2])
+end
+for _, k in ipairs({ "<PageDown>", "<PageUp>", "<S-Down>", "<S-Up>" }) do
+  hmap({ i, "replace" }, k, k:find("Down") and "scroll.page_down" or "scroll.page_up")
+end
 -- 텍스트 객체: 연산자 뒤와 visual (iw aw 위에 있다)
 local textobjs = {
   { "iW", "textobj.inner_WORD" }, { "aW", "textobj.a_WORD" },
@@ -156,7 +181,8 @@ end
 for _, m in ipairs({ { "gu", "op.lower" }, { "gU", "op.upper" }, { "g~", "op.toggle_case" }, { "g?", "op.rot13" }, { ">", "op.shift_right" }, { "<lt>", "op.shift_left" } }) do
   hmap(nv, m[1], m[2])
 end
-for _, m in ipairs({ { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" }, { "?", "op.rot13" } }) do
+-- g??는 g? 뒤의 ?(찾기 키)를 porchr-ui가 같은 연산자 두 번으로 친다 (연산자 뒤 ?는 뒤로 찾기: d?글<CR>)
+for _, m in ipairs({ { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" } }) do
   map(o, m[1], m[2])
 end
 -- 편집 (입력창): r 글자 바꾸기, J gJ 줄 잇기, ~ 대소문자, s S, Y(y$), gp gP, gI, Ctrl+a Ctrl+x 숫자, . 되풀이, gv 지난 고르기
@@ -189,8 +215,10 @@ for _, m in ipairs({
   { "<S-Left>", "motion.word_prev" }, { "<C-Left>", "motion.word_prev" }, { "<S-Right>", "motion.word_next" }, { "<C-Right>", "motion.word_next" },
   { "<C-Home>", "motion.buffer_start" }, { "<C-End>", "motion.buffer_end" },
 }) do
-  hmap(i, m[1], m[2])
+  hmap({ i, "replace" }, m[1], m[2])
 end
+-- INSERT Ctrl+o: normal 명령 하나를 하고 돌아온다 (모드 이름은 (INSERT)). 바꿔 쓰기에서도
+map({ i, "replace" }, "<C-o>", "edit.normal_once", { desc = "normal 명령 하나", hidden = true })
 
 -- 찾기 (묶음 D-3): 지금 창(대화 창·입력창)의 글. / ?는 머리줄 자리에 찾기 줄을 연다 (LazyVim noice bottom_search 자리).
 -- 치는 동안 찾은 곳으로 따라가고(Esc면 원래 자리로), 대화 창에서는 접힌 블록 안도 찾아서 편다. 찾은 곳 칠하기는 Esc로 끈다 (LazyVim과 같다)
@@ -201,6 +229,15 @@ map(nv, "N", "search.prev", "앞 찾은 곳")
 map(nv, "*", "search.word_forward", "커서 낱말 찾기")
 map(nv, "#", "search.word_backward", "커서 낱말 뒤로 찾기")
 map(n, "<Esc>", "search.clear", { desc = "찾은 곳 칠하기 끄기", hidden = true })
+-- 찾기 잇기 (로드맵 T-2b): gn gN 다음·앞 찾은 곳 고르기 (연산자 뒤면 그 곳: cgn으로 바꾸고 . 로 다음 곳도), g* g# 낱말 일부도 찾기,
+-- gd gD 커서 낱말이 처음 나오는 곳 (글에는 함수가 없어 둘이 같다). 연산자 뒤 / ? n N은 찾은 곳 바로 앞까지 (d/글<CR>, dn)
+for _, m in ipairs({ { "gn", "textobj.next_match" }, { "gN", "textobj.prev_match" } }) do
+  hmap(nv, m[1], m[2])
+  map(o, m[1], m[2])
+end
+for _, m in ipairs({ { "g*", "search.part_forward" }, { "g#", "search.part_backward" }, { "gd", "search.declaration" }, { "gD", "search.declaration" } }) do
+  hmap(nv, m[1], m[2])
+end
 -- 턴 점프·마크 (묶음 D-3, 대화 창에서 먹는다). 블록 { }가 vim 문단이면 턴은 한 단계 큰 절(section) [[ ]]다.
 -- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } [[ ]] 마크로 가기).
 -- ' `를 누르고 기다리면 which-key 창에 마크 목록이 뜬다
@@ -209,8 +246,33 @@ map(nv, "[[", "turn.prev", "앞 턴 (턴 가운데면 그 턴 처음)")
 map(n, "m", "mark.set", "마크 두기 (+ a~z)")
 map(nv, "'", "mark.jump_line", "마크 줄로 (+ a~z, '' 뛰기 전)")
 map(nv, "`", "mark.jump", "마크 글자로 (+ a~z)")
+-- 뛰기 (로드맵 T-2b): Ctrl+o Ctrl+i 뛰기 목록 (입력창·대화 창 따로. Ctrl+i는 터미널이 Tab과 가를 때: Ghostty 등 kitty 키 방식),
+-- g; g, 바꾼 곳 목록, gi 지난 INSERT 자리에서 입력 (입력창), ]` [` 다음·앞 마크, ]' [' 그 줄.
+-- 입력창 마크: a~z, ''(뛰기 전), '[ '](바꾸거나 복사한 곳), '< '>(지난 고르기), '^(INSERT에서 나온 자리), '.(마지막으로 바꾼 곳),
+-- '( ') '{ '}(지금 문장·문단). 연산자 뒤에서도 된다 (d'a, y`a). 대화 창은 a~z와 ''
+for _, m in ipairs({
+  { "<C-o>", "jump.older" }, { "<C-i>", "jump.newer" }, { "g;", "change.older" }, { "g,", "change.newer" },
+  { "]`", "mark.next" }, { "[`", "mark.prev" }, { "]'", "mark.next_line" }, { "['", "mark.prev_line" },
+}) do
+  hmap(nv, m[1], m[2])
+end
+hmap(n, "gi", "edit.insert_last")
+hmap(n, "U", "edit.undo_line")
+hmap(n, "R", "edit.replace_mode")
+-- 그 밖 (로드맵 T-2b): [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
+-- gx 커서의 주소·경로 열기 (macOS open). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
+for _, m in ipairs({
+  { "[(", "motion.unmatched_paren_prev" }, { "[{", "motion.unmatched_brace_prev" }, { "])", "motion.unmatched_paren_next" }, { "]}", "motion.unmatched_brace_next" },
+  { "ga", "info.char" }, { "g8", "info.bytes" }, { "g<C-g>", "info.position" }, { "gx", "open.cursor" },
+}) do
+  hmap(nv, m[1], m[2])
+end
+-- visual에서 gv는 지금 고르기와 지난 고르기를 바꾼다
+hmap(vis, "gv", "visual.reselect")
+hmap(n, "]p", "edit.paste_after_indent")
+hmap(n, "[p", "edit.paste_before_indent")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
-map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
+map({ n, i, "replace" }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
 -- 자동완성 (P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋). 엔진은 porchr-ui (슬래시 명령 + 입력창·보낸 글·본문의 낱말).
 -- 슬래시 명령은 /에서 창이 뜨고(글 가운데는 스킬만) 첫 줄을 미리 고른다. 낱말은 두 글자부터 첫 후보를 흐리게 보이고 Tab으로 받는다.
@@ -218,11 +280,11 @@ map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 -- 메뉴가 열려 있을 때만 먹는 키는 win = "completion". 그 동작이 할 일이 없으면(고른 줄 없이 Enter 등) 원래 키로 간다 (blink fallback).
 -- 닫힌 메뉴는 Ctrl+Space로 열고 열린 메뉴는 Ctrl+Space로 닫는다. Ctrl+N도 연다 (vim INSERT의 Ctrl+N 낱말 완성. macOS에서 Ctrl+Space가 입력 소스 바꾸기일 수 있다).
 -- 옵션: p.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }
-map(i, "<C-Space>", "completion.show", "자동완성 열기")
-map(i, "<C-n>", "completion.show", "자동완성 열기")
+map({ i, "replace" }, "<C-Space>", "completion.show", "자동완성 열기")
+map({ i, "replace" }, "<C-n>", "completion.show", "자동완성 열기")
 -- 흐린 글 받기: 낱말의 첫 후보(쓰는 대로 커서 뒤에 흐리게), 빈 입력창의 다음 질문 추천 (Claude Code와 같다, 사용자 결정 2026-11-04).
 -- 흐린 글이 없으면 Tab은 아무것도 하지 않는다 (LazyVim도 AI 흐린 글을 Tab으로 받는다)
-map(i, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
+map({ i, "replace" }, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
 -- NORMAL Tab: 입력창의 다음 질문 추천 받기. 받은 뒤 NORMAL Enter가 바로 보낸다 (사용자 요청 2026-11-06).
 -- 추천이 없거나 입력창이 아니면 아무것도 하지 않는다 (전에도 NORMAL Tab은 비어 있었다)
 map(n, "<Tab>", "completion.accept_ghost", "다음 질문 추천 받기 (입력창)")
@@ -239,7 +301,7 @@ for _, m in ipairs({
   { "<C-f>", "completion.docs_down", "설명 아래로" },
   { "<C-b>", "completion.docs_up", "설명 위로" },
 }) do
-  map(i, m[1], m[2], { desc = m[3], win = "completion" })
+  map({ i, "replace" }, m[1], m[2], { desc = m[3], win = "completion" })
 end
 
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
@@ -264,6 +326,25 @@ cmap(n, "za", "block.toggle", "펼치기/접기")
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기 (고치기-2, 사용자 결정 2026-11-06)
 cmap(n, "zO", "block.full", "전부 펴기")
 cmap(n, "zc", "block.close", "한 단계 접기")
+-- 본문 접기 (로드맵 T-2b, nvim 접기 키. 블록 하나가 접기 하나다): zo 한 단계 펴기 (zc의 거꾸로: 접힘 → 30줄 → 전부), zC 다 접기,
+-- zA 접혔으면 전부 ↔ 다 접기, zR zM 모든 블록 전부 펴기·접기, zv 커서 블록이 접혔으면 펴기,
+-- zj 다음 접는 블록(생각·도구·출력) 처음, zk 앞 접는 블록 끝, [z ]z 펼친 접는 블록의 처음·끝
+for _, m in ipairs({
+  { "zo", "block.open", "한 단계 펴기" }, { "zC", "block.close_all", "다 접기" }, { "zA", "block.toggle_all", "전부 펴기 ↔ 다 접기" },
+  { "zR", "block.open_every", "모든 블록 전부 펴기" }, { "zM", "block.close_every", "모든 블록 접기" }, { "zv", "block.reveal", "접혔으면 펴기" },
+  { "zj", "block.next_fold", "다음 접는 블록" }, { "zk", "block.prev_fold", "앞 접는 블록 끝" },
+}) do
+  cmap(nv, m[1], m[2], m[3])
+end
+-- [ ]로 시작하는 대화 창 전용 키를 두면 그 창에서 [[ [b가 가려진다: [z ]z는 보통 키 (다른 창에서는 아무것도 안 한다)
+hmap(nv, "[z", "block.fold_start")
+hmap(nv, "]z", "block.fold_end")
+-- 대화 창 전용 z 키(za zO zc)가 있으면 그 창에서는 z로 시작하는 보통 키를 보지 않는다: 화면 스크롤 z 키도 대화 창에 묶는다
+for _, m in ipairs(scrolls) do
+  if m[1]:sub(1, 1) == "z" then
+    map(nv, m[1], m[2], { win = "transcript", hidden = true })
+  end
+end
 cmap(n, "Y", "block.yank", "블록 원문 복사")
 -- 답 창: j k는 답 줄을 옮긴다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
 map(n, "j", "block.next", { desc = "아래 답", win = "permission", hidden = true })

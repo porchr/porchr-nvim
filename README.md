@@ -77,8 +77,15 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   - visual: `u` `U` `~` `g?` `>` `<` `r` `J` `gJ` `p` `P` `D` `X` `Y` `C` `S` `R` `s` `Ctrl+a` `Ctrl+x` `g Ctrl+a` `g Ctrl+x` `O`
   - INSERT: `Ctrl+w`(앞 단어, nvim 단어 갈래) `Ctrl+u`(줄 앞) `Ctrl+t` `Ctrl+d`(들여쓰기) `Ctrl+y`(윗줄 글자) `Ctrl+v` `Ctrl+q`(다음 키 그대로, Tab도) `Ctrl+r "`·`Ctrl+r +`(레지스터·클립보드)
   - 들여쓰기: `autoindent = true`, `shiftwidth = 2` (nvim autoindent·smarttab, LazyVim shiftwidth): `o` `O`·줄바꿈이 윗줄 들여쓰기를 따르고, 들여쓰기만 두고 나가면 지운다. `cc` `S`는 들여쓰기를 남긴다
+  **nvim 기본 동작 둘째 묶음 (2026-11-08, 로드맵 T-2b):** 같은 방식으로 맞댄다 (화면 스크롤은 porchr-ui `tests/vim/screen.txt`: 창 높이 10, scrolloff 4)
+  - 화면 (입력창·본문): `Ctrl+e` `Ctrl+y` 한 줄, `Ctrl+f` `Ctrl+b`(`PageDown` `PageUp` `Shift+↓↑`) 한 쪽, `zt` `zz` `zb`(`z<CR>` `z.` `z-`는 첫 글자로) `z+` `z^`, `H` `M` `L`. 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄)
+  - 뛰기: `Ctrl+o` `Ctrl+i`(입력창·대화 창 따로. `Ctrl+i`는 터미널이 Tab과 가를 때: Ghostty 등), `g;` `g,` 바꾼 곳, `gi` 지난 INSERT 자리, `` ]` `` `` [` `` `]'` `['` 다음·앞 마크. 입력창에도 마크 `m{a-z}`와 특별 마크 `'[ '] '< '> '^ '. '( ') '{ '}` (연산자 뒤에서도: `d'a`)
+  - 찾기 잇기: `gn` `gN`(`cgn` 뒤 `.`는 다음 찾은 곳), `g*` `g#`(낱말 일부도), `gd` `gD`(커서 줄 앞에서 처음 나오는 곳), 연산자 뒤 `/` `?` `n` `N`(`d/글<CR>`), 연산자 뒤 `v` `V`(`dvj`)
+  - 본문 접기 (블록 하나가 접기 하나): `zo`(한 단계 펴기, `zc`의 거꾸로) `zC` `zA` `zR` `zM` `zv` `zj` `zk` `[z` `]z`
+  - 그 밖: `R` 바꿔 쓰기(REPLACE, `Insert` 키로 INSERT와 오간다), INSERT `Ctrl+o`(normal 명령 하나), `U` 줄 되돌리기, visual 바꾸기의 `.`(같은 넓이), `[(` `[{` `])` `]}`, `]p` `[p`(들여쓰기 맞춤), `ga` `g8` `g Ctrl+g`(알림), `gx`(커서의 주소·경로 열기), 숫자를 세다가 `Del`은 끝 자리를 지운다. Finder가 만든 NFD 한글·결합 부호·ZWJ 그림 글자도 글자 하나다
+  - `Ctrl+l`(다시 그리기)은 창 이동이라 그대로, 블록 visual(`Ctrl+v`)·`g+` `g-`·INSERT `Ctrl+k`(다이그래프)는 아직 없다 (`../porchr-meta/docs/vim-actions.md` 2-3)
   **본문 읽기 전용 버퍼 (2026-11-04, 묶음 D-2):** 대화 창에 글자 커서가 생겼다. 들어가면 맨 아래 줄(기억한 자리가 화면에 보이면 그 자리)이고, 커서가 맨 아래 줄이면 새 글을 따라간다. 커서 위아래에 4줄을 남기고 스크롤한다
-  **찾기·턴 점프·마크·`$EDITOR` (2026-11-04, 묶음 D-3):** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]` `m` `'`는 입력창에서는 아무것도 하지 않는다 (`m` `'` 다음 글자는 먹는다)
+  **찾기·턴 점프·마크·`$EDITOR` (2026-11-04, 묶음 D-3):** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]`는 입력창에서는 아무것도 하지 않는다 (입력창 마크는 T-2b부터, 보내면 비운다)
 - **자동완성 (2026-11-04, P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋):** 엔진은 porchr-ui, 여기서는 키만 묶는다. 슬래시 명령은 `/`에서 창이 뜨고(이름·별칭으로 거른다, 첫 줄을 미리 고른다, 오른쪽에 설명 창. 글 가운데의 `/`는 스킬만: 모델이 쓸 수 있는 것만), 고르면 `/이름 `까지 넣고 보내지 않는다 (인자 힌트가 입력창에 흐리게 보인다). **낱말**(입력창 > 이 세션에서 보낸 글 > 본문)은 두 글자부터 첫 후보의 남은 글자를 커서 뒤에 흐리게 보이고 `Tab`으로 받는다. 낱말 창은 `Ctrl+Space`·`Ctrl+N`으로 열 때만 뜨고 미리 고르지 않는다. **다음 질문 추천**(claude가 턴 끝에 짐작한 다음 질문, 코어 설정 `[claude] prompt_suggestions`, 기본 켬)은 빈 입력창에 흐리게 보이고 `Tab`으로 넣는다 (Claude Code와 같다, 사용자 결정 2026-11-04). 메뉴가 열려 있을 때만 먹는 키는 `{ win = "completion" }`으로 묶었다. 할 일이 없으면 원래 키로 간다 (blink `fallback`: 고른 줄이 없으면 Enter는 보내기). **NORMAL `Tab`은 입력창의 다음 질문 추천만 넣고 커서를 마지막 글자에 둔다. 그대로 NORMAL `Enter`면 바로 보낸다** (사용자 요청 2026-11-06. 전에는 NORMAL `Tab`이 비어 있었다)
 
   | 키 (INSERT) | 메뉴가 열려 있을 때 | 닫혀 있을 때 |
