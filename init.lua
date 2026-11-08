@@ -249,6 +249,18 @@ for _, m in ipairs({
   hmap(nv, m[1], m[2])
 end
 hmap(n, "gi", "edit.insert_last")
+-- 그 밖 (로드맵 T-2b): [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
+-- gx 커서의 주소·경로 열기 (macOS open). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
+for _, m in ipairs({
+  { "[(", "motion.unmatched_paren_prev" }, { "[{", "motion.unmatched_brace_prev" }, { "])", "motion.unmatched_paren_next" }, { "]}", "motion.unmatched_brace_next" },
+  { "ga", "info.char" }, { "g8", "info.bytes" }, { "g<C-g>", "info.position" }, { "gx", "open.cursor" },
+}) do
+  hmap(nv, m[1], m[2])
+end
+-- visual에서 gv는 지금 고르기와 지난 고르기를 바꾼다
+hmap(vis, "gv", "visual.reselect")
+hmap(n, "]p", "edit.paste_after_indent")
+hmap(n, "[p", "edit.paste_before_indent")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
 map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
