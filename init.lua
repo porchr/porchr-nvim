@@ -134,6 +134,22 @@ for _, m in ipairs({
 }) do
   hmap(nv, m[1], m[2])
 end
+-- 화면 스크롤 (로드맵 T-2b): Ctrl+e Ctrl+y 한 줄, Ctrl+f Ctrl+b(PageDown PageUp Shift+↓↑) 한 쪽, zt zz zb 커서 줄을 위·가운데·아래로
+-- (z<CR> z. z-는 첫 글자로), z+ z^ 다음·앞 쪽, H M L 보이는 곳의 위·가운데·아래 줄. 입력창과 대화 창에서.
+-- 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄로 간다)
+local scrolls = {
+  { "<C-e>", "scroll.line_down" }, { "<C-y>", "scroll.line_up" }, { "<C-f>", "scroll.page_down" }, { "<C-b>", "scroll.page_up" },
+  { "<PageDown>", "scroll.page_down" }, { "<PageUp>", "scroll.page_up" }, { "<S-Down>", "scroll.page_down" }, { "<S-Up>", "scroll.page_up" },
+  { "zt", "scroll.cursor_top" }, { "z<CR>", "scroll.cursor_top_first" }, { "zz", "scroll.cursor_middle" }, { "z.", "scroll.cursor_middle_first" },
+  { "zb", "scroll.cursor_bottom" }, { "z-", "scroll.cursor_bottom_first" }, { "z+", "scroll.below_window" }, { "z^", "scroll.above_window" },
+  { "H", "motion.window_top" }, { "M", "motion.window_middle" }, { "L", "motion.window_bottom" },
+}
+for _, m in ipairs(scrolls) do
+  hmap(nv, m[1], m[2])
+end
+for _, k in ipairs({ "<PageDown>", "<PageUp>", "<S-Down>", "<S-Up>" }) do
+  hmap(i, k, k:find("Down") and "scroll.page_down" or "scroll.page_up")
+end
 -- 텍스트 객체: 연산자 뒤와 visual (iw aw 위에 있다)
 local textobjs = {
   { "iW", "textobj.inner_WORD" }, { "aW", "textobj.a_WORD" },
@@ -264,6 +280,12 @@ cmap(n, "za", "block.toggle", "펼치기/접기")
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기 (고치기-2, 사용자 결정 2026-11-06)
 cmap(n, "zO", "block.full", "전부 펴기")
 cmap(n, "zc", "block.close", "한 단계 접기")
+-- 대화 창 전용 z 키(za zO zc)가 있으면 그 창에서는 z로 시작하는 보통 키를 보지 않는다: 화면 스크롤 z 키도 대화 창에 묶는다
+for _, m in ipairs(scrolls) do
+  if m[1]:sub(1, 1) == "z" then
+    map(nv, m[1], m[2], { win = "transcript", hidden = true })
+  end
+end
 cmap(n, "Y", "block.yank", "블록 원문 복사")
 -- 답 창: j k는 답 줄을 옮긴다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
 map(n, "j", "block.next", { desc = "아래 답", win = "permission", hidden = true })
