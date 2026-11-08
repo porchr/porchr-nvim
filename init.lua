@@ -215,6 +215,9 @@ map(n, "<leader>bb", "session.other", "바로 전 세션")
 map(n, "<leader>bd", "session.delete", "세션 지우기")
 group("<leader>f", "새로 만들기")
 map(n, "<leader>fn", "session.new", "새 세션")
+-- 폴더 골라 새 세션 (로드맵 5b T8): 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
+-- Enter로 그 폴더에 새 세션. 없는 폴더는 만들지 않고 알린다. 창 안 키는 porchr-ui가 받는다 (세션 고르기 창과 같다)
+map(n, "<leader>fN", "session.new_folder", "새 세션 (폴더 고르기)")
 
 -- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
 -- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동.
@@ -243,6 +246,9 @@ tmap("<Right>", "tree.expand", "폴더 펴기", true)
 tmap("za", "tree.fold", "폴더 접기/펴기")
 tmap("H", "tree.scope", "모든 세션 ↔ 띄운 폴더 아래")
 tmap("a", "tree.new", "새 세션 (이 폴더)")
+tmap("A", "session.new_folder", "새 세션 (폴더 고르기)")
+-- y: 커서 세션의 id 전체를 복사 (폴더 줄이면 폴더 경로, neo-tree y 자리). 본문 y와 같이 시스템 클립보드에도 (clipboard = "unnamedplus")
+tmap("y", "tree.yank", "세션 id 복사 (폴더 줄이면 경로)")
 tmap("d", "tree.delete", "지우기 (확인 창: y·Enter 예, n·Esc 아니오)")
 tmap("V", "tree.select", "여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)")
 tmap("<Esc>", "tree.cancel", "고르기 그만")
@@ -296,6 +302,7 @@ map(n, "<leader>sk", "keymap.list", "키맵 목록")
 -- 세션 찾기 (P1 단계 6-2, ADR-0026. LazyVim의 grep 자리): 모든 세션의 기록(질문·답·생각·도구 제목·질문 창·보드·출력)에서 찾는
 -- 가운데 창. 치고 멈추면 찾는다. 창 안: Ctrl+N/P·↑↓ 옮기기, Enter 가기(그 세션의 그 메시지, 찾은 말이 / 찾는 글이 되어 n N),
 -- Esc 닫기, Ctrl+T 이 폴더 아래만 ↔ 모든 세션. 다시 열면 지난 말·결과가 그대로다. 다른 세션에서 왔으면 Space bb로 돌아간다
+-- 세션 id 앞 4글자 이상(또는 전체 id)을 치면 그 세션 줄이 결과 맨 위에 뜬다 (Enter로 그 세션으로, porchr ui <id 앞자리>와 같은 규칙)
 map(n, "<leader>sg", "search.sessions", "세션 찾기 (모든 세션)")
 map(n, "<leader>/", "search.sessions", "세션 찾기 (모든 세션)")
 map(nv, "<leader>sw", function()
