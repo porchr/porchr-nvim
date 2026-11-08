@@ -157,7 +157,7 @@ for _, m in ipairs(scrolls) do
   hmap(nv, m[1], m[2])
 end
 for _, k in ipairs({ "<PageDown>", "<PageUp>", "<S-Down>", "<S-Up>" }) do
-  hmap(i, k, k:find("Down") and "scroll.page_down" or "scroll.page_up")
+  hmap({ i, "replace" }, k, k:find("Down") and "scroll.page_down" or "scroll.page_up")
 end
 -- 텍스트 객체: 연산자 뒤와 visual (iw aw 위에 있다)
 local textobjs = {
@@ -215,7 +215,7 @@ for _, m in ipairs({
   { "<S-Left>", "motion.word_prev" }, { "<C-Left>", "motion.word_prev" }, { "<S-Right>", "motion.word_next" }, { "<C-Right>", "motion.word_next" },
   { "<C-Home>", "motion.buffer_start" }, { "<C-End>", "motion.buffer_end" },
 }) do
-  hmap(i, m[1], m[2])
+  hmap({ i, "replace" }, m[1], m[2])
 end
 -- INSERT Ctrl+o: normal 명령 하나를 하고 돌아온다 (모드 이름은 (INSERT)). 바꿔 쓰기에서도
 map({ i, "replace" }, "<C-o>", "edit.normal_once", { desc = "normal 명령 하나", hidden = true })
@@ -272,7 +272,7 @@ hmap(vis, "gv", "visual.reselect")
 hmap(n, "]p", "edit.paste_after_indent")
 hmap(n, "[p", "edit.paste_before_indent")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
-map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
+map({ n, i, "replace" }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
 -- 자동완성 (P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋). 엔진은 porchr-ui (슬래시 명령 + 입력창·보낸 글·본문의 낱말).
 -- 슬래시 명령은 /에서 창이 뜨고(글 가운데는 스킬만) 첫 줄을 미리 고른다. 낱말은 두 글자부터 첫 후보를 흐리게 보이고 Tab으로 받는다.
@@ -280,11 +280,11 @@ map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 -- 메뉴가 열려 있을 때만 먹는 키는 win = "completion". 그 동작이 할 일이 없으면(고른 줄 없이 Enter 등) 원래 키로 간다 (blink fallback).
 -- 닫힌 메뉴는 Ctrl+Space로 열고 열린 메뉴는 Ctrl+Space로 닫는다. Ctrl+N도 연다 (vim INSERT의 Ctrl+N 낱말 완성. macOS에서 Ctrl+Space가 입력 소스 바꾸기일 수 있다).
 -- 옵션: p.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }
-map(i, "<C-Space>", "completion.show", "자동완성 열기")
-map(i, "<C-n>", "completion.show", "자동완성 열기")
+map({ i, "replace" }, "<C-Space>", "completion.show", "자동완성 열기")
+map({ i, "replace" }, "<C-n>", "completion.show", "자동완성 열기")
 -- 흐린 글 받기: 낱말의 첫 후보(쓰는 대로 커서 뒤에 흐리게), 빈 입력창의 다음 질문 추천 (Claude Code와 같다, 사용자 결정 2026-11-04).
 -- 흐린 글이 없으면 Tab은 아무것도 하지 않는다 (LazyVim도 AI 흐린 글을 Tab으로 받는다)
-map(i, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
+map({ i, "replace" }, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
 -- NORMAL Tab: 입력창의 다음 질문 추천 받기. 받은 뒤 NORMAL Enter가 바로 보낸다 (사용자 요청 2026-11-06).
 -- 추천이 없거나 입력창이 아니면 아무것도 하지 않는다 (전에도 NORMAL Tab은 비어 있었다)
 map(n, "<Tab>", "completion.accept_ghost", "다음 질문 추천 받기 (입력창)")
@@ -301,7 +301,7 @@ for _, m in ipairs({
   { "<C-f>", "completion.docs_down", "설명 아래로" },
   { "<C-b>", "completion.docs_up", "설명 위로" },
 }) do
-  map(i, m[1], m[2], { desc = m[3], win = "completion" })
+  map({ i, "replace" }, m[1], m[2], { desc = m[3], win = "completion" })
 end
 
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
