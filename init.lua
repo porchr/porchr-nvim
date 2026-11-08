@@ -217,6 +217,8 @@ for _, m in ipairs({
 }) do
   hmap(i, m[1], m[2])
 end
+-- INSERT Ctrl+o: normal 명령 하나를 하고 돌아온다 (모드 이름은 (INSERT)). 바꿔 쓰기에서도
+map({ i, "replace" }, "<C-o>", "edit.normal_once", { desc = "normal 명령 하나", hidden = true })
 
 -- 찾기 (묶음 D-3): 지금 창(대화 창·입력창)의 글. / ?는 머리줄 자리에 찾기 줄을 연다 (LazyVim noice bottom_search 자리).
 -- 치는 동안 찾은 곳으로 따라가고(Esc면 원래 자리로), 대화 창에서는 접힌 블록 안도 찾아서 편다. 찾은 곳 칠하기는 Esc로 끈다 (LazyVim과 같다)
