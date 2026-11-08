@@ -225,6 +225,17 @@ map(nv, "[[", "turn.prev", "앞 턴 (턴 가운데면 그 턴 처음)")
 map(n, "m", "mark.set", "마크 두기 (+ a~z)")
 map(nv, "'", "mark.jump_line", "마크 줄로 (+ a~z, '' 뛰기 전)")
 map(nv, "`", "mark.jump", "마크 글자로 (+ a~z)")
+-- 뛰기 (로드맵 T-2b): Ctrl+o Ctrl+i 뛰기 목록 (입력창·대화 창 따로. Ctrl+i는 터미널이 Tab과 가를 때: Ghostty 등 kitty 키 방식),
+-- g; g, 바꾼 곳 목록, gi 지난 INSERT 자리에서 입력 (입력창), ]` [` 다음·앞 마크, ]' [' 그 줄.
+-- 입력창 마크: a~z, ''(뛰기 전), '[ '](바꾸거나 복사한 곳), '< '>(지난 고르기), '^(INSERT에서 나온 자리), '.(마지막으로 바꾼 곳),
+-- '( ') '{ '}(지금 문장·문단). 연산자 뒤에서도 된다 (d'a, y`a). 대화 창은 a~z와 ''
+for _, m in ipairs({
+  { "<C-o>", "jump.older" }, { "<C-i>", "jump.newer" }, { "g;", "change.older" }, { "g,", "change.newer" },
+  { "]`", "mark.next" }, { "[`", "mark.prev" }, { "]'", "mark.next_line" }, { "['", "mark.prev_line" },
+}) do
+  hmap(nv, m[1], m[2])
+end
+hmap(n, "gi", "edit.insert_last")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
 map({ n, i }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
 
