@@ -21,6 +21,10 @@ p.opt.hintline = false
 p.opt.timeoutlen = 300
 -- y d c x는 시스템 클립보드에도 넣고, p는 시스템 클립보드에서 꺼낸다 (LazyVim의 clipboard=unnamedplus와 같다)
 p.opt.clipboard = "unnamedplus"
+-- 들여쓰기 (nvim 기본 autoindent·smarttab, LazyVim shiftwidth=2·expandtab): o O 줄바꿈이 윗줄 들여쓰기를 따르고,
+-- 들여쓰기만 두고 나가면 지운다. 줄 앞 공백에서 BS는 shiftwidth만큼. >> << INSERT Ctrl+t Ctrl+d도 shiftwidth
+p.opt.autoindent = true
+p.opt.shiftwidth = 2
 -- 찾기: 소문자만 치면 대소문자를 가리지 않고, 대문자가 있으면 가린다 (LazyVim 기본). hlsearch·incsearch·wrapscan은 porchr-ui 기본(켬)
 p.opt.ignorecase = true
 p.opt.smartcase = true
@@ -109,6 +113,84 @@ map(vis, "d", "op.delete", "지우기")
 map(vis, "x", "op.delete", "지우기")
 map(vis, "c", "op.change", "바꾸기")
 map(vis, "y", "op.yank", "복사")
+
+-- nvim 기본 동작 (로드맵 T-2, porchr-meta/docs/vim-actions.md): nvim :h index와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다.
+-- 동작은 porchr-ui가 nvim과 같게 한다 (porchr-ui/tests/vim/cases.txt를 nvim --headless 결과와 맞댄다). 다 아는 키라 which-key에서는 숨긴다
+local function hmap(modes, keys, target)
+  map(modes, keys, target, { hidden = true })
+end
+for _, m in ipairs({
+  { "ge", "motion.word_end_prev" }, { "gE", "motion.WORD_end_prev" },
+  { "f", "motion.find_forward" }, { "F", "motion.find_backward" }, { "t", "motion.till_forward" }, { "T", "motion.till_backward" },
+  { ";", "motion.repeat_find" }, { ",", "motion.repeat_find_back" },
+  { "%", "motion.match_pair" }, { "(", "motion.sentence_prev" }, { ")", "motion.sentence_next" },
+  { "+", "motion.next_line_first" }, { "-", "motion.prev_line_first" }, { "_", "motion.line_first_down" },
+  { "g_", "motion.last_nonblank" }, { "|", "motion.column" }, { "go", "motion.byte" },
+  { "gj", "motion.screen_down" }, { "gk", "motion.screen_up" }, { "g0", "motion.screen_line_start" },
+  { "g^", "motion.screen_first_char" }, { "g$", "motion.screen_line_end" }, { "gm", "motion.screen_middle" }, { "gM", "motion.line_middle" },
+  { "<C-n>", "motion.down" }, { "<C-p>", "motion.up" }, { "<BS>", "motion.left_wrap" },
+  { "<C-Left>", "motion.word_prev" }, { "<S-Left>", "motion.word_prev" }, { "<C-Right>", "motion.word_next" }, { "<S-Right>", "motion.word_next" },
+  { "<C-Home>", "motion.buffer_start" }, { "<C-End>", "motion.buffer_end" },
+}) do
+  hmap(nv, m[1], m[2])
+end
+-- 텍스트 객체: 연산자 뒤와 visual (iw aw 위에 있다)
+local textobjs = {
+  { "iW", "textobj.inner_WORD" }, { "aW", "textobj.a_WORD" },
+  { 'i"', "textobj.inner_dquote" }, { 'a"', "textobj.a_dquote" }, { "i'", "textobj.inner_squote" }, { "a'", "textobj.a_squote" },
+  { "i`", "textobj.inner_backtick" }, { "a`", "textobj.a_backtick" },
+  { "ip", "textobj.inner_paragraph" }, { "ap", "textobj.a_paragraph" }, { "is", "textobj.inner_sentence" }, { "as", "textobj.a_sentence" },
+  { "it", "textobj.inner_tag" }, { "at", "textobj.a_tag" },
+}
+for _, b in ipairs({ { "(", ")", "b", "paren" }, { "[", "]", nil, "bracket" }, { "{", "}", "B", "brace" }, { "<lt>", ">", nil, "angle" } }) do
+  for _, k in ipairs({ b[1], b[2], b[3] }) do
+    table.insert(textobjs, { "i" .. k, "textobj.inner_" .. b[4] })
+    table.insert(textobjs, { "a" .. k, "textobj.a_" .. b[4] })
+  end
+end
+for _, t in ipairs(textobjs) do
+  map(o, t[1], t[2])
+  map(vis, t[1], t[2])
+end
+-- 연산자: gu gU g~ g? (대소문자·rot13), > < (들여쓰기). guu gUU g~~ g?? >> <<는 같은 연산자 두 번 (줄)
+for _, m in ipairs({ { "gu", "op.lower" }, { "gU", "op.upper" }, { "g~", "op.toggle_case" }, { "g?", "op.rot13" }, { ">", "op.shift_right" }, { "<lt>", "op.shift_left" } }) do
+  hmap(nv, m[1], m[2])
+end
+for _, m in ipairs({ { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" }, { "?", "op.rot13" } }) do
+  map(o, m[1], m[2])
+end
+-- 편집 (입력창): r 글자 바꾸기, J gJ 줄 잇기, ~ 대소문자, s S, Y(y$), gp gP, gI, Ctrl+a Ctrl+x 숫자, . 되풀이, gv 지난 고르기
+for _, m in ipairs({
+  { "r", "edit.replace_char" }, { "J", "edit.join" }, { "gJ", "edit.join_nospace" }, { "~", "edit.toggle_case_char" },
+  { "s", "edit.substitute" }, { "S", "edit.substitute_line" }, { "Y", "edit.yank_to_end" },
+  { "gp", "edit.paste_after_move" }, { "gP", "edit.paste_before_move" }, { "gI", "edit.insert_col1" },
+  { "<C-a>", "edit.increment" }, { "<C-x>", "edit.decrement" }, { ".", "edit.repeat" }, { "gv", "visual.reselect" },
+}) do
+  hmap(n, m[1], m[2])
+end
+-- visual: u U ~ g? 대소문자, > < 들여쓰기(숫자만큼), r J gJ p P, D X Y C S R(고른 줄), s(c), Ctrl+a Ctrl+x, g Ctrl+a(늘려 가며), O(다른 끝)
+for _, m in ipairs({
+  { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" }, { "g?", "op.rot13" },
+  { "r", "edit.replace_char" }, { "J", "edit.join" }, { "gJ", "edit.join_nospace" },
+  { "p", "edit.paste_after" }, { "P", "edit.paste_before" },
+  { "D", "edit.delete_to_end" }, { "X", "edit.delete_to_end" }, { "Y", "edit.yank_to_end" },
+  { "C", "edit.change_to_end" }, { "S", "edit.substitute_line" }, { "R", "edit.substitute_line" }, { "s", "edit.substitute" },
+  { "<C-a>", "edit.increment" }, { "<C-x>", "edit.decrement" }, { "g<C-a>", "edit.increment_seq" }, { "g<C-x>", "edit.decrement_seq" },
+  { "O", "visual.swap" },
+}) do
+  hmap(vis, m[1], m[2])
+end
+-- INSERT (nvim i_CTRL-…): Ctrl+w 앞 단어, Ctrl+u 줄 앞 (입력을 시작한 곳에서 한 번 멈춘다), Ctrl+t Ctrl+d 들여쓰기,
+-- Ctrl+y 윗줄 글자, Ctrl+v·Ctrl+q 다음 키 그대로(Tab도), Ctrl+r " · Ctrl+r + 레지스터·클립보드 넣기, Shift·Ctrl+화살표 단어 이동
+for _, m in ipairs({
+  { "<C-w>", "edit.delete_word_back" }, { "<A-BS>", "edit.delete_word_back" }, { "<C-u>", "edit.delete_line_back" },
+  { "<C-t>", "edit.indent" }, { "<C-d>", "edit.dedent" }, { "<C-y>", "edit.char_above" },
+  { "<C-v>", "edit.insert_literal" }, { "<C-q>", "edit.insert_literal" }, { "<C-r>", "edit.insert_register" },
+  { "<S-Left>", "motion.word_prev" }, { "<C-Left>", "motion.word_prev" }, { "<S-Right>", "motion.word_next" }, { "<C-Right>", "motion.word_next" },
+  { "<C-Home>", "motion.buffer_start" }, { "<C-End>", "motion.buffer_end" },
+}) do
+  hmap(i, m[1], m[2])
+end
 
 -- 찾기 (묶음 D-3): 지금 창(대화 창·입력창)의 글. / ?는 머리줄 자리에 찾기 줄을 연다 (LazyVim noice bottom_search 자리).
 -- 치는 동안 찾은 곳으로 따라가고(Esc면 원래 자리로), 대화 창에서는 접힌 블록 안도 찾아서 편다. 찾은 곳 칠하기는 Esc로 끈다 (LazyVim과 같다)
