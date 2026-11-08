@@ -41,11 +41,13 @@ p.mode.define("insert", { label = "INSERT", focus = "input", input = true, curso
 p.mode.define("replace", { label = "REPLACE", focus = "input", input = true, cursor = "underline", replace = true })
 p.mode.define("visual", { label = "VISUAL", visual = "char", cursor = "block" })
 p.mode.define("vline", { label = "V-LINE", visual = "line", cursor = "block" })
+-- 블록 visual (Ctrl+v, 로드맵 T-2c): 화면 열로 네모나게 고른다. $면 줄마다 줄 끝까지
+p.mode.define("vblock", { label = "V-BLOCK", visual = "block", cursor = "block" })
 p.mode.set("normal")
 
-local n, i, v, vl = "normal", "insert", "visual", "vline"
-local vis = { v, vl }
-local nv = { n, v, vl }
+local n, i, v, vl, vb = "normal", "insert", "visual", "vline", "vblock"
+local vis = { v, vl, vb }
+local nv = { n, v, vl, vb }
 -- 연산자(d c y) 뒤에 먼저 찾는 키맵 (nvim의 omap). 이동 키는 normal 것을 그대로 쓴다
 local o = "operator"
 local map = p.keymap.set
@@ -91,6 +93,8 @@ map(o, "iw", "textobj.inner_word")
 -- 연산자 뒤 v V: 다음 이동을 글자·줄 단위로 (dvj, dVw. nvim o_v o_V, 로드맵 T-2b)
 map(o, "v", "op.force_char")
 map(o, "V", "op.force_line")
+-- 연산자 뒤 Ctrl+v: 다음 이동을 블록으로 (d<C-v>2j. nvim o_CTRL-V, 로드맵 T-2c)
+map(o, "<C-v>", "op.force_block")
 map(o, "aw", "textobj.a_word")
 map(n, "x", "edit.delete_char")
 map(n, "X", "edit.delete_char_back")
@@ -109,10 +113,15 @@ local function visual(mode)
 end
 map(n, "v", visual(v), "고르기 (글자)")
 map(n, "V", visual(vl), "고르기 (줄)")
+map(n, "<C-v>", visual(vb), "고르기 (블록)")
 map(v, "v", "mode.normal", "고르기 그만")
 map(v, "V", "mode.vline", "줄로 고르기")
 map(vl, "V", "mode.normal", "고르기 그만")
 map(vl, "v", "mode.visual", "글자로 고르기")
+map({ v, vl }, "<C-v>", "mode.vblock", "블록으로 고르기")
+map(vb, "<C-v>", "mode.normal", "고르기 그만")
+map(vb, "v", "mode.visual", "글자로 고르기")
+map(vb, "V", "mode.vline", "줄로 고르기")
 map(vis, "<Esc>", "mode.normal", "고르기 그만")
 map(vis, "<C-c>", "mode.normal", "고르기 그만")
 map(vis, "o", "visual.swap")
@@ -202,10 +211,18 @@ for _, m in ipairs({
   { "D", "edit.delete_to_end" }, { "X", "edit.delete_to_end" }, { "Y", "edit.yank_to_end" },
   { "C", "edit.change_to_end" }, { "S", "edit.substitute_line" }, { "R", "edit.substitute_line" }, { "s", "edit.substitute" },
   { "<C-a>", "edit.increment" }, { "<C-x>", "edit.decrement" }, { "g<C-a>", "edit.increment_seq" }, { "g<C-x>", "edit.decrement_seq" },
-  { "O", "visual.swap" },
+  { "O", "visual.swap_corner" }, { "zp", "edit.paste_after_inner" }, { "zP", "edit.paste_before_inner" }, { "zy", "edit.yank_trim" },
 }) do
   hmap(vis, m[1], m[2])
 end
+-- 블록 visual (로드맵 T-2c, nvim v_b_I v_b_A): I A 블록 앞·뒤에 입력 (나오면 고른 줄마다), X Y는 블록 지우기·복사
+-- (D C는 줄 끝까지), O 같은 줄의 다른 모서리로. zy는 줄마다 뒤 공백 없이 복사, zp zP는 뒤 공백 없이 붙이기
+for _, m in ipairs({ { "I", "edit.insert_start" }, { "A", "edit.append_end" }, { "X", "op.delete" }, { "Y", "op.yank" } }) do
+  hmap(vb, m[1], m[2])
+end
+hmap(n, "zp", "edit.paste_after_inner")
+hmap(n, "zP", "edit.paste_before_inner")
+hmap(n, "zy", "op.yank")
 -- INSERT (nvim i_CTRL-…): Ctrl+w 앞 단어, Ctrl+u 줄 앞 (입력을 시작한 곳에서 한 번 멈춘다), Ctrl+t Ctrl+d 들여쓰기,
 -- Ctrl+y 윗줄 글자, Ctrl+v·Ctrl+q 다음 키 그대로(Tab도), Ctrl+r " · Ctrl+r + 레지스터·클립보드 넣기, Shift·Ctrl+화살표 단어 이동
 for _, m in ipairs({
@@ -346,6 +363,8 @@ for _, m in ipairs(scrolls) do
   end
 end
 cmap(n, "Y", "block.yank", "블록 원문 복사")
+-- zy도 z로 시작해서 대화 창에 묶는다 (블록이면 줄마다 뒤 공백 없이 복사)
+map(vis, "zy", "edit.yank_trim", { win = "transcript", hidden = true })
 -- 답 창: j k는 답 줄을 옮긴다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
 map(n, "j", "block.next", { desc = "아래 답", win = "permission", hidden = true })
 map(n, "k", "block.prev", { desc = "위 답", win = "permission", hidden = true })
