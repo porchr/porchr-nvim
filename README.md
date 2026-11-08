@@ -68,7 +68,21 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   숫자 접두는 NORMAL 어디서나 된다 (대화 창에서 `3j`는 세 화면 줄, `2}`는 두 블록). 트리 도움말(`?`)에는 기본 vim 이동을 빼 두었다 (`hidden = true`). 트리 키는 창 전용 키맵(`{ win = "tree" }`)으로 묶었다. 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (nvim buffer-local, neo-tree `window.mappings`). Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 아래 상태줄은 없앴다.
   **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다 (ADR-0017).
-  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `ㅇㅇ` = `dd`, `hangul_keys`. Shift 글자 `A` `I` `D` 등은 한글 상태에서 소문자가 된다).
+  한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `ㅇㅇ` = `dd`, `hangul_keys`. Shift 글자 `A` `I` `D` 등은 한글 상태에서 소문자가 된다: 아래 "한·중·일 입력기").
+  **한·중·일 입력기 (2026-11-08, 로드맵 T-3b):** 한글 상태의 Shift 글자는 터미널이 Shift를 빼고 자모만 보낸다 (두벌식에서 Shift가 글자를 바꾸지 않는 19개 `A` `S` `D` `F` `G` `H` `J` `K` `L` `Z` `X` `C` `V` `B` `N` `M` `Y` `U` `I`. Ghostty는 Shift만 누른 글자 키에 수식을 붙이지 않는다). 그래서 porchr-ui가 `A`와 `a`를 가를 수 없다. 메시지는 한글로 치고 NORMAL·답 창에서는 영문으로 쓰려면, INSERT를 나가거나 답 창으로 갈 때 macOS 입력기를 영문으로 바꾸는 도구를 붙인다 (nvim의 im-select.nvim과 같은 자리). porchr는 입력기를 바꾸지 않는다. 아래는 [macism](https://github.com/laishulu/macism)(`brew install laishulu/homebrew/macism`)으로 하는 예다. `~/.config/porchr/init.lua`에 넣는다:
+
+  ```lua
+  -- 영문 입력기 id는 영문 상태에서 터미널에 `macism`을 치면 나온다 (com.apple.keylayout.ABC, …US 등)
+  local function english()
+    -- 뒤에서 돌려 화면이 멈추지 않게. 끝의 0: 우회 창 없이 (영문으로 갈 때는 macOS 버그가 없다)
+    os.execute("macism com.apple.keylayout.ABC 0 >/dev/null 2>&1 &")
+  end
+  -- NORMAL·VISUAL로 (켤 때도). once: INSERT Ctrl+o의 명령 하나는 INSERT로 돌아오니 그대로 둔다
+  porchr.on_ui("mode", function(ev) if not ev.input and not ev.once then english() end end)
+  porchr.on_ui("focus", function(ev) if ev.to == "permission" then english() end end)  -- 답 창으로
+  ```
+
+  macism이 PATH에 없으면 아무 말 없이 아무 일도 없다 (`>/dev/null`). 안 바뀌면 porchr-ui를 띄운 셸에서 `command -v macism`을 보거나 절대 경로(`/opt/homebrew/bin/macism`)로 적는다. 답 창은 포커스가 갈 때다: 권한 요청이 와도 입력창에 쓰던 글이 있으면 답 창으로 저절로 가지 않아서, Tab·`Space aa`로 갈 때 바뀐다. 떠 있는 창(세션 고르기 창, `/` 찾기 줄, 보드 더하기 창)은 알리지 않는다: 거기서 한글로 바꿨다면 닫은 뒤 한/영 키를 누른다. 한글로 되돌리지는 않는다 (INSERT에 들어가서 한/영 키를 누른다. 되돌리기는 macOS 버그로 늦거나 안 먹을 때가 있다). INSERT 안의 한글 상태 Ctrl 키(Ctrl+N 자동완성 등)는 이것 없이도 된다 (porchr-ui README "키보드 확장"). SSH로 다른 컴퓨터의 porchr-ui에 붙으면 그 컴퓨터에서 돌아서 이 Mac의 입력기를 바꾸지 못한다. `porchr.on_ui`는 porchr-ui 플러그인 API다 (`porchr-ui/src/plugin.rs` 머리 주석)
   **입력창 vim 편집 (2026-11-04, 묶음 D-1):** 엔진은 porchr-ui에 있고(ADR-0016) 여기서는 키만 묶는다. 연산자 뒤 텍스트 객체는 `operator` 키맵(nvim omap)에 묶는다. `clipboard = "unnamedplus"`라 `y` `d` `c` `x`는 시스템 클립보드에도 들어가고 `p`는 시스템 클립보드에서 꺼낸다 (LazyVim과 같다). 단어는 nvim처럼 글자 갈래로 나눈다 (`porchr를`은 두 단어, `W`는 하나).
   **nvim 기본 동작 (2026-11-08, 로드맵 T-2):** nvim `:h index`와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다 (목록과 뺀 것은 `../porchr-meta/docs/vim-actions.md`). 엔진은 porchr-ui이고, 같은 글·같은 키를 `nvim --headless`에 넣은 결과와 맞대는 시험이 있다 (porchr-ui `tests/vim/cases.txt`). 다 아는 vim 키라 which-key에서는 숨겼다 (`Space sk`에는 보인다).
   - 이동: `ge` `gE` `f` `F` `t` `T` `;` `,` `%`(숫자면 그 % 줄) `(` `)` `+` `-` `_` `g_` `|` `go` `gj` `gk` `g0` `g^` `g$` `gm` `gM`, `Ctrl+n` `Ctrl+p`(j k), `BS`(줄 처음이면 앞 줄 끝), Ctrl·Shift+화살표(단어), `Ctrl+Home` `Ctrl+End`. 본문에서도 먹는다 (`gj` `gk`는 `j` `k`와 같다)
