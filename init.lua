@@ -70,7 +70,8 @@ map(i, "<Insert>", "mode.replace", { desc = "바꿔 쓰기", hidden = true })
 map("replace", "<Insert>", "mode.insert", { desc = "INSERT", hidden = true })
 -- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
 map(i, "<C-c>", "mode.normal", "NORMAL")
--- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
+-- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈, Option+← →는 단어 처음·단어 끝 뒤 (porchr-ui 입력창 키).
+-- 보내면 NORMAL로 간다 (위 normal_after_submit, 2026-11-09)
 
 -- vim 이동 (묶음 D). normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다.
 -- 입력창과 대화 창이 같은 키를 쓴다. 대화 창에서 j k(숫자 없는 gg G도)는 화면 줄 단위다 (LazyVim의 j → gj와 같다)
