@@ -94,7 +94,7 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   - 들여쓰기: `autoindent = true`, `shiftwidth = 2` (nvim autoindent·smarttab, LazyVim shiftwidth): `o` `O`·줄바꿈이 윗줄 들여쓰기를 따르고, 들여쓰기만 두고 나가면 지운다. `cc` `S`는 들여쓰기를 남긴다
   **nvim 기본 동작 둘째 묶음 (2026-11-08, 로드맵 T-2b):** 같은 방식으로 맞댄다 (화면 스크롤은 porchr-ui `tests/vim/screen.txt`: 창 높이 10, scrolloff 4)
   - 화면 (입력창·본문): `Ctrl+e` `Ctrl+y` 한 줄, `Ctrl+f` `Ctrl+b`(`PageDown` `PageUp` `Shift+↓↑`) 한 쪽, `zt` `zz` `zb`(`z<CR>` `z.` `z-`는 첫 글자로) `z+` `z^`, `H` `M` `L`. 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄)
-  - 뛰기: `Ctrl+o` `Ctrl+i`(입력창·대화 창 따로. `Ctrl+i`는 터미널이 Tab과 가를 때: Ghostty 등), `g;` `g,` 바꾼 곳, `gi` 지난 INSERT 자리, `` ]` `` `` [` `` `]'` `['` 다음·앞 마크. 입력창에도 마크 `m{a-z}`와 특별 마크 `'[ '] '< '> '^ '. '( ') '{ '}` (연산자 뒤에서도: `d'a`)
+  - 뛰기: `Ctrl+o` `Ctrl+i`(입력창·대화 창 따로. `Ctrl+i`는 터미널이 Tab과 가를 때: tmux 밖 Ghostty 등. **tmux 안에서는 Tab으로 와서 흐린 글 받기가 된다.** tmux 안에서도 쓰려면 porchr-ui README "tmux에서"의 Ctrl+i 줄을 tmux 설정에 더한다), `g;` `g,` 바꾼 곳, `gi` 지난 INSERT 자리, `` ]` `` `` [` `` `]'` `['` 다음·앞 마크. 입력창에도 마크 `m{a-z}`와 특별 마크 `'[ '] '< '> '^ '. '( ') '{ '}` (연산자 뒤에서도: `d'a`)
   - 찾기 잇기: `gn` `gN`(`cgn` 뒤 `.`는 다음 찾은 곳), `g*` `g#`(낱말 일부도), `gd` `gD`(커서 줄 앞에서 처음 나오는 곳), 연산자 뒤 `/` `?` `n` `N`(`d/글<CR>`), 연산자 뒤 `v` `V`(`dvj`)
   - 본문 접기 (블록 하나가 접기 하나): `zo`(한 단계 펴기, `zc`의 거꾸로) `zC` `zA` `zR` `zM` `zv` `zj` `zk` `[z` `]z`
   - 그 밖: `R` 바꿔 쓰기(REPLACE, `Insert` 키로 INSERT와 오간다), INSERT `Ctrl+o`(normal 명령 하나), `U` 줄 되돌리기, visual 바꾸기의 `.`(같은 넓이), `[(` `[{` `])` `]}`, `]p` `[p`(들여쓰기 맞춤), `ga` `g8` `g Ctrl+g`(알림), `gx`(커서의 주소·경로 열기), 숫자를 세다가 `Del`은 끝 자리를 지운다. Finder가 만든 NFD 한글·결합 부호·ZWJ 그림 글자도 글자 하나다
