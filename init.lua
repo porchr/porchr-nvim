@@ -25,6 +25,9 @@ p.opt.clipboard = "unnamedplus"
 -- 들여쓰기만 두고 나가면 지운다. 줄 앞 공백에서 BS는 shiftwidth만큼. >> << INSERT Ctrl+t Ctrl+d도 shiftwidth
 p.opt.autoindent = true
 p.opt.shiftwidth = 2
+-- INSERT에서 Enter로 보내면 NORMAL로 간다 (점검 A 2026-11-09 사용자 요청). 끄려면 ~/.config/porchr/init.lua에
+-- porchr.opt.normal_after_submit = false. 턴이 도는 중이라 보내지 못했으면 INSERT 그대로
+p.opt.normal_after_submit = true
 -- 찾기: 소문자만 치면 대소문자를 가리지 않고, 대문자가 있으면 가린다 (LazyVim 기본). hlsearch·incsearch·wrapscan은 porchr-ui 기본(켬)
 p.opt.ignorecase = true
 p.opt.smartcase = true
@@ -67,7 +70,8 @@ map(i, "<Insert>", "mode.replace", { desc = "바꿔 쓰기", hidden = true })
 map("replace", "<Insert>", "mode.insert", { desc = "INSERT", hidden = true })
 -- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
 map(i, "<C-c>", "mode.normal", "NORMAL")
--- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈 (porchr-ui 입력창 키). 보낸 뒤에도 insert에 남는다
+-- insert에서 Enter는 보내기, Alt·Shift+Enter는 줄바꿈, Option+← →는 단어 처음·단어 끝 뒤 (porchr-ui 입력창 키).
+-- 보내면 NORMAL로 간다 (위 normal_after_submit, 2026-11-09)
 
 -- vim 이동 (묶음 D). normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다.
 -- 입력창과 대화 창이 같은 키를 쓴다. 대화 창에서 j k(숫자 없는 gg G도)는 화면 줄 단위다 (LazyVim의 j → gj와 같다)
