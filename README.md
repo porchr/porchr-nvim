@@ -38,6 +38,7 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   | `Space uC` | 테마 고르기: 커서를 옮기면 화면이 바로 그 테마로 바뀐다 (미리 보기). Enter 정하기, Esc 되돌리기. 고른 것은 porchr-ui를 닫을 때까지 |
   | `i` `a` `I` `A` `o` `O` (입력창에서) / `Esc` `Ctrl+C` | INSERT (여기서·뒤에서·줄 첫 글자·줄 끝·아래 줄·위 줄) / NORMAL. 본문(대화 창)에서는 아무것도 하지 않는다 |
   | `Enter` | 대화 창: 커서가 있는 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
+  | `Enter` (INSERT) | 보내기. 보내면 NORMAL로 간다 (`normal_after_submit = true`, 2026-11-09). 턴이 도는 중이라 못 보냈으면 INSERT 그대로. INSERT에 남으려면 `~/.config/porchr/init.lua`에 `porchr.opt.normal_after_submit = false` |
   | `h l j k w b e W B E 0 ^ $ gg G` | 이동 (숫자 접두: `3w`, `10l`, `5G` = 다섯째 줄). 화살표·Home·End도 이동. 입력창과 대화 창이 같다. 대화 창에서 `j` `k`(숫자 없는 `gg` `G`도)는 화면 줄 단위 |
   | 입력창: `{` `}` / `Ctrl+d` `Ctrl+u` | 앞·다음 빈 줄(문단, `d}`도 된다) / 반 화면 (보이는 곳과 커서를 같이). 입력창은 커서 위아래에 4줄을 남기고 스크롤한다 |
   | 입력창: `d` `c` `y` + 이동·`iw`·`aw`, `dd` `cc` `yy` | 지우기·바꾸기·복사 (`d2w` = `2dw`). 누르는 중인 키는 입력창 제목에 (`· d2`) |
@@ -89,7 +90,7 @@ porchr UI 클라이언트를 nvim/LazyVim처럼 조작하게 하는 테마. 색�
   - 텍스트 객체: `iW` `aW` `i"` `a"` `i'` `a'` `` i` `` `` a` `` `i(` `a(`(`ib` `)`도) `i[` `i{`(`iB` `}`도) `i<` `ip` `ap` `is` `as` `it` `at`
   - 편집 (입력창): `r` `J` `gJ` `~` `s` `S` `Y`(= `y$`) `gp` `gP` `gI` `Ctrl+a` `Ctrl+x` `.`(되풀이) `gv`, 연산자 `gu` `gU` `g~` `g?` `>` `<` (두 번이면 줄: `guu` `gUU` `>>`), 숫자 붙은 INSERT(`3ia`, `2o`)
   - visual: `u` `U` `~` `g?` `>` `<` `r` `J` `gJ` `p` `P` `D` `X` `Y` `C` `S` `R` `s` `Ctrl+a` `Ctrl+x` `g Ctrl+a` `g Ctrl+x` `O`
-  - INSERT: `Ctrl+w`(앞 단어, nvim 단어 갈래) `Ctrl+u`(줄 앞) `Ctrl+t` `Ctrl+d`(들여쓰기) `Ctrl+y`(윗줄 글자) `Ctrl+v` `Ctrl+q`(다음 키 그대로, Tab도) `Ctrl+r "`·`Ctrl+r +`(레지스터·클립보드)
+  - INSERT: `Ctrl+w`(앞 단어, nvim 단어 갈래) `Ctrl+u`(줄 앞) `Ctrl+t` `Ctrl+d`(들여쓰기) `Ctrl+y`(윗줄 글자) `Ctrl+v` `Ctrl+q`(다음 키 그대로, Tab도) `Ctrl+r "`·`Ctrl+r +`(레지스터·클립보드), Option+←·Option+→(단어 처음·단어 끝 뒤, 셸·macOS와 같다. Ghostty는 기본 키로 보낸다. Option+b·f는 Ghostty `macos-option-as-alt`를 켰을 때. porchr-ui 입력창 편집 키라 여기서 묶지 않는다, 2026-11-09)
   - 들여쓰기: `autoindent = true`, `shiftwidth = 2` (nvim autoindent·smarttab, LazyVim shiftwidth): `o` `O`·줄바꿈이 윗줄 들여쓰기를 따르고, 들여쓰기만 두고 나가면 지운다. `cc` `S`는 들여쓰기를 남긴다
   **nvim 기본 동작 둘째 묶음 (2026-11-08, 로드맵 T-2b):** 같은 방식으로 맞댄다 (화면 스크롤은 porchr-ui `tests/vim/screen.txt`: 창 높이 10, scrolloff 4)
   - 화면 (입력창·본문): `Ctrl+e` `Ctrl+y` 한 줄, `Ctrl+f` `Ctrl+b`(`PageDown` `PageUp` `Shift+↓↑`) 한 쪽, `zt` `zz` `zb`(`z<CR>` `z.` `z-`는 첫 글자로) `z+` `z^`, `H` `M` `L`. 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄)

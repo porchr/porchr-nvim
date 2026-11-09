@@ -25,6 +25,9 @@ p.opt.clipboard = "unnamedplus"
 -- 들여쓰기만 두고 나가면 지운다. 줄 앞 공백에서 BS는 shiftwidth만큼. >> << INSERT Ctrl+t Ctrl+d도 shiftwidth
 p.opt.autoindent = true
 p.opt.shiftwidth = 2
+-- INSERT에서 Enter로 보내면 NORMAL로 간다 (점검 A 2026-11-09 사용자 요청). 끄려면 ~/.config/porchr/init.lua에
+-- porchr.opt.normal_after_submit = false. 턴이 도는 중이라 보내지 못했으면 INSERT 그대로
+p.opt.normal_after_submit = true
 -- 찾기: 소문자만 치면 대소문자를 가리지 않고, 대문자가 있으면 가린다 (LazyVim 기본). hlsearch·incsearch·wrapscan은 porchr-ui 기본(켬)
 p.opt.ignorecase = true
 p.opt.smartcase = true
