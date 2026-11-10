@@ -393,7 +393,7 @@ end, L("펼치기/접기 · 입력창에서는 보내기", "Toggle fold · send 
 group("<leader>a", L("에이전트", "agent"))
 map(n, "<leader>aa", "ask.focus", L("답 창으로", "Go to answer pane"))
 map(n, "<leader>ac", "agent.cancel", L("턴 멈추기", "Stop turn"))
-map(n, "<leader>aj", "session.next_waiting", L("답 대기 세션으로", "Session waiting for an answer"))
+map(n, "<leader>aj", "session.next_waiting", L("답 대기 세션으로", "Go to session waiting for an answer"))
 map(n, "<leader>ar", "core.reconnect", L("코어 다시 붙기", "Reconnect to core"))
 -- 처음 실행 창 다시 열기: 새 세션을 어떤 권한 모드로 띄울지 (porchr-ui 7-1a, ADR-0024. CLI는 porchr setup)
 map(n, "<leader>ap", "setup.permission", L("권한 모드 다시 고르기", "Pick permission mode again"))
