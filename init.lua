@@ -389,6 +389,8 @@ map(n, "<leader>aj", "session.next_waiting", "답 대기 세션으로")
 map(n, "<leader>ar", "core.reconnect", "코어 다시 붙기")
 -- 처음 실행 창 다시 열기: 새 세션을 어떤 권한 모드로 띄울지 (porchr-ui 7-1a, ADR-0024. CLI는 porchr setup)
 map(n, "<leader>ap", "setup.permission", "권한 모드 다시 고르기")
+-- 입력창 밑 백그라운드 작업 줄의 작업을 띄운 블록으로 (누를 때마다 다음 작업, porchr-ui 로드맵 8b3)
+map(n, "<leader>ab", "tasks.jump", "백그라운드 작업으로")
 
 -- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", "세션 고르기")
