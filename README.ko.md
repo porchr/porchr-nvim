@@ -6,7 +6,7 @@
 
 porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 모드를 정한다 (테마·아이콘은 정하지 않는다: 아래 "테마·아이콘").
 
-**기본 플러그인:** `porchr`를 설치하면 켜진 채로 깔린다. 그래서 porchr의 기본 조작은 nvim식이다. nvim 말고 다른 조작 플러그인이 생기면 처음 실행할 때 고르는 창을 띄운다.
+**기본 플러그인:** `porchr`를 설치하면 켜진 채로 깔린다. 그래서 porchr의 기본 조작은 nvim식이다. nvim 말고 다른 조작 플러그인이 생기면 처음 실행할 때 고르는 창을 띄울 계획이다.
 
 - **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 트리·맥락 보드·세션 찾기 키. 기능(편집 엔진, 창)은 porchr-ui에 있고 여기서는 키만 묶는다 (ADR-0016)
 - **하지 않는 것**: 특정 에이전트 CLI(Claude Code 등)의 원래 UI를 고치는 것. 에이전트 작업을 nvim에서 실시간으로 보는 것(nvim ↔ 에이전트 브리지).
@@ -14,7 +14,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 ## 기본 플러그인: 설치와 켜기
 
 - 파일: `porchr-plugin.toml`(매니페스트: `name`, `version`, `api = 2`, `entry = "init.lua"`), `init.lua`
-- **porchr 설치 스크립트가 깔고 켠다** ([설치](https://github.com/porchr/porchr/blob/main/README.ko.md#설치), Homebrew도). 설치 위치는 `~/.local/share/porchr/plugins/porchr-nvim/`이다 (`~/.config` 밖, ADR-0008). 설정 파일(`~/.config/porchr/config.toml`)에 `[ui] plugins`가 없으면 porchr-ui가 설치된 porchr-nvim을 켠다. 그래서 설치 스크립트가 `~/.config`에 쓰지 않는다
+- **porchr 설치 스크립트가 깔고 켠다** ([설치](https://github.com/porchr/porchr/blob/main/README.ko.md#설치), Homebrew도). 설치 위치는 `~/.local/share/porchr/plugins/porchr-nvim/`이다 (`~/.config` 밖). 설정 파일(`~/.config/porchr/config.toml`)에 `[ui] plugins`가 없으면 porchr-ui가 설치된 porchr-nvim을 켠다. 그래서 설치 스크립트가 `~/.config`에 쓰지 않는다
 - 끄기: 설정에 `[ui] plugins = []`, 또는 `porchr ui --no-plugins`. 플러그인이 없거나 고장 나면 porchr-ui 내장 키맵으로 돈다
 - 개발: `porchr ui --plugin <이 저장소 폴더>`로 설치된 것 대신 이 폴더를 읽는다
 - **글 언어:** 키 설명(which-key 창·`Space sk`·창 도움말 `?`)·묶음 이름·이 플러그인의 알림은 설정 파일 맨 위 `lang`을 따른다 (`lang = "ko"`면 한국어, 없으면 영어. porchr-ui의 `porchr.lang()`, ADR-0028·0032). `porchr.lang`이 없는 옛 porchr-ui면 영어다. 모드 이름(NORMAL 등)은 두 언어 같다. 코드 주석은 한국어다
@@ -69,7 +69,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   **맥락 보드:** Claude가 porchr MCP 도구로 결정·정할 것·할 일·메모를 적는다 (묻지 않는다). 원본은 세션 폴더의 `board.md`라 nvim으로 직접 고쳐도 1초쯤 뒤 보드가 바뀐다 (`porchr board <세션> --path`). 보드 키는 창 전용 키맵(`{ win = "board" }`)이다. Ctrl+l로 보드에 들어가고 Ctrl+h로 대화 쪽으로 나온다. **보드에서 Enter·`p`로 고른 뒤 입력창으로 가도 대화 창은 그 메시지에 남는다** (보드와 그 메시지를 보며 쓴다). 보내면 다시 맨 아래를 따라간다
   숫자 접두는 NORMAL 어디서나 된다 (대화 창에서 `3j`는 세 화면 줄, `2}`는 두 블록). 트리 도움말(`?`)에는 기본 vim 이동을 빼 두었다 (`hidden = true`). 트리 키는 창 전용 키맵(`{ win = "tree" }`)으로 묶었다. 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (nvim buffer-local, neo-tree `window.mappings`). Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 아래 상태줄은 없앴다.
-  **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다 (ADR-0017).
+  **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다.
   한글 입력 상태에서도 normal 모드 키가 먹는다 (`Space ㅂㅂ` = `Space qq`, `ㅇㅇ` = `dd`, `hangul_keys`. Shift 글자 `A` `I` `D` 등은 한글 상태에서 소문자가 된다: 아래 "한·중·일 입력기").
   **한·중·일 입력기:** 한글 상태의 Shift 글자는 터미널이 Shift를 빼고 자모만 보낸다 (두벌식에서 Shift가 글자를 바꾸지 않는 19개 `A` `S` `D` `F` `G` `H` `J` `K` `L` `Z` `X` `C` `V` `B` `N` `M` `Y` `U` `I`. Ghostty는 Shift만 누른 글자 키에 수식을 붙이지 않는다). 그래서 porchr-ui가 `A`와 `a`를 가를 수 없다. 메시지는 한글로 치고 NORMAL·답 창에서는 영문으로 쓰려면, INSERT를 나가거나 답 창으로 갈 때 macOS 입력기를 영문으로 바꾸는 도구를 붙인다 (nvim의 im-select.nvim과 같은 자리). porchr는 입력기를 바꾸지 않는다. 아래는 [macism](https://github.com/laishulu/macism)(`brew install laishulu/homebrew/macism`)으로 하는 예다. `~/.config/porchr/init.lua`에 넣는다:
 
@@ -108,7 +108,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   - 연산자 뒤 `Ctrl+v`: 다음 이동을 블록으로 (`d<C-v>2j`). `.`는 같은 줄 수·칸 수의 블록에 되풀이한다
   - visual에서 짧은 줄로 `j`하면 커서가 줄 끝 너머 한 칸에 선다 (nvim과 같다: 그 줄의 줄바꿈까지 고른다)
   **본문 읽기 전용 버퍼:** 대화 창에 글자 커서가 생겼다. 들어가면 맨 아래 줄(기억한 자리가 화면에 보이면 그 자리)이고, 커서가 맨 아래 줄이면 새 글을 따라간다. 커서 위아래에 4줄을 남기고 스크롤한다
-  **찾기·턴 점프·마크·`$EDITOR`:** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]`는 입력창에서는 아무것도 하지 않는다 (입력창 마크는 T-2b부터, 보내면 비운다)
+  **찾기·턴 점프·마크·`$EDITOR`:** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]`는 입력창에서는 아무것도 하지 않는다 (입력창 마크는 보내면 비운다)
 - **자동완성 (LazyVim blink.cmp `enter` 프리셋):** 엔진은 porchr-ui, 여기서는 키만 묶는다. 슬래시 명령은 `/`에서 창이 뜨고(이름·별칭으로 거른다, 첫 줄을 미리 고른다, 오른쪽에 설명 창. 글 가운데의 `/`는 스킬만: 모델이 쓸 수 있는 것만), 고르면 `/이름 `까지 넣고 보내지 않는다 (인자 힌트가 입력창에 흐리게 보인다). **낱말**(입력창 > 이 세션에서 보낸 글 > 본문)은 두 글자부터 첫 후보의 남은 글자를 커서 뒤에 흐리게 보이고 `Tab`으로 받는다. 낱말 창은 `Ctrl+Space`·`Ctrl+N`으로 열 때만 뜨고 미리 고르지 않는다. **다음 질문 추천**(claude가 턴 끝에 짐작한 다음 질문, 코어 설정 `[claude] prompt_suggestions`, 기본 켬)은 빈 입력창에 흐리게 보이고 `Tab`으로 넣는다 (Claude Code와 같다). 메뉴가 열려 있을 때만 먹는 키는 `{ win = "completion" }`으로 묶었다. 할 일이 없으면 원래 키로 간다 (blink `fallback`: 고른 줄이 없으면 Enter는 보내기). **NORMAL `Tab`은 입력창의 다음 질문 추천만 넣고 커서를 마지막 글자에 둔다. 그대로 NORMAL `Enter`면 바로 보낸다**
 
   | 키 (INSERT) | 메뉴가 열려 있을 때 | 닫혀 있을 때 |
@@ -131,7 +131,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   ```
 
   플러그인이 기본값을 정하려면 `porchr.opt.theme`·`porchr.opt.icons`를 쓴다 (설정 파일이 먼저다). 플러그인 폴더의 `themes/*.toml`도 테마로 읽힌다
-- **플러그인 API는 P3까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
+- **플러그인 API는 안정판이라고 밝힐 때까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## 라이선스
 
