@@ -2,7 +2,7 @@
 -- 설치: porchr 설치 스크립트가 ~/.local/share/porchr/plugins/porchr-nvim/ 에 깔고, 설정이 없으면 porchr-ui가 켠다.
 -- 개발: porchr ui --plugin <이 폴더>   (또는 이 파일. 설치된 것 대신 이것을 읽는다)
 -- API: porchr-ui/src/plugin.rs 맨 위 주석 (플러그인 API 2, P3까지 바뀔 수 있다).
--- 키는 LazyVim 관례를 따른다 (porchr-meta/docs/ui-overhaul.md 6장). leader(Space)를 누르고 잠깐 있으면 which-key 창이 뜨고,
+-- 키는 LazyVim 관례를 따른다 (비공개 설계 기록 ui-overhaul.md 6장). leader(Space)를 누르고 잠깐 있으면 which-key 창이 뜨고,
 -- 전체 키는 Space sk로 본다. 그래서 바닥 안내 줄은 끈다.
 -- 입력창은 vim처럼 편집한다 (묶음 D): normal·insert·visual, 이동·연산자·텍스트 객체·붙이기·실행 취소. 엔진은 porchr-ui(Rust),
 -- 여기서는 키만 묶는다 (ADR-0016). 대화 창(본문)은 읽기 전용 버퍼다 (묶음 D-2): 글자 커서로 같은 이동을 쓰고, v V y로 고르고 복사한다.
@@ -22,7 +22,7 @@ end
 
 p.opt.leader = " "
 -- 한글 입력 상태에서도 normal 모드 키가 먹게, 두벌식 자모를 같은 자리의 영문 키로 바꾼다 (ㅓ→j, ㅏ→k, ㅎ→g, Space ㅂㅂ = Space qq).
--- 한계: Shift가 사라지는 자리가 있다 (G도 ㅎ). 조합 중인 글자가 늦게 오는 문제는 못 푼다 (porchr-meta/docs/p0-prototype.md S9)
+-- 한계: Shift가 사라지는 자리가 있다 (G도 ㅎ). 조합 중인 글자가 늦게 오는 문제는 못 푼다 (비공개 설계 기록 p0-prototype.md S9)
 p.opt.hangul_keys = true
 p.opt.builtin_keys = false
 p.opt.hintline = false
@@ -144,7 +144,7 @@ map(vis, "x", "op.delete", L("지우기", "Delete"))
 map(vis, "c", "op.change", L("바꾸기", "Change"))
 map(vis, "y", "op.yank", L("복사", "Yank (copy)"))
 
--- nvim 기본 동작 (로드맵 T-2, porchr-meta/docs/vim-actions.md): nvim :h index와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다.
+-- nvim 기본 동작 (로드맵 T-2, 비공개 설계 기록 vim-actions.md): nvim :h index와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다.
 -- 동작은 porchr-ui가 nvim과 같게 한다 (porchr-ui/tests/vim/cases.txt를 nvim --headless 결과와 맞댄다). 다 아는 키라 which-key에서는 숨긴다
 local function hmap(modes, keys, target)
   map(modes, keys, target, { hidden = true })
@@ -389,7 +389,7 @@ end, L("펼치기/접기 · 입력창에서는 보내기", "Toggle fold · send 
 -- 에이전트 (LazyVim의 <leader>a = AI 묶음).
 -- 답 창(권한 요청·질문·계획 승인)은 ↑↓·Ctrl+N/P·숫자·Enter·Esc를 이 키맵보다 먼저 받는다.
 -- 답 창에 y/n은 묶지 않는다 (y는 복사 연산자라 답 창에서는 아무것도 안 한다): 한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서
--- 엉뚱한 답이 될 수 있다 (porchr-meta/docs/p0-prototype.md 9장)
+-- 엉뚱한 답이 될 수 있다 (비공개 설계 기록 p0-prototype.md 9장)
 group("<leader>a", L("에이전트", "agent"))
 map(n, "<leader>aa", "ask.focus", L("답 창으로", "Go to answer pane"))
 map(n, "<leader>ac", "agent.cancel", L("턴 멈추기", "Stop turn"))
