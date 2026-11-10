@@ -12,6 +12,14 @@
 
 local p = porchr
 
+-- 글 언어 (로드맵 8c, ADR-0028·0032): 키 설명·묶음 이름·알림은 설정 파일 맨 위 lang을 따른다 (porchr.lang(), "ko" | "en").
+-- porchr.lang이 없는 옛 porchr-ui면 영어. 모드 이름(NORMAL 등)은 두 언어 같다. 두 언어가 다 있는지는 tests/i18n.lua가 본다
+local ko = type(p.lang) == "function" and p.lang() == "ko"
+local function L(ko_text, en_text)
+  if ko then return ko_text end
+  return en_text
+end
+
 p.opt.leader = " "
 -- 한글 입력 상태에서도 normal 모드 키가 먹게, 두벌식 자모를 같은 자리의 영문 키로 바꾼다 (ㅓ→j, ㅏ→k, ㅎ→g, Space ㅂㅂ = Space qq).
 -- 한계: Shift가 사라지는 자리가 있다 (G도 ㅎ). 조합 중인 글자가 늦게 오는 문제는 못 푼다 (porchr-meta/docs/p0-prototype.md S9)
@@ -57,16 +65,16 @@ local map = p.keymap.set
 local group = p.keymap.group
 
 -- INSERT로: 편집 동작은 입력창에서만 먹는다. 본문(대화 창)은 읽기 전용이라 i a o p x d c u 등은 아무것도 하지 않는다 (ADR-0016)
-map(n, "i", "edit.insert", "여기서 입력")
-map(n, "a", "edit.append", "뒤에서 입력")
-map(n, "I", "edit.insert_start", "줄 첫 글자에서 입력")
-map(n, "A", "edit.append_end", "줄 끝에서 입력")
-map(n, "o", "edit.open_below", "아래에 줄 열기")
-map(n, "O", "edit.open_above", "위에 줄 열기")
+map(n, "i", "edit.insert", L("여기서 입력", "Insert here"))
+map(n, "a", "edit.append", L("뒤에서 입력", "Append after cursor"))
+map(n, "I", "edit.insert_start", L("줄 첫 글자에서 입력", "Insert at first char of line"))
+map(n, "A", "edit.append_end", L("줄 끝에서 입력", "Append at end of line"))
+map(n, "o", "edit.open_below", L("아래에 줄 열기", "Open line below"))
+map(n, "O", "edit.open_above", L("위에 줄 열기", "Open line above"))
 map(i, "<Esc>", "mode.normal", "NORMAL")
 map("replace", "<Esc>", "mode.normal", "NORMAL")
 map("replace", "<C-c>", "mode.normal", "NORMAL")
-map(i, "<Insert>", "mode.replace", { desc = "바꿔 쓰기", hidden = true })
+map(i, "<Insert>", "mode.replace", { desc = L("바꿔 쓰기", "Replace mode"), hidden = true })
 map("replace", "<Insert>", "mode.insert", { desc = "INSERT", hidden = true })
 -- Ctrl+C도 NORMAL로 (vim·LazyVim과 같다. 사용자 결정 2026-11-03). 쓰던 글은 그대로 남는다
 map(i, "<C-c>", "mode.normal", "NORMAL")
@@ -85,14 +93,14 @@ for _, m in ipairs({
   map(nv, m[1], m[2], { hidden = true })
 end
 -- 여러 줄 이동: { } 앞·다음 빈 줄(문단, 대화 창에서는 블록), Ctrl+d·Ctrl+u 반 화면 (보이는 곳도 같이)
-map(nv, "{", "motion.paragraph_prev", "앞 빈 줄 (문단)")
-map(nv, "}", "motion.paragraph_next", "다음 빈 줄 (문단)")
-map(nv, "<C-d>", "scroll.half_down", "반 화면 아래")
-map(nv, "<C-u>", "scroll.half_up", "반 화면 위")
+map(nv, "{", "motion.paragraph_prev", L("앞 빈 줄 (문단)", "Previous blank line (paragraph)"))
+map(nv, "}", "motion.paragraph_next", L("다음 빈 줄 (문단)", "Next blank line (paragraph)"))
+map(nv, "<C-d>", "scroll.half_down", L("반 화면 아래", "Half page down"))
+map(nv, "<C-u>", "scroll.half_up", L("반 화면 위", "Half page up"))
 -- 연산자 + 이동·텍스트 객체 (dw, ciw, yy). 같은 연산자를 두 번 누르면 줄 단위 (dd cc yy). 대화 창에서는 y만 먹는다
-map(n, "d", "op.delete", "지우기")
-map(n, "c", "op.change", "바꾸기")
-map(n, "y", "op.yank", "복사")
+map(n, "d", "op.delete", L("지우기", "Delete"))
+map(n, "c", "op.change", L("바꾸기", "Change"))
+map(n, "y", "op.yank", L("복사", "Yank (copy)"))
 map(o, "iw", "textobj.inner_word")
 -- 연산자 뒤 v V: 다음 이동을 글자·줄 단위로 (dvj, dVw. nvim o_v o_V, 로드맵 T-2b)
 map(o, "v", "op.force_char")
@@ -115,26 +123,26 @@ local function visual(mode)
     if f == "input" or f == "transcript" then p.mode.set(mode) end
   end
 end
-map(n, "v", visual(v), "고르기 (글자)")
-map(n, "V", visual(vl), "고르기 (줄)")
-map(n, "<C-v>", visual(vb), "고르기 (블록)")
-map(v, "v", "mode.normal", "고르기 그만")
-map(v, "V", "mode.vline", "줄로 고르기")
-map(vl, "V", "mode.normal", "고르기 그만")
-map(vl, "v", "mode.visual", "글자로 고르기")
-map({ v, vl }, "<C-v>", "mode.vblock", "블록으로 고르기")
-map(vb, "<C-v>", "mode.normal", "고르기 그만")
-map(vb, "v", "mode.visual", "글자로 고르기")
-map(vb, "V", "mode.vline", "줄로 고르기")
-map(vis, "<Esc>", "mode.normal", "고르기 그만")
-map(vis, "<C-c>", "mode.normal", "고르기 그만")
+map(n, "v", visual(v), L("고르기 (글자)", "Select (charwise)"))
+map(n, "V", visual(vl), L("고르기 (줄)", "Select (linewise)"))
+map(n, "<C-v>", visual(vb), L("고르기 (블록)", "Select (blockwise)"))
+map(v, "v", "mode.normal", L("고르기 그만", "Stop selecting"))
+map(v, "V", "mode.vline", L("줄로 고르기", "Select lines"))
+map(vl, "V", "mode.normal", L("고르기 그만", "Stop selecting"))
+map(vl, "v", "mode.visual", L("글자로 고르기", "Select chars"))
+map({ v, vl }, "<C-v>", "mode.vblock", L("블록으로 고르기", "Select block"))
+map(vb, "<C-v>", "mode.normal", L("고르기 그만", "Stop selecting"))
+map(vb, "v", "mode.visual", L("글자로 고르기", "Select chars"))
+map(vb, "V", "mode.vline", L("줄로 고르기", "Select lines"))
+map(vis, "<Esc>", "mode.normal", L("고르기 그만", "Stop selecting"))
+map(vis, "<C-c>", "mode.normal", L("고르기 그만", "Stop selecting"))
 map(vis, "o", "visual.swap")
 map(vis, "iw", "textobj.inner_word")
 map(vis, "aw", "textobj.a_word")
-map(vis, "d", "op.delete", "지우기")
-map(vis, "x", "op.delete", "지우기")
-map(vis, "c", "op.change", "바꾸기")
-map(vis, "y", "op.yank", "복사")
+map(vis, "d", "op.delete", L("지우기", "Delete"))
+map(vis, "x", "op.delete", L("지우기", "Delete"))
+map(vis, "c", "op.change", L("바꾸기", "Change"))
+map(vis, "y", "op.yank", L("복사", "Yank (copy)"))
 
 -- nvim 기본 동작 (로드맵 T-2, porchr-meta/docs/vim-actions.md): nvim :h index와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다.
 -- 동작은 porchr-ui가 nvim과 같게 한다 (porchr-ui/tests/vim/cases.txt를 nvim --headless 결과와 맞댄다). 다 아는 키라 which-key에서는 숨긴다
@@ -239,17 +247,17 @@ for _, m in ipairs({
   hmap({ i, "replace" }, m[1], m[2])
 end
 -- INSERT Ctrl+o: normal 명령 하나를 하고 돌아온다 (모드 이름은 (INSERT)). 바꿔 쓰기에서도
-map({ i, "replace" }, "<C-o>", "edit.normal_once", { desc = "normal 명령 하나", hidden = true })
+map({ i, "replace" }, "<C-o>", "edit.normal_once", { desc = L("normal 명령 하나", "One normal command"), hidden = true })
 
 -- 찾기 (묶음 D-3): 지금 창(대화 창·입력창)의 글. / ?는 머리줄 자리에 찾기 줄을 연다 (LazyVim noice bottom_search 자리).
 -- 치는 동안 찾은 곳으로 따라가고(Esc면 원래 자리로), 대화 창에서는 접힌 블록 안도 찾아서 편다. 찾은 곳 칠하기는 Esc로 끈다 (LazyVim과 같다)
-map(nv, "/", "search.forward", "찾기")
-map(nv, "?", "search.backward", "뒤로 찾기")
-map(nv, "n", "search.next", "다음 찾은 곳")
-map(nv, "N", "search.prev", "앞 찾은 곳")
-map(nv, "*", "search.word_forward", "커서 낱말 찾기")
-map(nv, "#", "search.word_backward", "커서 낱말 뒤로 찾기")
-map(n, "<Esc>", "search.clear", { desc = "찾은 곳 칠하기 끄기", hidden = true })
+map(nv, "/", "search.forward", L("찾기", "Search"))
+map(nv, "?", "search.backward", L("뒤로 찾기", "Search backward"))
+map(nv, "n", "search.next", L("다음 찾은 곳", "Next match"))
+map(nv, "N", "search.prev", L("앞 찾은 곳", "Previous match"))
+map(nv, "*", "search.word_forward", L("커서 낱말 찾기", "Search word under cursor"))
+map(nv, "#", "search.word_backward", L("커서 낱말 뒤로 찾기", "Search word under cursor backward"))
+map(n, "<Esc>", "search.clear", { desc = L("찾은 곳 칠하기 끄기", "Clear search highlight"), hidden = true })
 -- 찾기 잇기 (로드맵 T-2b): gn gN 다음·앞 찾은 곳 고르기 (연산자 뒤면 그 곳: cgn으로 바꾸고 . 로 다음 곳도), g* g# 낱말 일부도 찾기,
 -- gd gD 커서 낱말이 처음 나오는 곳 (글에는 함수가 없어 둘이 같다). 연산자 뒤 / ? n N은 찾은 곳 바로 앞까지 (d/글<CR>, dn)
 for _, m in ipairs({ { "gn", "textobj.next_match" }, { "gN", "textobj.prev_match" } }) do
@@ -262,11 +270,11 @@ end
 -- 턴 점프·마크 (묶음 D-3, 대화 창에서 먹는다). 블록 { }가 vim 문단이면 턴은 한 단계 큰 절(section) [[ ]]다.
 -- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } [[ ]] 마크로 가기).
 -- ' `를 누르고 기다리면 which-key 창에 마크 목록이 뜬다
-map(nv, "]]", "turn.next", "다음 턴")
-map(nv, "[[", "turn.prev", "앞 턴 (턴 가운데면 그 턴 처음)")
-map(n, "m", "mark.set", "마크 두기 (+ a~z)")
-map(nv, "'", "mark.jump_line", "마크 줄로 (+ a~z, '' 뛰기 전)")
-map(nv, "`", "mark.jump", "마크 글자로 (+ a~z)")
+map(nv, "]]", "turn.next", L("다음 턴", "Next turn"))
+map(nv, "[[", "turn.prev", L("앞 턴 (턴 가운데면 그 턴 처음)", "Previous turn (mid-turn: start of this turn)"))
+map(n, "m", "mark.set", L("마크 두기 (+ a~z)", "Set mark (+ a-z)"))
+map(nv, "'", "mark.jump_line", L("마크 줄로 (+ a~z, '' 뛰기 전)", "Jump to mark line (+ a-z, '' before the jump)"))
+map(nv, "`", "mark.jump", L("마크 글자로 (+ a~z)", "Jump to mark position (+ a-z)"))
 -- 뛰기 (로드맵 T-2b): Ctrl+o Ctrl+i 뛰기 목록 (입력창·대화 창 따로. Ctrl+i는 터미널이 Tab과 가를 때: Ghostty 등 kitty 키 방식.
 -- tmux 안에서는 Tab으로 온다: porchr-ui README "tmux에서"의 Ctrl+i 줄),
 -- g; g, 바꾼 곳 목록, gi 지난 INSERT 자리에서 입력 (입력창), ]` [` 다음·앞 마크, ]' [' 그 줄.
@@ -294,7 +302,7 @@ hmap(vis, "gv", "visual.reselect")
 hmap(n, "]p", "edit.paste_after_indent")
 hmap(n, "[p", "edit.paste_before_indent")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
-map({ n, i, "replace" }, "<C-g>", "editor.open", "에디터로 입력창 편집 ($EDITOR)")
+map({ n, i, "replace" }, "<C-g>", "editor.open", L("에디터로 입력창 편집 ($EDITOR)", "Edit input in $EDITOR"))
 
 -- 자동완성 (P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋). 엔진은 porchr-ui (슬래시 명령 + 입력창·보낸 글·본문의 낱말).
 -- 슬래시 명령은 /에서 창이 뜨고(글 가운데는 스킬만) 첫 줄을 미리 고른다. 낱말은 두 글자부터 첫 후보를 흐리게 보이고 Tab으로 받는다.
@@ -302,39 +310,39 @@ map({ n, i, "replace" }, "<C-g>", "editor.open", "에디터로 입력창 편집 
 -- 메뉴가 열려 있을 때만 먹는 키는 win = "completion". 그 동작이 할 일이 없으면(고른 줄 없이 Enter 등) 원래 키로 간다 (blink fallback).
 -- 닫힌 메뉴는 Ctrl+Space로 열고 열린 메뉴는 Ctrl+Space로 닫는다. Ctrl+N도 연다 (vim INSERT의 Ctrl+N 낱말 완성. macOS에서 Ctrl+Space가 입력 소스 바꾸기일 수 있다).
 -- 옵션: p.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }
-map({ i, "replace" }, "<C-Space>", "completion.show", "자동완성 열기")
-map({ i, "replace" }, "<C-n>", "completion.show", "자동완성 열기")
+map({ i, "replace" }, "<C-Space>", "completion.show", L("자동완성 열기", "Open completion"))
+map({ i, "replace" }, "<C-n>", "completion.show", L("자동완성 열기", "Open completion"))
 -- 흐린 글 받기: 낱말의 첫 후보(쓰는 대로 커서 뒤에 흐리게), 빈 입력창의 다음 질문 추천 (Claude Code와 같다, 사용자 결정 2026-11-04).
 -- 흐린 글이 없으면 Tab은 아무것도 하지 않는다 (LazyVim도 AI 흐린 글을 Tab으로 받는다)
-map({ i, "replace" }, "<Tab>", "completion.accept_ghost", "흐린 글 받기 (낱말·다음 질문 추천)")
+map({ i, "replace" }, "<Tab>", "completion.accept_ghost", L("흐린 글 받기 (낱말·다음 질문 추천)", "Accept ghost text (word·prompt suggestion)"))
 -- NORMAL Tab: 입력창의 다음 질문 추천 받기. 받은 뒤 NORMAL Enter가 바로 보낸다 (사용자 요청 2026-11-06).
 -- 추천이 없거나 입력창이 아니면 아무것도 하지 않는다 (전에도 NORMAL Tab은 비어 있었다)
-map(n, "<Tab>", "completion.accept_ghost", "다음 질문 추천 받기 (입력창)")
+map(n, "<Tab>", "completion.accept_ghost", L("다음 질문 추천 받기 (입력창)", "Accept prompt suggestion (input box)"))
 for _, m in ipairs({
   -- Ctrl+Space는 열기·닫기를 오간다 (blink는 열린 메뉴에서 설명 창을 켜고 끄지만, 설명 창은 저절로 뜬다. 사용자 요청 2026-11-04)
-  { "<C-Space>", "completion.hide", "자동완성 닫기" },
-  { "<C-e>", "completion.hide", "자동완성 닫기" },
-  { "<CR>", "completion.accept", "고른 후보 넣기 (없으면 보내기)" },
-  { "<C-y>", "completion.select_and_accept", "고르고 넣기" },
-  { "<C-n>", "completion.next", "다음 후보" },
-  { "<C-p>", "completion.prev", "앞 후보" },
-  { "<Down>", "completion.next", "다음 후보" },
-  { "<Up>", "completion.prev", "앞 후보" },
-  { "<C-f>", "completion.docs_down", "설명 아래로" },
-  { "<C-b>", "completion.docs_up", "설명 위로" },
+  { "<C-Space>", "completion.hide", L("자동완성 닫기", "Close completion") },
+  { "<C-e>", "completion.hide", L("자동완성 닫기", "Close completion") },
+  { "<CR>", "completion.accept", L("고른 후보 넣기 (없으면 보내기)", "Insert selected item (none selected: send)") },
+  { "<C-y>", "completion.select_and_accept", L("고르고 넣기", "Select and insert") },
+  { "<C-n>", "completion.next", L("다음 후보", "Next item") },
+  { "<C-p>", "completion.prev", L("앞 후보", "Previous item") },
+  { "<Down>", "completion.next", L("다음 후보", "Next item") },
+  { "<Up>", "completion.prev", L("앞 후보", "Previous item") },
+  { "<C-f>", "completion.docs_down", L("설명 아래로", "Scroll docs down") },
+  { "<C-b>", "completion.docs_up", L("설명 위로", "Scroll docs up") },
 }) do
   map({ i, "replace" }, m[1], m[2], { desc = m[3], win = "completion" })
 end
 
 -- 창 이동 (LazyVim Go to Window + vim-tmux-navigator). 가장자리에서 더 가면 tmux 패인으로 간다.
 -- 사용자 tmux의 is_vim에 porchr-ui가 있어야 키가 여기까지 온다 (ADR-0017). INSERT에서는 묶지 않는다 (Ctrl+h는 지우기)
-map(n, "<C-h>", "window.left", "왼쪽 창")
-map(n, "<C-j>", "window.down", "아래 창")
-map(n, "<C-k>", "window.up", "위 창")
-map(n, "<C-l>", "window.right", "오른쪽 창")
-group("<leader>u", "화면")
-map(n, "<leader>ui", "input.toggle", "입력창 켜기/끄기")
-map(n, "<leader>uC", "theme.pick", "테마 고르기 (미리 보기)")
+map(n, "<C-h>", "window.left", L("왼쪽 창", "Left window"))
+map(n, "<C-j>", "window.down", L("아래 창", "Lower window"))
+map(n, "<C-k>", "window.up", L("위 창", "Upper window"))
+map(n, "<C-l>", "window.right", L("오른쪽 창", "Right window"))
+group("<leader>u", L("화면", "ui"))
+map(n, "<leader>ui", "input.toggle", L("입력창 켜기/끄기", "Toggle input box"))
+map(n, "<leader>uC", "theme.pick", L("테마 고르기 (미리 보기)", "Pick theme (preview)"))
 
 -- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
 -- { }는 앞·다음 블록 처음으로 (블록 가운데에서 {는 그 블록 처음으로, 숫자 접두가 된다. visual에서는 고른 범위를 늘린다),
@@ -342,19 +350,19 @@ map(n, "<leader>uC", "theme.pick", "테마 고르기 (미리 보기)")
 local function cmap(modes, keys, target, desc)
   map(modes, keys, target, { desc = desc, win = "transcript" })
 end
-cmap(nv, "}", "block.next", "다음 블록")
-cmap(nv, "{", "block.prev", "앞 블록 (블록 가운데면 그 블록 처음)")
-cmap(n, "za", "block.toggle", "펼치기/접기")
+cmap(nv, "}", "block.next", L("다음 블록", "Next block"))
+cmap(nv, "{", "block.prev", L("앞 블록 (블록 가운데면 그 블록 처음)", "Previous block (mid-block: start of this block)"))
+cmap(n, "za", "block.toggle", L("펼치기/접기", "Toggle fold"))
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기 (고치기-2, 사용자 결정 2026-11-06)
-cmap(n, "zO", "block.full", "전부 펴기")
-cmap(n, "zc", "block.close", "한 단계 접기")
+cmap(n, "zO", "block.full", L("전부 펴기", "Open fully"))
+cmap(n, "zc", "block.close", L("한 단계 접기", "Close one level"))
 -- 본문 접기 (로드맵 T-2b, nvim 접기 키. 블록 하나가 접기 하나다): zo 한 단계 펴기 (zc의 거꾸로: 접힘 → 30줄 → 전부), zC 다 접기,
 -- zA 접혔으면 전부 ↔ 다 접기, zR zM 모든 블록 전부 펴기·접기, zv 커서 블록이 접혔으면 펴기,
 -- zj 다음 접는 블록(생각·도구·출력) 처음, zk 앞 접는 블록 끝, [z ]z 펼친 접는 블록의 처음·끝
 for _, m in ipairs({
-  { "zo", "block.open", "한 단계 펴기" }, { "zC", "block.close_all", "다 접기" }, { "zA", "block.toggle_all", "전부 펴기 ↔ 다 접기" },
-  { "zR", "block.open_every", "모든 블록 전부 펴기" }, { "zM", "block.close_every", "모든 블록 접기" }, { "zv", "block.reveal", "접혔으면 펴기" },
-  { "zj", "block.next_fold", "다음 접는 블록" }, { "zk", "block.prev_fold", "앞 접는 블록 끝" },
+  { "zo", "block.open", L("한 단계 펴기", "Open one level") }, { "zC", "block.close_all", L("다 접기", "Close fully") }, { "zA", "block.toggle_all", L("전부 펴기 ↔ 다 접기", "Open fully ↔ close fully") },
+  { "zR", "block.open_every", L("모든 블록 전부 펴기", "Open all blocks fully") }, { "zM", "block.close_every", L("모든 블록 접기", "Close all blocks") }, { "zv", "block.reveal", L("접혔으면 펴기", "Open if closed") },
+  { "zj", "block.next_fold", L("다음 접는 블록", "Next fold") }, { "zk", "block.prev_fold", L("앞 접는 블록 끝", "End of previous fold") },
 }) do
   cmap(nv, m[1], m[2], m[3])
 end
@@ -367,46 +375,46 @@ for _, m in ipairs(scrolls) do
     map(nv, m[1], m[2], { win = "transcript", hidden = true })
   end
 end
-cmap(n, "Y", "block.yank", "블록 원문 복사")
+cmap(n, "Y", "block.yank", L("블록 원문 복사", "Copy block raw text"))
 -- zy도 z로 시작해서 대화 창에 묶는다 (블록이면 줄마다 뒤 공백 없이 복사)
 map(vis, "zy", "edit.yank_trim", { win = "transcript", hidden = true })
 -- 답 창: j k는 답 줄을 옮긴다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
-map(n, "j", "block.next", { desc = "아래 답", win = "permission", hidden = true })
-map(n, "k", "block.prev", { desc = "위 답", win = "permission", hidden = true })
+map(n, "j", "block.next", { desc = L("아래 답", "Next answer"), win = "permission", hidden = true })
+map(n, "k", "block.prev", { desc = L("위 답", "Previous answer"), win = "permission", hidden = true })
 -- Enter: 대화 창에서는 블록 펼치기/접기, 입력창(normal)에서는 보내기
 map(n, "<CR>", function()
   if p.state().focus == "input" then p.action("prompt.submit") else p.action("block.toggle") end
-end, "펼치기/접기 · 입력창에서는 보내기")
+end, L("펼치기/접기 · 입력창에서는 보내기", "Toggle fold · send in input box"))
 
 -- 에이전트 (LazyVim의 <leader>a = AI 묶음).
 -- 답 창(권한 요청·질문·계획 승인)은 ↑↓·Ctrl+N/P·숫자·Enter·Esc를 이 키맵보다 먼저 받는다.
 -- 답 창에 y/n은 묶지 않는다 (y는 복사 연산자라 답 창에서는 아무것도 안 한다): 한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서
 -- 엉뚱한 답이 될 수 있다 (porchr-meta/docs/p0-prototype.md 9장)
-group("<leader>a", "에이전트")
-map(n, "<leader>aa", "ask.focus", "답 창으로")
-map(n, "<leader>ac", "agent.cancel", "턴 멈추기")
-map(n, "<leader>aj", "session.next_waiting", "답 대기 세션으로")
-map(n, "<leader>ar", "core.reconnect", "코어 다시 붙기")
+group("<leader>a", L("에이전트", "agent"))
+map(n, "<leader>aa", "ask.focus", L("답 창으로", "Go to answer pane"))
+map(n, "<leader>ac", "agent.cancel", L("턴 멈추기", "Stop turn"))
+map(n, "<leader>aj", "session.next_waiting", L("답 대기 세션으로", "Go to session waiting for an answer"))
+map(n, "<leader>ar", "core.reconnect", L("코어 다시 붙기", "Reconnect to core"))
 -- 처음 실행 창 다시 열기: 새 세션을 어떤 권한 모드로 띄울지 (porchr-ui 7-1a, ADR-0024. CLI는 porchr setup)
-map(n, "<leader>ap", "setup.permission", "권한 모드 다시 고르기")
+map(n, "<leader>ap", "setup.permission", L("권한 모드 다시 고르기", "Pick permission mode again"))
 -- 입력창 밑 백그라운드 작업 줄의 작업을 띄운 블록으로 (누를 때마다 다음 작업, porchr-ui 로드맵 8b3)
-map(n, "<leader>ab", "tasks.jump", "백그라운드 작업으로")
+map(n, "<leader>ab", "tasks.jump", L("백그라운드 작업으로", "Go to background task"))
 
 -- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
-map(n, "<leader>,", "session.pick", "세션 고르기")
-map(n, "<leader>e", "tree.toggle", "세션 트리")
-group("[", "이전")
-group("]", "다음")
-map(n, "[b", "session.prev", "이전 세션")
-map(n, "]b", "session.next", "다음 세션")
-group("<leader>b", "세션")
-map(n, "<leader>bb", "session.other", "바로 전 세션")
-map(n, "<leader>bd", "session.delete", "세션 지우기")
-group("<leader>f", "새로 만들기")
-map(n, "<leader>fn", "session.new", "새 세션")
+map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
+map(n, "<leader>e", "tree.toggle", L("세션 트리", "Session tree"))
+group("[", L("이전", "prev"))
+group("]", L("다음", "next"))
+map(n, "[b", "session.prev", L("이전 세션", "Previous session"))
+map(n, "]b", "session.next", L("다음 세션", "Next session"))
+group("<leader>b", L("세션", "session"))
+map(n, "<leader>bb", "session.other", L("바로 전 세션", "Alternate session"))
+map(n, "<leader>bd", "session.delete", L("세션 지우기", "Delete session"))
+group("<leader>f", L("새로 만들기", "new"))
+map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션 (로드맵 5b T8): 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
 -- Enter로 그 폴더에 새 세션. 없는 폴더는 만들지 않고 알린다. 창 안 키는 porchr-ui가 받는다 (세션 고르기 창과 같다)
-map(n, "<leader>fN", "session.new_folder", "새 세션 (폴더 고르기)")
+map(n, "<leader>fN", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
 
 -- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
 -- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동.
@@ -417,43 +425,43 @@ map(n, "<leader>fN", "session.new_folder", "새 세션 (폴더 고르기)")
 local function tmap(keys, target, desc, hidden)
   map(n, keys, target, { desc = desc, win = "tree", hidden = hidden })
 end
-tmap("j", "tree.down", "아래", true)
-tmap("k", "tree.up", "위", true)
-tmap("<Down>", "tree.down", "아래", true)
-tmap("<Up>", "tree.up", "위", true)
-tmap("gg", "tree.first", "맨 위", true)
-tmap("G", "tree.last", "맨 아래", true)
-tmap("{", "tree.prev_folder", "앞 폴더", true)
-tmap("}", "tree.next_folder", "다음 폴더", true)
-tmap("<C-d>", "tree.half_down", "반 화면 아래")
-tmap("<C-u>", "tree.half_up", "반 화면 위")
-tmap("<CR>", "tree.open", "열기 · 폴더 접기/펴기 · 고르기 중이면 고르기/풀기")
-tmap("h", "tree.collapse", "폴더 접기 (세션 줄이면 그 폴더로 올라가 접기)")
-tmap("l", "tree.expand", "폴더 펴기 (펼친 폴더면 첫 세션으로)")
-tmap("<Left>", "tree.collapse", "폴더 접기", true)
-tmap("<Right>", "tree.expand", "폴더 펴기", true)
-tmap("za", "tree.fold", "폴더 접기/펴기")
-tmap("H", "tree.scope", "모든 세션 ↔ 띄운 폴더 아래")
-tmap("a", "tree.new", "새 세션 (이 폴더)")
-tmap("A", "session.new_folder", "새 세션 (폴더 고르기)")
+tmap("j", "tree.down", L("아래", "Down"), true)
+tmap("k", "tree.up", L("위", "Up"), true)
+tmap("<Down>", "tree.down", L("아래", "Down"), true)
+tmap("<Up>", "tree.up", L("위", "Up"), true)
+tmap("gg", "tree.first", L("맨 위", "Top"), true)
+tmap("G", "tree.last", L("맨 아래", "Bottom"), true)
+tmap("{", "tree.prev_folder", L("앞 폴더", "Previous folder"), true)
+tmap("}", "tree.next_folder", L("다음 폴더", "Next folder"), true)
+tmap("<C-d>", "tree.half_down", L("반 화면 아래", "Half page down"))
+tmap("<C-u>", "tree.half_up", L("반 화면 위", "Half page up"))
+tmap("<CR>", "tree.open", L("열기 · 폴더 접기/펴기 · 고르기 중이면 고르기/풀기", "Open · toggle folder · while selecting: select/unselect"))
+tmap("h", "tree.collapse", L("폴더 접기 (세션 줄이면 그 폴더로 올라가 접기)", "Close folder (on a session: go up to its folder and close it)"))
+tmap("l", "tree.expand", L("폴더 펴기 (펼친 폴더면 첫 세션으로)", "Open folder (if open: go to its first session)"))
+tmap("<Left>", "tree.collapse", L("폴더 접기", "Close folder"), true)
+tmap("<Right>", "tree.expand", L("폴더 펴기", "Open folder"), true)
+tmap("za", "tree.fold", L("폴더 접기/펴기", "Toggle folder"))
+tmap("H", "tree.scope", L("모든 세션 ↔ 띄운 폴더 아래", "All sessions ↔ under the launch folder"))
+tmap("a", "tree.new", L("새 세션 (이 폴더)", "New session (this folder)"))
+tmap("A", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
 -- y: 커서 세션의 id 전체를 복사 (폴더 줄이면 폴더 경로, neo-tree y 자리). 본문 y와 같이 시스템 클립보드에도 (clipboard = "unnamedplus")
-tmap("y", "tree.yank", "세션 id 복사 (폴더 줄이면 경로)")
-tmap("d", "tree.delete", "지우기 (확인 창: y·Enter 예, n·Esc 아니오)")
-tmap("V", "tree.select", "여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)")
-tmap("<Esc>", "tree.cancel", "고르기 그만")
-tmap("q", "tree.toggle", "트리 닫기")
-tmap("?", "keymap.window", "이 도움말")
+tmap("y", "tree.yank", L("세션 id 복사 (폴더 줄이면 경로)", "Copy session id (on a folder: its path)"))
+tmap("d", "tree.delete", L("지우기 (확인 창: y·Enter 예, n·Esc 아니오)", "Delete (confirm: y·Enter yes, n·Esc no)"))
+tmap("V", "tree.select", L("여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)", "Select multiple (range with j k gg G, Enter select/unselect)"))
+tmap("<Esc>", "tree.cancel", L("고르기 그만", "Stop selecting"))
+tmap("q", "tree.toggle", L("트리 닫기", "Close tree"))
+tmap("?", "keymap.window", L("이 도움말", "This help"))
 
 -- 맥락 보드 (P1 단계 5-2, ADR-0020. LazyVim의 outline·Trouble 자리: 오른쪽 위아래 끝까지).
 -- Claude가 porchr MCP 도구로 결정·정할 것·할 일·메모를 적고, 여기서 보고 고친다. 원본은 세션 폴더의 board.md (nvim으로 고쳐도 된다).
 -- Space mm 열기/닫기 (열면 보드로), Space ma 대화 창의 지금 블록(visual이면 고른 글)을 보드에 (더하기 창이 뜬다. 칸은 Tab으로)
-group("<leader>m", "맥락 보드")
-map(n, "<leader>mm", "board.toggle", "맥락 보드 열기/닫기")
+group("<leader>m", L("맥락 보드", "context board"))
+map(n, "<leader>mm", "board.toggle", L("맥락 보드 열기/닫기", "Toggle context board"))
 map(nv, "<leader>ma", function()
   local visual = p.state().visual ~= nil
   p.action("board.add_block")
   if visual then p.mode.set("normal") end
-end, "지금 블록(고른 글)을 보드에")
+end, L("지금 블록(고른 글)을 보드에", "Add this block (selection) to the board"))
 -- 보드 창에서만 먹는 키 (win = "board", 트리와 같은 방식). Ctrl+h로 대화 쪽, 대화 쪽에서 Ctrl+l로 보드.
 -- Enter는 원래 메시지로 (대화 창의 그 블록. '' 로 돌아온다), p는 대화 창만 옮겨 미리 본다 (보드에 남는다).
 -- 그 뒤 입력창으로 가도 대화 창은 그 자리를 지킨다 (보드와 그 메시지를 보며 쓴다). 보내면 다시 맨 아래를 따라간다.
@@ -461,55 +469,55 @@ end, "지금 블록(고른 글)을 보드에")
 local function bmap(keys, target, desc, hidden)
   map(n, keys, target, { desc = desc, win = "board", hidden = hidden })
 end
-bmap("j", "board.down", "아래", true)
-bmap("k", "board.up", "위", true)
-bmap("<Down>", "board.down", "아래", true)
-bmap("<Up>", "board.up", "위", true)
-bmap("gg", "board.first", "맨 위", true)
-bmap("G", "board.last", "맨 아래", true)
-bmap("{", "board.prev_section", "앞 칸", true)
-bmap("}", "board.next_section", "다음 칸", true)
-bmap("<C-d>", "board.half_down", "반 화면 아래")
-bmap("<C-u>", "board.half_up", "반 화면 위")
-bmap("<CR>", "board.open", "원래 메시지로 · 칸 접기/펴기")
-bmap("p", "board.preview", "미리 보기 (대화 창만 옮긴다)")
-bmap("a", "board.add", "더하기 (커서 칸에)")
+bmap("j", "board.down", L("아래", "Down"), true)
+bmap("k", "board.up", L("위", "Up"), true)
+bmap("<Down>", "board.down", L("아래", "Down"), true)
+bmap("<Up>", "board.up", L("위", "Up"), true)
+bmap("gg", "board.first", L("맨 위", "Top"), true)
+bmap("G", "board.last", L("맨 아래", "Bottom"), true)
+bmap("{", "board.prev_section", L("앞 칸", "Previous section"), true)
+bmap("}", "board.next_section", L("다음 칸", "Next section"), true)
+bmap("<C-d>", "board.half_down", L("반 화면 아래", "Half page down"))
+bmap("<C-u>", "board.half_up", L("반 화면 위", "Half page up"))
+bmap("<CR>", "board.open", L("원래 메시지로 · 칸 접기/펴기", "Go to original message · toggle section"))
+bmap("p", "board.preview", L("미리 보기 (대화 창만 옮긴다)", "Preview (moves only the conversation)"))
+bmap("a", "board.add", L("더하기 (커서 칸에)", "Add (to the cursor section)"))
 -- 사용자 칸 (ADR-0021, neo-tree의 a 파일·A 폴더처럼): A는 이 세션에 칸 더하기 (첫 줄 이름, Alt+Enter 설명).
 -- 세션 칸 제목에서 r 이름·설명 바꾸기, d 칸 지우기(항목은 메모로). 모든 세션에 둘 칸은 설정 파일 [board] sections
-bmap("A", "board.section_add", "칸 더하기 (이 세션)")
-bmap("K", "board.info", "칸·항목 정보 (출처·설명·원래 메시지)")
-bmap("r", "board.edit", "고치기 (첫 줄 글, 다음 줄부터 자세히. 세션 칸 제목이면 이름·설명)")
-bmap("x", "board.done", "끝 표시 (할 일·정할 것·사용자 칸)")
-bmap("d", "board.delete", "지우기 (확인 창. 세션 칸 제목이면 칸, 항목은 메모로)")
-bmap("za", "board.fold", "칸 접기/펴기")
-bmap("q", "board.toggle", "보드 닫기")
-bmap("?", "keymap.window", "이 도움말")
+bmap("A", "board.section_add", L("칸 더하기 (이 세션)", "Add section (this session)"))
+bmap("K", "board.info", L("칸·항목 정보 (출처·설명·원래 메시지)", "Section·item info (source·description·original message)"))
+bmap("r", "board.edit", L("고치기 (첫 줄 글, 다음 줄부터 자세히. 세션 칸 제목이면 이름·설명)", "Edit (first line: text, next lines: details. On a session section title: name·description)"))
+bmap("x", "board.done", L("끝 표시 (할 일·정할 것·사용자 칸)", "Mark done (To do·Open questions·user sections)"))
+bmap("d", "board.delete", L("지우기 (확인 창. 세션 칸 제목이면 칸, 항목은 메모로)", "Delete (confirm. On a session section title: the section, its items move to Notes)"))
+bmap("za", "board.fold", L("칸 접기/펴기", "Toggle section"))
+bmap("q", "board.toggle", L("보드 닫기", "Close board"))
+bmap("?", "keymap.window", L("이 도움말", "This help"))
 
 -- 찾기·알림·나가기
-group("<leader>s", "찾기")
-map(n, "<leader>sk", "keymap.list", "키맵 목록")
+group("<leader>s", L("찾기", "search"))
+map(n, "<leader>sk", "keymap.list", L("키맵 목록", "Keymaps"))
 -- 세션 찾기 (P1 단계 6-2, ADR-0026. LazyVim의 grep 자리): 모든 세션의 기록(질문·답·생각·도구 제목·질문 창·보드·출력)에서 찾는
 -- 가운데 창. 치고 멈추면 찾는다. 창 안: Ctrl+N/P·↑↓ 옮기기, Enter 가기(그 세션의 그 메시지, 찾은 말이 / 찾는 글이 되어 n N),
 -- Esc 닫기, Ctrl+T 이 폴더 아래만 ↔ 모든 세션. 다시 열면 지난 말·결과가 그대로다. 다른 세션에서 왔으면 Space bb로 돌아간다
 -- 세션 id 앞 4글자 이상(또는 전체 id)을 치면 그 세션 줄이 결과 맨 위에 뜬다 (Enter로 그 세션으로, porchr ui <id 앞자리>와 같은 규칙)
-map(n, "<leader>sg", "search.sessions", "세션 찾기 (모든 세션)")
-map(n, "<leader>/", "search.sessions", "세션 찾기 (모든 세션)")
+map(n, "<leader>sg", "search.sessions", L("세션 찾기 (모든 세션)", "Search sessions (all sessions)"))
+map(n, "<leader>/", "search.sessions", L("세션 찾기 (모든 세션)", "Search sessions (all sessions)"))
 map(nv, "<leader>sw", function()
   local visual = p.state().visual ~= nil
   p.action("search.sessions_word")
   if visual then p.mode.set("normal") end
-end, "커서 낱말·고른 글로 세션 찾기")
-map(n, "<leader>n", "notify.history", "지난 알림")
-group("<leader>q", "나가기")
-map(n, "<leader>qq", "quit", "나가기")
-group("g", "가기")
-group("z", "접기")
+end, L("커서 낱말·고른 글로 세션 찾기", "Search sessions for word·selection"))
+map(n, "<leader>n", "notify.history", L("지난 알림", "Notification history"))
+group("<leader>q", L("나가기", "quit"))
+map(n, "<leader>qq", "quit", L("나가기", "Quit"))
+group("g", L("가기", "goto"))
+group("z", L("접기", "fold"))
 
 -- 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 문구를 바꾸려면 p.agentline(function(s) ... end)
 
 -- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase)
 p.on("turn_ended", function(ev)
   if ev.payload.stopReason == "cancelled" then
-    p.notify("턴을 멈췄다 (porchr-nvim)")
+    p.notify(L("턴을 멈췄다 (porchr-nvim)", "Turn stopped (porchr-nvim)"))
   end
 end)
