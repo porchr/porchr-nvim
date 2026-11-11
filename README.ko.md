@@ -28,6 +28,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `Space aa` / `Space ac` / `Space aj` / `Space ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
   | `Space ap` | 권한 모드 다시 고르기 (porchr-ui 처음 실행 창, `setup.permission`) |
   | `Space ab` | 백그라운드 작업으로: 입력창 밑 줄(도는 서브에이전트·백그라운드 명령)의 작업을 띄운 블록으로, 누를 때마다 다음 작업 (`tasks.jump`) |
+  | `Space as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
   | `Space ,` / `Space e` | 세션 고르기 / 세션 트리 (열면 트리로, 열려 있으면 닫기) |
   | `[b` / `]b` / `Space bb` / `Space bd` | 이전·다음 세션(만든 순서) / 바로 전 세션 / 지금 세션 지우기 |
   | `Space fn` / `Space fN` | 새 세션 (지금 세션의 폴더에) / 폴더 골라 새 세션 (세션을 연 폴더가 최근 순, 치면 거르기, `/` `~` `.`로 시작하면 경로를 치고 Tab으로 채우기, Enter. 없는 폴더는 만들지 않는다) |

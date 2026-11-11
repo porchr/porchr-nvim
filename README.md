@@ -28,6 +28,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
   | `Space aa` / `Space ac` / `Space aj` / `Space ar` | Go to answer pane / Stop turn / Go to session waiting for an answer / Reconnect to core |
   | `Space ap` | Pick permission mode again (porchr-ui first-run window, `setup.permission`) |
   | `Space ab` | Go to background task: to the block that started a task on the line under the input box (running subagents·background commands), the next task on each press (`tasks.jump`) |
+  | `Space as` | Go to running sub session: to a sub on the running subs line under the input box. From the main, the first sub; from a running sub, the next one; after the last, the main (`subs.jump`) |
   | `Space ,` / `Space e` | Pick session / Session tree (opening it moves to the tree; if open, closes it) |
   | `[b` / `]b` / `Space bb` / `Space bd` | Previous·next session (creation order) / Alternate session / Delete the current session |
   | `Space fn` / `Space fN` | New session (in the current session's folder) / New session in a picked folder (folders sessions were opened in, most recent first; type to filter; start with `/` `~` `.` to type a path and complete it with Tab; Enter. Folders that don't exist are not created) |
