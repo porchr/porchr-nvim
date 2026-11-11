@@ -399,6 +399,8 @@ map(n, "<leader>ar", "core.reconnect", L("코어 다시 붙기", "Reconnect to c
 map(n, "<leader>ap", "setup.permission", L("권한 모드 다시 고르기", "Pick permission mode again"))
 -- 입력창 밑 백그라운드 작업 줄의 작업을 띄운 블록으로 (누를 때마다 다음 작업, porchr-ui 로드맵 8b3)
 map(n, "<leader>ab", "tasks.jump", L("백그라운드 작업으로", "Go to background task"))
+-- 입력창 밑 도는 sub 줄의 sub로 (porchr-ui 로드맵 P4-2b): main이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main
+map(n, "<leader>as", "subs.jump", L("도는 sub로", "Go to running sub session"))
 
 -- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
