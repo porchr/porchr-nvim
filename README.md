@@ -31,6 +31,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
   | `Space ,` / `Space e` | Pick session / Session tree (opening it moves to the tree; if open, closes it) |
   | `[b` / `]b` / `Space bb` / `Space bd` | Previous·next session (creation order) / Alternate session / Delete the current session |
   | `Space fn` / `Space fN` | New session (in the current session's folder) / New session in a picked folder (folders sessions were opened in, most recent first; type to filter; start with `/` `~` `.` to type a path and complete it with Tab; Enter. Folders that don't exist are not created) |
+  | `Space fs` | Sub session: under the current session if it is a main, or under its main if it is a sub, in the current session's folder (it uses the main's permission mode, `session.new_sub`) |
   | `Space sk` / `Space n` | Keymaps / Notification history |
   | `Space sg` · `Space /` / `Space sw` | Search sessions (records of all sessions. Type the first 4 or more characters of a session id and that session's row is at the top) / Search sessions for word·selection |
   | Search sessions window: `Ctrl+N` `Ctrl+P` `↑` `↓` / `Enter` / `Ctrl+T` / `Esc` | Move / Go to that message in that session (the searched words become the `/` search text for `n` `N`; if you came from another session, `Space bb` returns) / Only under this folder ↔ all sessions / Close (reopening keeps it as it was) |
@@ -52,11 +53,13 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
   | Conversation pane: `m` + a-z / `'` + char / `` ` `` + char / `''` | Set mark / To that line / To that char / Position before the jump (`/ n N * # gg G { } [[ ]]` and going to a mark are jumps). Press `'` and wait for the mark list |
   | `Ctrl+g` (NORMAL·INSERT) | Edit the input box text in `$EDITOR` (nvim) (Claude Code's Ctrl+G). Save and close and the input box text changes (it isn't sent, `u` reverts it). With `:cq`, it stays as it was |
   | In the tree: `j` `k` `↑` `↓` `gg` `G` `{` `}` / `Enter` | Move by line, move by folder (count prefix: `3j`, `2}`, `5G`) / Go to that session (focus goes to the conversation side), close·open a folder |
-  | In the tree: `h` `←` / `l` `→` / `za` | Close folder (on a session row, go up to its folder row and close it) / Open folder (if the folder is open, go to its first session) / Toggle the folder of the cursor row (same as neo-tree) |
+  | In the tree: `h` `←` / `l` `→` / `za` | Close (an open folder or main row: close it; a row inside one: go up to that folder or main row and close it) / Open (if the folder or main is open, go to its first row) / Toggle the cursor row's folder or main (same as neo-tree). The tree is path > main > sub, and a main with subs is a block that folds too |
   | In the tree: `Ctrl+d` `Ctrl+u` | Half page down·up (moves the view and the cursor together) |
   | In the tree: `H` | All sessions ↔ under the launch folder. By default only sessions in the folder `porchr ui` was launched in and the folders under it are shown (the current session is always shown). The choice lasts until that porchr-ui closes. The title is `Under ~/path 3/12` or `All sessions (12)`. The count of sessions waiting for an answer and `Space aj` cover all sessions, whatever the scope |
+  | In the tree: `M` | Current main only ↔ back: only the current session's main and its subs are shown (title `Current main only 3/12`; `H` turns it off) |
   | In the tree: `A` | New session in a picked folder (same window as `Space fN`) |
-  | In the tree: `a` / `d` / `q` / `?` | New session in the cursor's folder / Delete (confirm window: `y`·Enter, `n`·Esc) / Close tree / Key help for this window (tree keys only) |
+  | In the tree: `s` | Sub session under the cursor row's main (on a sub row, its main; in the main's folder) |
+  | In the tree: `a` / `d` / `q` / `?` | New session in the cursor's folder / Delete (confirm window: `y`·Enter, `n`·Esc. For a main with subs, `y` deletes the subs too and `m` deletes only the main, making its subs mains) / Close tree / Key help for this window (tree keys only) |
   | In the tree: `y` | Copy the full id of the cursor session (on a folder row, the folder path). It goes to the system clipboard too |
   | In the tree: `V` → `j k gg G` → `Enter` / `d` / `Esc` | Select multiple: range → select·unselect (closes the range) / Delete the selected ones / Stop |
   | `Space mm` / `Space ma` | Toggle context board (opening it moves to the board, right side, full height) / Add the current block of the conversation pane (in visual, the selected text) to the board (an add window opens, the section starts at Notes) |

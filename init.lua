@@ -415,13 +415,17 @@ map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션 (로드맵 5b T8): 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
 -- Enter로 그 폴더에 새 세션. 없는 폴더는 만들지 않고 알린다. 창 안 키는 porchr-ui가 받는다 (세션 고르기 창과 같다)
 map(n, "<leader>fN", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
+-- sub 세션 (로드맵 P4-1, ADR-0018): 지금 세션이 main이면 그 아래, sub면 그 main 아래에, 지금 세션의 폴더로. 권한 모드는 부모 것
+map(n, "<leader>fs", "session.new_sub", L("sub 세션 (지금 main 아래)", "Sub session (under the current main)"))
 
 -- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
 -- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동.
 -- 숫자 접두가 된다 (3j, 2}, 5G = 다섯째 줄). ?는 이 창의 키 도움말 (기본 vim 이동은 hidden으로 빼 둔다)
 -- 여러 개 고르기: V로 범위를 시작하고 j k gg G로 늘린다. Enter는 범위(없으면 커서 줄)를 고르거나 풀고, d는 고른 것을 지운다
 -- 폴더 접기 (neo-tree와 같다): h 접기(세션 줄이면 그 폴더 줄로 올라가 접기), l 펴기(펼친 폴더면 첫 세션으로), za 접기/펴기.
--- 보기 범위: 기본은 porchr ui를 띄운 폴더와 그 아래 세션만 (지금 세션은 늘 보인다). H로 모든 세션 ↔ 아래 (neo-tree의 숨긴 것 보기 자리)
+-- 트리는 경로 > main > sub (로드맵 P4-1): sub가 있는 main 줄도 같은 키로 접는 블록이다 (sub 줄의 h는 그 main으로 올라가 접는다).
+-- 보기 범위: 기본은 porchr ui를 띄운 폴더와 그 아래 세션만 (지금 세션은 늘 보인다). H로 모든 세션 ↔ 아래 (neo-tree의 숨긴 것 보기 자리),
+-- M으로 지금 main과 그 sub만 ↔ 되돌리기
 local function tmap(keys, target, desc, hidden)
   map(n, keys, target, { desc = desc, win = "tree", hidden = hidden })
 end
@@ -436,17 +440,19 @@ tmap("}", "tree.next_folder", L("다음 폴더", "Next folder"), true)
 tmap("<C-d>", "tree.half_down", L("반 화면 아래", "Half page down"))
 tmap("<C-u>", "tree.half_up", L("반 화면 위", "Half page up"))
 tmap("<CR>", "tree.open", L("열기 · 폴더 접기/펴기 · 고르기 중이면 고르기/풀기", "Open · toggle folder · while selecting: select/unselect"))
-tmap("h", "tree.collapse", L("폴더 접기 (세션 줄이면 그 폴더로 올라가 접기)", "Close folder (on a session: go up to its folder and close it)"))
-tmap("l", "tree.expand", L("폴더 펴기 (펼친 폴더면 첫 세션으로)", "Open folder (if open: go to its first session)"))
+tmap("h", "tree.collapse", L("접기 (블록 안이면 그 폴더·main으로 올라가 접기)", "Close (inside a block: go up to its folder or main and close it)"))
+tmap("l", "tree.expand", L("펴기 (펼친 폴더·main이면 첫 줄로)", "Open (if open: go to its first row)"))
 tmap("<Left>", "tree.collapse", L("폴더 접기", "Close folder"), true)
 tmap("<Right>", "tree.expand", L("폴더 펴기", "Open folder"), true)
-tmap("za", "tree.fold", L("폴더 접기/펴기", "Toggle folder"))
+tmap("za", "tree.fold", L("접기/펴기 (폴더·main)", "Toggle (folder or main)"))
 tmap("H", "tree.scope", L("모든 세션 ↔ 띄운 폴더 아래", "All sessions ↔ under the launch folder"))
+tmap("M", "tree.scope_main", L("지금 main만 ↔ 되돌리기", "Current main only ↔ back"))
 tmap("a", "tree.new", L("새 세션 (이 폴더)", "New session (this folder)"))
+tmap("s", "tree.new_sub", L("sub 세션 (이 main 아래)", "Sub session (under this main)"))
 tmap("A", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
 -- y: 커서 세션의 id 전체를 복사 (폴더 줄이면 폴더 경로, neo-tree y 자리). 본문 y와 같이 시스템 클립보드에도 (clipboard = "unnamedplus")
 tmap("y", "tree.yank", L("세션 id 복사 (폴더 줄이면 경로)", "Copy session id (on a folder: its path)"))
-tmap("d", "tree.delete", L("지우기 (확인 창: y·Enter 예, n·Esc 아니오)", "Delete (confirm: y·Enter yes, n·Esc no)"))
+tmap("d", "tree.delete", L("지우기 (확인 창: y·Enter 예, n·Esc 아니오, sub가 딸린 main이면 m main만)", "Delete (confirm: y·Enter yes, n·Esc no, m main only when it has subs)"))
 tmap("V", "tree.select", L("여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)", "Select multiple (range with j k gg G, Enter select/unselect)"))
 tmap("<Esc>", "tree.cancel", L("고르기 그만", "Stop selecting"))
 tmap("q", "tree.toggle", L("트리 닫기", "Close tree"))
