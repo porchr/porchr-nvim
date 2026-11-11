@@ -401,6 +401,9 @@ map(n, "<leader>ap", "setup.permission", L("권한 모드 다시 고르기", "Pi
 map(n, "<leader>ab", "tasks.jump", L("백그라운드 작업으로", "Go to background task"))
 -- 입력창 밑 도는 sub 줄의 sub로 (porchr-ui 로드맵 P4-2b): main이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main
 map(n, "<leader>as", "subs.jump", L("도는 sub로", "Go to running sub session"))
+-- 흐름 (로드맵 P4-3b, ADR-0036): 단계 줄·보고 보기, 입력창의 글(비었으면 에이전트의 마지막 글)을 보고로 다음 단계에 넘기기
+map(n, "<leader>af", "flow.view", L("흐름 보기", "Flow view"))
+map(n, "<leader>ah", "flow.handoff", L("흐름 넘기기 (입력창의 글이 보고)", "Hand off the flow (input is the report)"))
 
 -- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
@@ -494,9 +497,9 @@ bmap("a", "board.add", L("더하기 (커서 칸에)", "Add (to the cursor sectio
 -- 세션 칸 제목에서 r 이름·설명 바꾸기, d 칸 지우기(항목은 메모로). 모든 세션에 둘 칸은 설정 파일 [board] sections
 bmap("A", "board.section_add", L("칸 더하기 (이 세션)", "Add section (this session)"))
 bmap("K", "board.info", L("칸·항목 정보 (출처·설명·원래 메시지)", "Section·item info (source·description·original message)"))
--- /clear 앞 세션의 보드에서 가져오기 (ADR-0033, p 미리 보기의 짝): 그 보드의 항목 목록 창, Tab으로 여럿 고르고 Enter로 복사.
+-- 앞 세션의 보드에서 가져오기 (/clear 앞 세션 ADR-0033, 흐름의 앞 단계 세션 ADR-0036, p 미리 보기의 짝): 그 보드의 항목 목록 창, Tab으로 여럿 고르고 Enter로 복사.
 -- 가져온 항목의 원래 메시지는 앞 세션의 그 메시지다 (Enter로 그 세션에 간다)
-bmap("P", "board.copy_prev", L("/clear 앞 세션에서 가져오기 (Tab 고르기, Enter)", "Copy from the session before /clear (Tab pick, Enter)"))
+bmap("P", "board.copy_prev", L("앞 세션(/clear 앞·앞 단계)에서 가져오기 (Tab 고르기, Enter)", "Copy from the session before (/clear, previous step) (Tab pick, Enter)"))
 bmap("r", "board.edit", L("고치기 (첫 줄 글, 다음 줄부터 자세히. 세션 칸 제목이면 이름·설명)", "Edit (first line: text, next lines: details. On a session section title: name·description)"))
 bmap("x", "board.done", L("끝 표시 (할 일·정할 것·사용자 칸)", "Mark done (To do·Open questions·user sections)"))
 bmap("d", "board.delete", L("지우기 (확인 창. 세션 칸 제목이면 칸, 항목은 메모로)", "Delete (confirm. On a session section title: the section, its items move to Notes)"))
