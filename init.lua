@@ -246,6 +246,11 @@ for _, m in ipairs({
 }) do
   hmap({ i, "replace" }, m[1], m[2])
 end
+-- 줄 옮기기 (LazyVim <A-j> <A-k>, nvim :move): 지금 줄(visual이면 고른 줄들)을 아래·위로, 숫자만큼. INSERT·visual은 그대로.
+-- Cmd+j·Cmd+k로 쓰려면 Ghostty 설정에 `keybind = super+j=text:\x1bj`·`keybind = super+k=text:\x1bk` (README "줄 옮기기")
+for _, m in ipairs({ { "<A-j>", "edit.move_line_down", L("줄 아래로 옮기기", "Move line down") }, { "<A-k>", "edit.move_line_up", L("줄 위로 옮기기", "Move line up") } }) do
+  map({ n, v, vl, vb, i, "replace" }, m[1], m[2], m[3])
+end
 -- INSERT Ctrl+o: normal 명령 하나를 하고 돌아온다 (모드 이름은 (INSERT)). 바꿔 쓰기에서도
 map({ i, "replace" }, "<C-o>", "edit.normal_once", { desc = L("normal 명령 하나", "One normal command"), hidden = true })
 
@@ -415,6 +420,10 @@ map(n, "]b", "session.next", L("다음 세션", "Next session"))
 group("<leader>b", L("세션", "session"))
 map(n, "<leader>bb", "session.other", L("바로 전 세션", "Alternate session"))
 map(n, "<leader>bd", "session.delete", L("세션 지우기", "Delete session"))
+-- 지금 세션 이름 바꾸기 (트리 r과 같은 창, 비우고 Enter면 자동 이름으로), 세션 정보 (창 안 Enter 그 값 복사·y id 복사·r 이름 바꾸기), id 복사
+map(n, "<leader>br", "session.rename", L("세션 이름 바꾸기", "Rename session"))
+map(n, "<leader>bc", "session.info", L("세션 정보", "Session info"))
+map(n, "<leader>by", "session.yank", L("세션 id 복사", "Copy session id"))
 group("<leader>f", L("새로 만들기", "new"))
 map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션 (로드맵 5b T8): 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
@@ -457,6 +466,12 @@ tmap("s", "tree.new_sub", L("sub 세션 (이 main 아래)", "Sub session (under 
 tmap("A", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
 -- y: 커서 세션의 id 전체를 복사 (폴더 줄이면 폴더 경로, neo-tree y 자리). 본문 y와 같이 시스템 클립보드에도 (clipboard = "unnamedplus")
 tmap("y", "tree.yank", L("세션 id 복사 (폴더 줄이면 경로)", "Copy session id (on a folder: its path)"))
+-- r: 이름 바꾸기 (neo-tree r 자리, 한 줄 창. 비우고 Enter면 자동 이름으로), e: 가장 긴 줄만큼 넓게 ↔ 되돌리기 (neo-tree e 자리)
+tmap("r", "tree.rename", L("이름 바꾸기", "Rename"))
+tmap("e", "tree.toggle_width", L("넓게 ↔ 되돌리기", "Widen ↔ back"))
+-- <A-j> <A-k>: 같은 폴더의 main끼리·같은 main의 sub끼리·폴더끼리 자리를 맞바꾼다 (차례는 코어가 가져서 모든 UI가 같다)
+tmap("<A-j>", "tree.move_down", L("아래로 옮기기", "Move down"))
+tmap("<A-k>", "tree.move_up", L("위로 옮기기", "Move up"))
 tmap("d", "tree.delete", L("지우기 (확인 창: y·Enter 예, n·Esc 아니오, sub가 딸린 main이면 m main만)", "Delete (confirm: y·Enter yes, n·Esc no, m main only when it has subs)"))
 tmap("V", "tree.select", L("여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)", "Select multiple (range with j k gg G, Enter select/unselect)"))
 tmap("<Esc>", "tree.cancel", L("고르기 그만", "Stop selecting"))
