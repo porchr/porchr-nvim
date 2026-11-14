@@ -402,6 +402,10 @@ map(n, "<leader>aj", "session.next_waiting", L("답 대기 세션으로", "Go to
 map(n, "<leader>ar", "core.reconnect", L("코어 다시 붙기", "Reconnect to core"))
 -- 처음 실행 창 다시 열기: 새 세션을 어떤 권한 모드로 띄울지 (porchr-ui 7-1a, ADR-0024. CLI는 porchr setup)
 map(n, "<leader>ap", "setup.permission", L("권한 모드 다시 고르기", "Pick permission mode again"))
+-- 입력창 Shift+Tab: 이 세션의 권한 모드를 다음 것으로 (Claude Code 터미널의 Shift+Tab과 같은 차례, porchr-ui 로드맵 U-b).
+-- default → acceptEdits → plan → (그렇게 띄웠으면) bypassPermissions → (계정에서 켜졌으면) auto → default.
+-- claude가 아직 안 떴으면 띄운 뒤 바꾼다. 새 세션을 어떤 모드로 띄울지는 위의 <leader>ap
+map({ n, i, "replace" }, "<S-Tab>", "permission_mode.next", { desc = L("다음 권한 모드 (Shift+Tab)", "Next permission mode (Shift+Tab)"), win = "input" })
 -- 입력창 밑 백그라운드 작업 줄의 작업을 띄운 블록으로 (누를 때마다 다음 작업, porchr-ui 로드맵 8b3)
 map(n, "<leader>ab", "tasks.jump", L("백그라운드 작업으로", "Go to background task"))
 -- 입력창 밑 도는 sub 줄의 sub로 (porchr-ui 로드맵 P4-2b): main이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main
