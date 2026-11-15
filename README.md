@@ -28,6 +28,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
   | `<leader>qq` | Quit |
   | `<leader>aa` / `<leader>ac` / `<leader>aj` / `<leader>ar` | Go to answer pane / Stop turn / Go to session waiting for an answer / Reconnect to core |
   | `<leader>ap` | Pick permission mode again (porchr-ui first-run window, `setup.permission`) |
+  | `<leader>au` | Subscription usage window: the latest values per agent that the core collects from every session (Claude Code: used share, time left and reset time and state of the 5-hour and 7-day windows, extra usage, when it was received, which session reported it). The values are exactly what Claude Code reported when it called its API (`usage.view`) |
   | `<leader>ab` | Go to background task: to the block that started a task on the line under the input box (running subagents·background commands), the next task on each press (`tasks.jump`) |
   | `<leader>as` | Go to running sub session: to a sub on the running subs line under the input box. From the main, the first sub; from a running sub, the next one; after the last, the main (`subs.jump`) |
   | `<leader>af` | Flow view: the steps, their state and a report preview of the flow the current session is in. `Enter` goes to that step's session, `Ctrl+G` opens its report file in `$EDITOR` (`flow.view`, ADR-0036) |
