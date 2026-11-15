@@ -413,6 +413,8 @@ map(n, "<leader>as", "subs.jump", L("도는 sub로", "Go to running sub session"
 -- 흐름 (로드맵 P4-3b, ADR-0036): 단계 줄·보고 보기, 입력창의 글(비었으면 에이전트의 마지막 글)을 보고로 다음 단계에 넘기기
 map(n, "<leader>af", "flow.view", L("흐름 보기", "Flow view"))
 map(n, "<leader>ah", "flow.handoff", L("흐름 넘기기 (입력창의 글이 보고)", "Hand off the flow (input is the report)"))
+-- 구독 사용량 창 (porchr-ui 로드맵 U-c): 코어가 모든 세션에서 모은 에이전트마다의 최근 한도 값 (5시간·7일 창, 풀리는 때, 추가 사용량)
+map(n, "<leader>au", "usage.view", L("구독 사용량", "Subscription usage"))
 
 -- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
