@@ -430,6 +430,8 @@ map(n, "<leader>bd", "session.delete", L("세션 지우기", "Delete session"))
 map(n, "<leader>br", "session.rename", L("세션 이름 바꾸기", "Rename session"))
 map(n, "<leader>bc", "session.info", L("세션 정보", "Session info"))
 map(n, "<leader>by", "session.yank", L("세션 id 복사", "Copy session id"))
+-- 지금 세션 fork (porchr-ui 로드맵 U-d2): 같은 폴더에 새 세션, 그 대화는 이 세션의 대화를 이어받는다 (지금 세션은 그대로). 턴 도중이면 하지 않는다
+map(n, "<leader>bf", "session.fork", L("세션 fork", "Fork session"))
 group("<leader>f", L("새로 만들기", "new"))
 map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션 (로드맵 5b T8): 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
@@ -437,6 +439,9 @@ map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 map(n, "<leader>fN", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
 -- sub 세션 (로드맵 P4-1, ADR-0018): 지금 세션이 main이면 그 아래, sub면 그 main 아래에, 지금 세션의 폴더로. 권한 모드는 부모 것
 map(n, "<leader>fs", "session.new_sub", L("sub 세션 (지금 main 아래)", "Sub session (under the current main)"))
+-- 에이전트 세션 이어받기 (porchr-ui 로드맵 U-d2): porchr 밖(터미널)에서 만든 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다.
+-- 그 CLI 기록의 세션 목록, 치면 거르고 Enter, 맞는 줄이 없으면 친 글을 세션 id·이름으로. 창 안 키는 porchr-ui가 받는다 (충돌 창 y f n도)
+map(n, "<leader>fa", "session.adopt", L("에이전트 세션 이어받기", "Adopt an agent session"))
 
 -- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
 -- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동.
@@ -475,6 +480,8 @@ tmap("y", "tree.yank", L("세션 id 복사 (폴더 줄이면 경로)", "Copy ses
 -- r: 이름 바꾸기 (neo-tree r 자리, 한 줄 창. 비우고 Enter면 자동 이름으로), e: 가장 긴 줄만큼 넓게 ↔ 되돌리기 (neo-tree e 자리)
 tmap("r", "tree.rename", L("이름 바꾸기", "Rename"))
 tmap("e", "tree.toggle_width", L("넓게 ↔ 되돌리기", "Widen ↔ back"))
+-- c: 커서 줄 세션을 fork (neo-tree c copy 자리, Space bf와 같다). 폴더 줄이면 알리기만
+tmap("c", "tree.fork", L("fork (커서 세션)", "Fork (cursor session)"))
 -- <A-j> <A-k>: 같은 폴더의 main끼리·같은 main의 sub끼리·폴더끼리 자리를 맞바꾼다 (차례는 코어가 가져서 모든 UI가 같다)
 tmap("<A-j>", "tree.move_down", L("아래로 옮기기", "Move down"))
 tmap("<A-k>", "tree.move_up", L("위로 옮기기", "Move up"))
