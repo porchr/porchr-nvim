@@ -8,7 +8,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 
 **기본 플러그인:** `porchr`를 설치하면 켜진 채로 깔린다. 그래서 porchr의 기본 조작은 nvim식이다. nvim 말고 다른 조작 플러그인이 생기면 처음 실행할 때 고르는 창을 띄울 계획이다.
 
-- **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 트리·맥락 보드·세션 찾기 키. 기능(편집 엔진, 창)은 porchr-ui에 있고 여기서는 키만 묶는다 (ADR-0016)
+- **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 트리·맥락 보드·세션 찾기·sub 세션과 흐름·세션 이어받기와 fork 키. 기능(편집 엔진, 창)은 porchr-ui에 있고 여기서는 키만 묶는다 (ADR-0016)
 - **하지 않는 것**: 특정 에이전트 CLI(Claude Code 등)의 원래 UI를 고치는 것. 에이전트 작업을 nvim에서 실시간으로 보는 것(nvim ↔ 에이전트 브리지).
 
 ## 기본 플러그인: 설치와 켜기

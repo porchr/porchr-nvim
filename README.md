@@ -8,7 +8,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
 
 **Default plugin:** Installing `porchr` installs it turned on. So porchr's default controls are nvim-style. If another control plugin appears later, the first run is planned to show a window to pick one.
 
-- **What it does**: binds nvim/LazyVim-style keys to porchr-ui features. Modal editing (NORMAL·INSERT·VISUAL·REPLACE), the leader key and the which-key window, moving through the conversation history by keyboard (`j`/`k`/`gg`/`G`, `/` search, marks), keys for the session tree, context board, and search sessions. The features (editing engine, windows) are in porchr-ui; this plugin only binds keys (ADR-0016)
+- **What it does**: binds nvim/LazyVim-style keys to porchr-ui features. Modal editing (NORMAL·INSERT·VISUAL·REPLACE), the leader key and the which-key window, moving through the conversation history by keyboard (`j`/`k`/`gg`/`G`, `/` search, marks), keys for the session tree, context board, search sessions, sub sessions and flows, and adopting·forking sessions. The features (editing engine, windows) are in porchr-ui; this plugin only binds keys (ADR-0016)
 - **What it doesn't do**: change the original UI of a specific agent CLI (Claude Code etc.). Watching agent work live in nvim (an nvim ↔ agent bridge).
 
 ## Default plugin: install and enable
