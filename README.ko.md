@@ -21,6 +21,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 - **시험:** `lua tests/i18n.lua` (Lua 5.4): 두 언어의 글이 다 있는지, 영어에 한글이 없는지. 화면에서 키가 닿는지는 porchr-ui `tests/ui_tmux.sh`가 이 저장소를 읽어 본다 (영어 장면도 있다)
 - **답 창:** 권한 요청·질문·계획 승인의 답 창 키(↑↓·Ctrl+N/P·숫자·Enter·Esc)는 porchr-ui가 이 플러그인 키맵보다 먼저 받는다. 답 창에 있을 때 `j`/`k`는 답 줄을 옮긴다. `y`/`n`은 묶지 않는다 (한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서 엉뚱한 답이 될 수 있다). `<leader>aa`로 답 창에 간다
 - **키 이름:** LazyVim 문서처럼 `<leader>ap`는 leader 키, `a`, `p` 차례다. leader는 Space이고, 바꾸려면 `~/.config/porchr/init.lua`에 `porchr.opt.leader = ","` (porchr는 그 파일을 이 플러그인 뒤에 읽는다). which-key 창, 키맵 목록(제목에 `<leader> = Space`), porchr-ui의 안내 글도 같은 모양으로 쓴다. 그냥 `Space`는 Space 키 그 자체다 (대화 창 블록 접기, 답 창 체크)
+- **옵션:** 이 플러그인은 `porchr.opt`를 이렇게 정한다: `leader = " "`, `hangul_keys = true`, `builtin_keys = false`, `hintline = false`, `timeoutlen = 300` (which-key 창이 뜨기까지 ms), `clipboard = "unnamedplus"`, `autoindent = true`, `shiftwidth = 2`, `normal_after_submit = true`, `ignorecase = true`, `smartcase = true`. 바꾸려면 `~/.config/porchr/init.lua`에 적는다 (예: `porchr.opt.normal_after_submit = false`). porchr-ui의 다른 옵션은 기본값 그대로 두고, 같은 자리에서 바꾼다: `tree_scope` (트리의 처음 보기 범위: 기본 `"under"`, 또는 `"all"`), `tree_open`·`board_open` (띄울 때 트리·보드를 열어 두기, 기본 `false`), `tree_width`·`board_width` (기본 32·36), `transcript_padding_top` (대화 창 위 빈 줄 수, 기본 1, 0~3), `completion` (아래 "자동완성"), `theme`·`icons` (아래 "테마·아이콘"). 옵션 전체는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다
 - **키 (LazyVim 관례):** Space를 누르고 잠깐 있으면 which-key 창이 뜨고, 전체 키는 `<leader>sk`로 본다. 그래서 바닥 안내 줄은 끈다(`hintline = false`). porchr-ui 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다(`builtin_keys = false`). 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표)는 porchr-ui 것이 남는다
 
   | 키 | 동작 |
@@ -66,13 +67,13 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | 트리에서: `j` `k` `↑` `↓` `gg` `G` `{` `}` / `Enter` | 줄 이동, 폴더 단위 이동 (숫자 접두: `3j`, `2}`, `5G`) / 그 세션으로 (포커스는 대화 쪽), 폴더 접기·펴기 |
   | 트리에서: `h` `←` / `l` `→` / `za` | 접기 (펼친 폴더·main 줄이면 접고, 그 안의 줄이면 그 폴더·main 줄로 올라가 접기) / 펴기 (펼친 폴더·main이면 첫 줄로) / 커서 줄의 폴더나 main 접기·펴기 (neo-tree와 같다). 트리는 경로 > main > sub이고 sub가 있는 main 줄도 접는 블록이다 |
   | 트리에서: `Ctrl+d` `Ctrl+u` | 반 화면 아래·위 (보이는 곳과 커서를 같이) |
-  | 트리에서: `H` | 모든 세션 ↔ 띄운 폴더 아래. 기본은 `porchr ui`를 띄운 폴더와 그 아래 폴더의 세션만 보인다 (지금 세션은 늘 보인다). 고른 것은 그 porchr-ui를 닫을 때까지. 제목이 `~/경로 아래 3/12` 또는 `모든 세션 12개`. 답 대기 수와 `<leader>aj`는 범위와 상관없이 모든 세션 |
+  | 트리에서: `H` | 모든 세션 ↔ 띄운 폴더 아래. 기본은 `porchr ui`를 띄운 폴더와 그 아래 폴더의 세션만 보인다 (지금 세션은 늘 보인다). 고른 것은 그 porchr-ui를 닫을 때까지 (처음부터 모든 세션으로 보려면 `porchr.opt.tree_scope = "all"`). 제목이 `~/경로 아래 3/12` 또는 `모든 세션 12개`. 답 대기 수와 `<leader>aj`는 범위와 상관없이 모든 세션 |
   | 트리에서: `M` | 지금 main만 ↔ 되돌리기: 지금 세션의 main과 그 sub만 보인다 (제목 `지금 main만 3/12`, `H`는 이것을 끈다) |
   | 트리에서: `A` | 폴더 골라 새 세션 (`<leader>fN`과 같은 창) |
   | 트리에서: `s` | 커서 줄의 main 아래에 sub 세션 (sub 줄이면 그 main, 폴더는 main의 폴더) |
   | 트리에서: `a` / `d` / `q` / `?` | 커서 폴더에 새 세션 / 지우기 (확인 창: `y`·Enter, `n`·Esc. sub가 딸린 main이면 `y`는 sub도 같이, `m`은 main만 지우고 sub를 main으로) / 트리 닫기 / 이 창의 키 도움말 (트리 키만) |
   | 트리에서: `y` | 커서 세션의 id 전체 복사 (폴더 줄이면 폴더 경로). 시스템 클립보드에도 들어간다 |
-  | 트리에서: `r` / `e` | 커서 세션 이름 바꾸기 (`<leader>br`과 같은 창) / 가장 긴 줄만큼 넓게 (화면 폭의 60%까지) ↔ `tree_width`로 되돌리기 (neo-tree의 키) |
+  | 트리에서: `r` / `e` | 커서 세션 이름 바꾸기 (`<leader>br`과 같은 창) / 가장 긴 줄만큼 넓게 (화면 폭의 60%까지) ↔ `porchr.opt.tree_width`(기본 32)로 되돌리기 (neo-tree의 키) |
   | 트리에서: `c` | 커서 줄 세션을 fork (`<leader>bf`와 같다, neo-tree에서 copy인 `c` 자리). 폴더 줄이면 알리기만 한다 (`tree.fork`) |
   | 트리에서: `Alt+j` `Alt+k` | 커서 줄을 같은 묶음 안에서 아래·위로 옮기기: 폴더 안의 main끼리, main 안의 sub끼리, 폴더끼리. 차례는 코어가 가져서 모든 UI에 같고, 새 세션은 그대로 맨 위 |
   | 트리에서: `V` → `j k gg G` → `Enter` / `d` / `Esc` | 여러 개 고르기: 범위 → 고르기·풀기(범위를 닫는다) / 고른 것 지우기 / 그만 |
