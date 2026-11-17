@@ -525,7 +525,7 @@ bmap("a", "board.add", L("더하기 (커서 칸에)", "Add (to the cursor sectio
 -- 세션 칸 제목에서 r 이름·설명 바꾸기, d 칸 지우기(항목은 메모로). 모든 세션에 둘 칸은 설정 파일 [board] sections
 bmap("A", "board.section_add", L("칸 더하기 (이 세션)", "Add section (this session)"))
 bmap("K", "board.info", L("칸·항목 정보 (출처·설명·원래 메시지)", "Section·item info (source·description·original message)"))
--- 앞 세션의 보드에서 가져오기 (/clear 앞 세션 ADR-0033, 흐름의 앞 단계 세션 ADR-0036, p 미리 보기의 짝): 그 보드의 항목 목록 창, Tab으로 여럿 고르고 Enter로 복사.
+-- 앞 세션의 보드에서 가져오기 (/clear 앞 세션 ADR-0033, fork한 앞 세션 ADR-0038, 흐름의 앞 단계 세션 ADR-0036, p 미리 보기의 짝): 그 보드의 항목 목록 창, Tab으로 여럿 고르고 Enter로 복사.
 -- 가져온 항목의 원래 메시지는 앞 세션의 그 메시지다 (Enter로 그 세션에 간다)
 bmap("P", "board.copy_prev", L("앞 세션(/clear 앞·fork 앞·앞 단계)에서 가져오기 (Tab 고르기, Enter)", "Copy from the session before (/clear, fork, previous step) (Tab pick, Enter)"))
 bmap("r", "board.edit", L("고치기 (첫 줄 글, 다음 줄부터 자세히. 세션 칸 제목이면 이름·설명)", "Edit (first line: text, next lines: details. On a session section title: name·description)"))
