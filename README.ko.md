@@ -32,8 +32,8 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>au` | 구독 사용량 창: 코어가 모든 세션에서 모은 에이전트마다의 최근 값 (Claude Code: 5시간·7일 창(계정에 따라 다른 창도)의 쓴 비율·풀릴 때까지 남은 시간·풀리는 시각·상태, 추가 사용량, 받은 때, 알린 세션). 값은 Claude Code가 API를 부를 때 알린 그대로다 (`usage.view`) |
   | `<leader>ab` | 백그라운드 작업으로: 입력창 밑 줄(도는 서브에이전트·백그라운드 명령)의 작업을 띄운 블록으로, 누를 때마다 다음 작업 (`tasks.jump`) |
   | `<leader>as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
-  | `<leader>af` | 흐름 보기: 지금 세션이 든 흐름의 단계 줄·상태·보고 미리 보기. `Enter` 그 단계 세션, `Ctrl+G` 그 보고 파일을 `$EDITOR`로 (`flow.view`, ADR-0036) |
-  | `<leader>ah` | 흐름 넘기기: 입력창의 글(비었으면 에이전트의 마지막 글)을 보고로 다음 단계에 (확인 창 `y`, `flow.handoff`) |
+  | `<leader>af` | 흐름 보기: 지금 세션(sub면 그 main)이 든 흐름의 단계 줄·상태·보고 미리 보기. `Enter` 그 단계 세션, `Ctrl+G` 그 보고 파일을 `$EDITOR`로 (`flow.view`, ADR-0036) |
+  | `<leader>ah` | 흐름 넘기기: 입력창의 글(비었으면 에이전트의 마지막 글)을 보고로, 같은 폴더의 새 main인 다음 단계에 (확인 창 `y`·`Enter`, `flow.handoff`). 흐름에 들지 않은 세션이면 이 세션이 1단계인 흐름이 생긴다. main만 넘긴다. 턴 도중에는 입력창의 글만 보고가 되고, 그 턴이 끝나면 다음 단계가 뜬다 |
   | `<leader>,` / `<leader>e` | 세션 고르기 / 세션 트리 (열면 트리로, 열려 있으면 닫기) |
   | `[b` / `]b` / `<leader>bb` / `<leader>bd` | 이전·다음 세션(만든 순서) / 바로 전 세션 / 지금 세션 지우기 |
   | `<leader>br` / `<leader>bc` / `<leader>by` | 지금 세션 이름 바꾸기 (지금 이름이 든 한 줄 창, 비우고 Enter면 자동 이름으로. 사용자가 정한 이름이 자동 이름보다 늘 이기고, 코어가 가져서 모든 UI에 같다) / 세션 정보 (이름과 그 출처, porchr 세션 id, claude 세션 id, 폴더, main·sub, fork한 앞 세션(fork면), 흐름 단계, 만든 때, 상태, 모델·effort, 권한 모드, 로그인, 세션 폴더. `Enter` 그 줄의 값 복사, `y` 세션 id 복사, `r` 이름 바꾸기) / 지금 세션 id 복사 |
