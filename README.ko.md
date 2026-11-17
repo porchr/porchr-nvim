@@ -31,7 +31,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>ap` | 권한 모드 다시 고르기 (porchr-ui 처음 실행 창, `setup.permission`) |
   | `<leader>au` | 구독 사용량 창: 코어가 모든 세션에서 모은 에이전트마다의 최근 값 (Claude Code: 5시간·7일 창(계정에 따라 다른 창도)의 쓴 비율·풀릴 때까지 남은 시간·풀리는 시각·상태, 추가 사용량, 받은 때, 알린 세션). 값은 Claude Code가 API를 부를 때 알린 그대로다 (`usage.view`) |
   | `<leader>ab` | 백그라운드 작업으로: 입력창 밑 줄(도는 서브에이전트·백그라운드 명령)의 작업을 띄운 블록으로, 누를 때마다 다음 작업 (`tasks.jump`) |
-  | `<leader>as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
+  | `<leader>as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main(이나 돌지 않는 sub)이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
   | `<leader>af` | 흐름 보기: 지금 세션(sub면 그 main)이 든 흐름의 단계 줄·상태·보고 미리 보기. `Enter` 그 단계 세션, `Ctrl+G` 그 보고 파일을 `$EDITOR`로 (`flow.view`, ADR-0036) |
   | `<leader>ah` | 흐름 넘기기: 입력창의 글(비었으면 에이전트의 마지막 글)을 보고로, 같은 폴더의 새 main인 다음 단계에 (확인 창 `y`·`Enter`, `flow.handoff`). 흐름에 들지 않은 세션이면 이 세션이 1단계인 흐름이 생긴다. main만 넘긴다. 턴 도중에는 입력창의 글만 보고가 되고, 그 턴이 끝나면 다음 단계가 뜬다 |
   | `<leader>,` / `<leader>e` | 세션 고르기 / 세션 트리 (열면 트리로, 열려 있으면 닫기) |
@@ -39,7 +39,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>br` / `<leader>bc` / `<leader>by` | 지금 세션 이름 바꾸기 (지금 이름이 든 한 줄 창, 비우고 Enter면 자동 이름으로. 사용자가 정한 이름이 자동 이름보다 늘 이기고, 코어가 가져서 모든 UI에 같다) / 세션 정보 (이름과 그 출처, porchr 세션 id, claude 세션 id, 폴더, main·sub, fork한 앞 세션(fork면), 흐름 단계, 만든 때, 상태, 모델·effort, 권한 모드, 로그인, 세션 폴더. `Enter` 그 줄의 값 복사, `y` 세션 id 복사, `r` 이름 바꾸기) / 지금 세션 id 복사 |
   | `<leader>bf` | 지금 세션 fork: 같은 폴더에 새 porchr 세션을 내고, 그 대화는 지금 세션의 대화를 이어받는다 (첫 질문 때 뜬다, 지금 세션은 그대로). 보던 화면이 새 세션으로 간다. 아래 "이어받기·fork" (`session.fork`) |
   | `<leader>fn` / `<leader>fN` | 새 세션 (지금 세션의 폴더에) / 폴더 골라 새 세션 (세션을 연 폴더가 최근 순, 치면 거르기, `/` `~` `.`로 시작하면 경로를 치고 Tab으로 채우기, Enter. 없는 폴더는 만들지 않는다) |
-  | `<leader>fs` | sub 세션: 지금 세션이 main이면 그 아래, sub면 그 main 아래에 지금 세션의 폴더로 (권한 모드는 main 것, `session.new_sub`) |
+  | `<leader>fs` | sub 세션: 지금 세션이 main이면 그 아래, sub면 그 main 아래에 지금 세션의 폴더로 (권한 모드는 main의 지금 모드, main이 계획 모드면 main을 띄운 모드. `session.new_sub`) |
   | `<leader>fa` | 에이전트 세션 이어받기 창: porchr 밖(터미널)에서 만든 Claude Code 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다. 그 CLI 기록의 세션 목록(고친 때가 늦은 것부터, 지금 세션의 폴더와 그 아래가 먼저), 치면 거르고 `Enter`. 아래 "이어받기·fork" (`session.adopt`) |
   | `<leader>sk` / `<leader>n` | 키맵 목록 / 지난 알림 |
   | `<leader>sg` · `<leader>/` / `<leader>sw` | 세션 찾기 (모든 세션의 기록. 세션 id 앞 4글자 이상을 치면 그 세션 줄이 맨 위) / 커서 낱말·고른 글로 세션 찾기 |
@@ -70,7 +70,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | 트리에서: `H` | 모든 세션 ↔ 띄운 폴더 아래. 기본은 `porchr ui`를 띄운 폴더와 그 아래 폴더의 세션만 보인다 (지금 세션은 늘 보인다). 고른 것은 그 porchr-ui를 닫을 때까지 (처음부터 모든 세션으로 보려면 `porchr.opt.tree_scope = "all"`). 제목이 `~/경로 아래 3/12` 또는 `모든 세션 12개`. 답 대기 수와 `<leader>aj`는 범위와 상관없이 모든 세션 |
   | 트리에서: `M` | 지금 main만 ↔ 되돌리기: 지금 세션의 main과 그 sub만 보인다 (제목 `지금 main만 3/12`, `H`는 이것을 끈다) |
   | 트리에서: `A` | 폴더 골라 새 세션 (`<leader>fN`과 같은 창) |
-  | 트리에서: `s` | 커서 줄의 main 아래에 sub 세션 (sub 줄이면 그 main, 폴더는 main의 폴더) |
+  | 트리에서: `s` | 커서 줄의 main 아래에 sub 세션 (sub 줄이면 그 main, 폴더는 main의 폴더). 폴더 줄이면 알리기만 한다 |
   | 트리에서: `a` / `d` / `q` / `?` | 커서 폴더에 새 세션 / 지우기 (확인 창: `y`·Enter, `n`·Esc. sub가 딸린 main이면 `y`는 sub도 같이, `m`은 main만 지우고 sub를 main으로) / 트리 닫기 / 이 창의 키 도움말 (트리 키만) |
   | 트리에서: `y` | 커서 세션의 id 전체 복사 (폴더 줄이면 폴더 경로). 시스템 클립보드에도 들어간다 |
   | 트리에서: `r` / `e` | 커서 세션 이름 바꾸기 (`<leader>br`과 같은 창) / 가장 긴 줄만큼 넓게 (화면 폭의 60%까지) ↔ `porchr.opt.tree_width`(기본 32)로 되돌리기 (neo-tree의 키) |
