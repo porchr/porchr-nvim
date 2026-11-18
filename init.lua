@@ -348,6 +348,9 @@ map(n, "<C-l>", "window.right", L("오른쪽 창", "Right window"))
 group("<leader>u", L("화면", "ui"))
 map(n, "<leader>ui", "input.toggle", L("입력창 켜기/끄기", "Toggle input box"))
 map(n, "<leader>uC", "theme.pick", L("테마 고르기 (미리 보기)", "Pick theme (preview)"))
+-- 끝난 도구 블록 숨기기 (porchr#9): 이어진 숨긴 블록은 흐린 자리 줄 하나(`⋯ 도구 3 숨김`)로 남는다. 그 porchr-ui 전체에 걸리고
+-- 켤 때마다 꺼진 채로 시작한다. 숨긴 채로 시작하려면 ~/.config/porchr/init.lua에 porchr.opt.hide_tools = true
+map(n, "<leader>ut", "transcript.toggle_tools", L("끝난 도구 블록 숨기기/보이기", "Hide/show finished tool blocks"))
 
 -- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
 -- { }는 앞·다음 블록 처음으로 (블록 가운데에서 {는 그 블록 처음으로, 숫자 접두가 된다. visual에서는 고른 범위를 늘린다),
