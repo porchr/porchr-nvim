@@ -57,7 +57,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | 입력창: `d` `c` `y` + 이동·`iw`·`aw`, `dd` `cc` `yy` | 지우기·바꾸기·복사 (`d2w` = `2dw`). 누르는 중인 키는 입력창 제목에 (`· d2`) |
   | 입력창: `x` `X` `D` `C` / `p` `P` / `u` `Ctrl+r` | 글자 지우기 / 붙이기 / 실행 취소·다시 하기 (INSERT 하나가 실행 취소 한 번) |
   | 입력창: `Alt+j` `Alt+k` (`<A-j>` `<A-k>`, NORMAL·visual·INSERT) | 지금 줄(visual이면 고른 줄들)을 숫자만큼 아래·위로 옮기기 (LazyVim과 같은 키, 고른 것·INSERT는 그대로). Cmd+j·Cmd+k로 쓰려면 아래 "Cmd로 줄 옮기기" |
-  | 입력창: `Shift+Tab` (NORMAL·INSERT) | 이 세션의 권한 모드를 다음 것으로 (Claude Code 터미널의 Shift+Tab과 같은 차례: default → acceptEdits → plan → bypassPermissions(그렇게 띄운 세션만) → auto(계정에서 켜졌을 때만) → default, `permission_mode.next`). 새 세션의 모드는 `<leader>ap` |
+  | 입력창: `Shift+Tab` (NORMAL·INSERT) | 이 세션의 권한 모드를 다음 것으로 (Claude Code 터미널의 Shift+Tab과 같은 차례: manual(Claude Code의 `default`) → acceptEdits → plan → bypassPermissions(그렇게 띄운 세션만) → auto(계정에서 켜졌을 때만) → manual, `permission_mode.next`). 새 세션의 모드는 `<leader>ap` |
   | 입력창: `v` `V` → 이동·`iw`·`aw`·`o` → `d` `x` `c` `y` / `Esc` | 글자·줄로 고르고 지우기·바꾸기·복사 / 그만 |
   | 대화 창: `y` + 이동·`iw`·`aw`, `yy`, `v` `V` → `y` | 복사 (본문은 읽기 전용이라 `y`만. 화면에서 감긴 문단은 한 줄로, 줄 앞 장식은 빼고, 목록 표시는 남긴다). 복사한 곳이 잠깐 노랗다 |
   | 대화 창: `{` `}` / `za` / `zO` / `zc` / `Y` / `Ctrl+d` `Ctrl+u` | 앞·다음 블록 처음(블록 가운데에서 `{`는 그 블록 처음) / 커서 블록 펼치기·접기 (도구는 앞 30줄) / 전부 펴기 (도구는 명령·입력 전체·결과 전체·서브에이전트 안쪽까지) / 한 단계 접기 (전부 → 30줄 → 접힘) / 커서 블록 원문 복사(에이전트 글은 Markdown, 도구는 명령과 결과 전체) / 반 화면. `{` `}` `za` `zO` `zc` `Y`는 대화 창 전용 키다 (`win = "transcript"`) |
