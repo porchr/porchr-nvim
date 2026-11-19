@@ -471,7 +471,7 @@ map(n, "<leader>qq", "quit", L("나가기", "Quit"))
 group("g", L("가기", "goto"))
 group("z", L("접기", "fold"))
 
--- 에이전트 상태는 porchr-ui 기본 에이전트 줄(대화 맨 아래)에 보인다. 문구를 바꾸려면 p.agentline(function(s) ... end)
+-- 에이전트 상태는 화면 묶음 porchr-code의 statusline 플러그인이 그리는 진행 줄(대화 맨 아래)과 머리줄에 보인다
 
 -- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase)
 p.on("turn_ended", function(ev)
