@@ -13,7 +13,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 
 ## 기본 플러그인: 설치와 켜기
 
-- 파일: `porchr-plugin.toml`(매니페스트: `name`, `version`, `api = 2`, `entry = "init.lua"`), `init.lua`
+- 파일: `porchr-plugin.toml`(매니페스트: `name`, `version`, `api = 3`, `entry = "init.lua"`), `init.lua`
 - **porchr 설치 스크립트가 깔고 켠다** ([설치](https://github.com/porchr/porchr/blob/main/README.ko.md#설치), Homebrew도). 설치 위치는 `~/.local/share/porchr/plugins/porchr-nvim/`이다 (`~/.config` 밖). 설정 파일(`~/.config/porchr/config.toml`)에 `[ui] plugins`가 없으면 porchr-ui가 설치된 porchr-nvim을 켠다. 그래서 설치 스크립트가 `~/.config`에 쓰지 않는다
 - 끄기: 설정에 `[ui] plugins = []`, 또는 `porchr ui --no-plugins`. 플러그인이 없거나 고장 나면 porchr-ui 내장 키맵으로 돈다
 - 개발: `porchr ui --plugin <이 저장소 폴더>`로 설치된 것 대신 이 폴더를 읽는다
@@ -157,7 +157,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   ```
 
   플러그인이 기본값을 정하려면 `porchr.opt.theme`·`porchr.opt.icons`를 쓴다 (설정 파일이 먼저다). 플러그인 폴더의 `themes/*.toml`도 테마로 읽힌다
-- **플러그인 API는 안정판이라고 밝힐 때까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 2)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
+- **플러그인 API는 안정판이라고 밝힐 때까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 3)는 porchr-ui `src/plugin.rs` 맨 위 주석에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## 라이선스
 

@@ -13,7 +13,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
 
 ## Default plugin: install and enable
 
-- Files: `porchr-plugin.toml` (manifest: `name`, `version`, `api = 2`, `entry = "init.lua"`), `init.lua`
+- Files: `porchr-plugin.toml` (manifest: `name`, `version`, `api = 3`, `entry = "init.lua"`), `init.lua`
 - **The porchr install script installs and enables it** ([install](https://github.com/porchr/porchr#install), Homebrew too). It is installed in `~/.local/share/porchr/plugins/porchr-nvim/` (outside `~/.config`). If the config file (`~/.config/porchr/config.toml`) has no `[ui] plugins`, porchr-ui turns on the installed porchr-nvim. So the install script doesn't write to `~/.config`
 - Turn off: `[ui] plugins = []` in the config, or `porchr ui --no-plugins`. If the plugin is missing or broken, porchr-ui runs with its built-in keymap
 - Development: `porchr ui --plugin <this repository folder>` reads this folder instead of the installed one
@@ -157,7 +157,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
   ```
 
   For a plugin to set defaults, use `porchr.opt.theme`·`porchr.opt.icons` (the config file comes first). `themes/*.toml` in the plugin folder are read as themes too
-- **The plugin API can change until it is declared stable** (ADR-0007). The current API (plugin API 2) is in the top comment of porchr-ui `src/plugin.rs` (in Korean). If the API version porchr-ui knows differs from the manifest's `api`, porchr-ui doesn't load this plugin and shows a notification
+- **The plugin API can change until it is declared stable** (ADR-0007). The current API (plugin API 3) is in the top comment of porchr-ui `src/plugin.rs` (in Korean). If the API version porchr-ui knows differs from the manifest's `api`, porchr-ui doesn't load this plugin and shows a notification
 
 ## License
 
