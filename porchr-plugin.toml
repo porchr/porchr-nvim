@@ -5,3 +5,6 @@ version = "0.1.0-dev.0"
 api = 3
 # 시작 파일 (이 폴더 안의 상대 경로)
 entry = "init.lua"
+# 조작 플러그인 (키 입력만 맡는다). porchr-ui는 조작 플러그인을 하나만 읽고, 화면 플러그인은 style로 자기 기본 키를 고른다 (porchr.style())
+kind = "keymap"
+style = "nvim"
