@@ -419,9 +419,8 @@ map(n, "<leader>ah", "flow.handoff", L("흐름 넘기기 (입력창의 글이 �
 -- 구독 사용량 창 (porchr-ui 로드맵 U-c): 코어가 모든 세션에서 모은 에이전트마다의 최근 한도 값 (5시간·7일 창, 풀리는 때, 추가 사용량)
 map(n, "<leader>au", "usage.view", L("구독 사용량", "Subscription usage"))
 
--- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>e 탐색기, <leader>fn 새 파일)
+-- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
-map(n, "<leader>e", "tree.toggle", L("세션 트리", "Session tree"))
 group("[", L("이전", "prev"))
 group("]", L("다음", "next"))
 map(n, "[b", "session.prev", L("이전 세션", "Previous session"))
@@ -446,53 +445,8 @@ map(n, "<leader>fs", "session.new_sub", L("sub 세션 (지금 main 아래)", "Su
 -- 그 CLI 기록의 세션 목록, 치면 거르고 Enter, 맞는 줄이 없으면 친 글을 세션 id·이름으로. 창 안 키는 porchr-ui가 받는다 (충돌 창 y f n도)
 map(n, "<leader>fa", "session.adopt", L("에이전트 세션 이어받기", "Adopt an agent session"))
 
--- 세션 트리 (LazyVim neo-tree 자리, 왼쪽 위아래 끝까지). 트리 창에서만 먹는 키다 (win = "tree"):
--- 트리에 있으면 같은 키로 시작하는 보통 키보다 먼저 찾는다 (j는 블록 이동 대신 줄 이동). Ctrl+h/j/k/l은 그대로 창 이동.
--- 숫자 접두가 된다 (3j, 2}, 5G = 다섯째 줄). ?는 이 창의 키 도움말 (기본 vim 이동은 hidden으로 빼 둔다)
--- 여러 개 고르기: V로 범위를 시작하고 j k gg G로 늘린다. Enter는 범위(없으면 커서 줄)를 고르거나 풀고, d는 고른 것을 지운다
--- 폴더 접기 (neo-tree와 같다): h 접기(세션 줄이면 그 폴더 줄로 올라가 접기), l 펴기(펼친 폴더면 첫 세션으로), za 접기/펴기.
--- 트리는 경로 > main > sub (로드맵 P4-1): sub가 있는 main 줄도 같은 키로 접는 블록이다 (sub 줄의 h는 그 main으로 올라가 접는다).
--- 보기 범위: 기본은 porchr ui를 띄운 폴더와 그 아래 세션만 (지금 세션은 늘 보인다). H로 모든 세션 ↔ 아래 (neo-tree의 숨긴 것 보기 자리),
--- M으로 지금 main과 그 sub만 ↔ 되돌리기
-local function tmap(keys, target, desc, hidden)
-  map(n, keys, target, { desc = desc, win = "tree", hidden = hidden })
-end
-tmap("j", "tree.down", L("아래", "Down"), true)
-tmap("k", "tree.up", L("위", "Up"), true)
-tmap("<Down>", "tree.down", L("아래", "Down"), true)
-tmap("<Up>", "tree.up", L("위", "Up"), true)
-tmap("gg", "tree.first", L("맨 위", "Top"), true)
-tmap("G", "tree.last", L("맨 아래", "Bottom"), true)
-tmap("{", "tree.prev_folder", L("앞 폴더", "Previous folder"), true)
-tmap("}", "tree.next_folder", L("다음 폴더", "Next folder"), true)
-tmap("<C-d>", "tree.half_down", L("반 화면 아래", "Half page down"))
-tmap("<C-u>", "tree.half_up", L("반 화면 위", "Half page up"))
-tmap("<CR>", "tree.open", L("열기 · 폴더 접기/펴기 · 고르기 중이면 고르기/풀기", "Open · toggle folder · while selecting: select/unselect"))
-tmap("h", "tree.collapse", L("접기 (블록 안이면 그 폴더·main으로 올라가 접기)", "Close (inside a block: go up to its folder or main and close it)"))
-tmap("l", "tree.expand", L("펴기 (펼친 폴더·main이면 첫 줄로)", "Open (if open: go to its first row)"))
-tmap("<Left>", "tree.collapse", L("폴더 접기", "Close folder"), true)
-tmap("<Right>", "tree.expand", L("폴더 펴기", "Open folder"), true)
-tmap("za", "tree.fold", L("접기/펴기 (폴더·main)", "Toggle (folder or main)"))
-tmap("H", "tree.scope", L("모든 세션 ↔ 띄운 폴더 아래", "All sessions ↔ under the launch folder"))
-tmap("M", "tree.scope_main", L("지금 main만 ↔ 되돌리기", "Current main only ↔ back"))
-tmap("a", "tree.new", L("새 세션 (이 폴더)", "New session (this folder)"))
-tmap("s", "tree.new_sub", L("sub 세션 (이 main 아래)", "Sub session (under this main)"))
-tmap("A", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
--- y: 커서 세션의 id 전체를 복사 (폴더 줄이면 폴더 경로, neo-tree y 자리). 본문 y와 같이 시스템 클립보드에도 (clipboard = "unnamedplus")
-tmap("y", "tree.yank", L("세션 id 복사 (폴더 줄이면 경로)", "Copy session id (on a folder: its path)"))
--- r: 이름 바꾸기 (neo-tree r 자리, 한 줄 창. 비우고 Enter면 자동 이름으로), e: 가장 긴 줄만큼 넓게 ↔ 되돌리기 (neo-tree e 자리)
-tmap("r", "tree.rename", L("이름 바꾸기", "Rename"))
-tmap("e", "tree.toggle_width", L("넓게 ↔ 되돌리기", "Widen ↔ back"))
--- c: 커서 줄 세션을 fork (neo-tree c copy 자리, Space bf와 같다). 폴더 줄이면 알리기만
-tmap("c", "tree.fork", L("fork (커서 세션)", "Fork (cursor session)"))
--- <A-j> <A-k>: 같은 폴더의 main끼리·같은 main의 sub끼리·폴더끼리 자리를 맞바꾼다 (차례는 코어가 가져서 모든 UI가 같다)
-tmap("<A-j>", "tree.move_down", L("아래로 옮기기", "Move down"))
-tmap("<A-k>", "tree.move_up", L("위로 옮기기", "Move up"))
-tmap("d", "tree.delete", L("지우기 (확인 창: y·Enter 예, n·Esc 아니오, sub가 딸린 main이면 m main만)", "Delete (confirm: y·Enter yes, n·Esc no, m main only when it has subs)"))
-tmap("V", "tree.select", L("여러 개 고르기 (j k gg G로 범위, Enter 고르기/풀기)", "Select multiple (range with j k gg G, Enter select/unselect)"))
-tmap("<Esc>", "tree.cancel", L("고르기 그만", "Stop selecting"))
-tmap("q", "tree.toggle", L("트리 닫기", "Close tree"))
-tmap("?", "keymap.window", L("이 도움말", "This help"))
+-- 세션 트리 키(<leader>e, 트리 창 안의 키)는 여기서 묶지 않는다: 화면 묶음 porchr-code의 tree 플러그인이
+-- 조작 모양이 nvim이면(이 플러그인을 조작 플러그인으로 읽으면) neo-tree식 키로 묶는다. 트리 부품의 키는 그 부품이 조작 모양마다 갖는다
 
 -- 맥락 보드 (P1 단계 5-2, ADR-0020. LazyVim의 outline·Trouble 자리: 오른쪽 위아래 끝까지).
 -- Claude가 porchr MCP 도구로 결정·정할 것·할 일·메모를 적고, 여기서 보고 고친다. 원본은 세션 폴더의 board.md (nvim으로 고쳐도 된다).
