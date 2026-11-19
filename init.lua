@@ -1,7 +1,7 @@
 -- porchr-nvim: porchr-ui를 nvim처럼 다루는 기본 플러그인 (ADR-0007, ADR-0011, ADR-0016).
 -- 설치: porchr 설치 스크립트가 ~/.local/share/porchr/plugins/porchr-nvim/ 에 깔고, 설정이 없으면 porchr-ui가 켠다.
 -- 개발: porchr ui --plugin <이 폴더>   (또는 이 파일. 설치된 것 대신 이것을 읽는다)
--- API: porchr-ui/src/plugin.rs 맨 위 주석 (플러그인 API 2, P3까지 바뀔 수 있다).
+-- API: porchr-ui/src/plugin.rs 맨 위 주석 (플러그인 API 3, P3까지 바뀔 수 있다).
 -- 키는 LazyVim 관례를 따른다 (비공개 설계 기록 ui-overhaul.md 6장). leader(Space)를 누르고 잠깐 있으면 which-key 창이 뜨고,
 -- 전체 키는 Space sk로 본다. 그래서 바닥 안내 줄은 끈다.
 -- 입력창은 vim처럼 편집한다 (묶음 D): normal·insert·visual, 이동·연산자·텍스트 객체·붙이기·실행 취소. 엔진은 porchr-ui(Rust),
