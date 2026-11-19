@@ -448,49 +448,8 @@ map(n, "<leader>fa", "session.adopt", L("에이전트 세션 이어받기", "Ado
 -- 세션 트리 키(<leader>e, 트리 창 안의 키)는 여기서 묶지 않는다: 화면 묶음 porchr-code의 tree 플러그인이
 -- 조작 모양이 nvim이면(이 플러그인을 조작 플러그인으로 읽으면) neo-tree식 키로 묶는다. 트리 부품의 키는 그 부품이 조작 모양마다 갖는다
 
--- 맥락 보드 (P1 단계 5-2, ADR-0020. LazyVim의 outline·Trouble 자리: 오른쪽 위아래 끝까지).
--- Claude가 porchr MCP 도구로 결정·정할 것·할 일·메모를 적고, 여기서 보고 고친다. 원본은 세션 폴더의 board.md (nvim으로 고쳐도 된다).
--- Space mm 열기/닫기 (열면 보드로), Space ma 대화 창의 지금 블록(visual이면 고른 글)을 보드에 (더하기 창이 뜬다. 칸은 Tab으로)
-group("<leader>m", L("맥락 보드", "context board"))
-map(n, "<leader>mm", "board.toggle", L("맥락 보드 열기/닫기", "Toggle context board"))
-map(nv, "<leader>ma", function()
-  local visual = p.state().visual ~= nil
-  p.action("board.add_block")
-  if visual then p.mode.set("normal") end
-end, L("지금 블록(고른 글)을 보드에", "Add this block (selection) to the board"))
--- 보드 창에서만 먹는 키 (win = "board", 트리와 같은 방식). Ctrl+h로 대화 쪽, 대화 쪽에서 Ctrl+l로 보드.
--- Enter는 원래 메시지로 (대화 창의 그 블록. '' 로 돌아온다), p는 대화 창만 옮겨 미리 본다 (보드에 남는다).
--- 그 뒤 입력창으로 가도 대화 창은 그 자리를 지킨다 (보드와 그 메시지를 보며 쓴다). 보내면 다시 맨 아래를 따라간다.
--- 더하기·고치기 창: 첫 줄이 글, Alt+Enter로 다음 줄부터 자세히, Tab 칸 바꾸기, Enter 저장, Esc 그만
-local function bmap(keys, target, desc, hidden)
-  map(n, keys, target, { desc = desc, win = "board", hidden = hidden })
-end
-bmap("j", "board.down", L("아래", "Down"), true)
-bmap("k", "board.up", L("위", "Up"), true)
-bmap("<Down>", "board.down", L("아래", "Down"), true)
-bmap("<Up>", "board.up", L("위", "Up"), true)
-bmap("gg", "board.first", L("맨 위", "Top"), true)
-bmap("G", "board.last", L("맨 아래", "Bottom"), true)
-bmap("{", "board.prev_section", L("앞 칸", "Previous section"), true)
-bmap("}", "board.next_section", L("다음 칸", "Next section"), true)
-bmap("<C-d>", "board.half_down", L("반 화면 아래", "Half page down"))
-bmap("<C-u>", "board.half_up", L("반 화면 위", "Half page up"))
-bmap("<CR>", "board.open", L("원래 메시지로 · 칸 접기/펴기", "Go to original message · toggle section"))
-bmap("p", "board.preview", L("미리 보기 (대화 창만 옮긴다)", "Preview (moves only the conversation)"))
-bmap("a", "board.add", L("더하기 (커서 칸에)", "Add (to the cursor section)"))
--- 사용자 칸 (ADR-0021, neo-tree의 a 파일·A 폴더처럼): A는 이 세션에 칸 더하기 (첫 줄 이름, Alt+Enter 설명).
--- 세션 칸 제목에서 r 이름·설명 바꾸기, d 칸 지우기(항목은 메모로). 모든 세션에 둘 칸은 설정 파일 [board] sections
-bmap("A", "board.section_add", L("칸 더하기 (이 세션)", "Add section (this session)"))
-bmap("K", "board.info", L("칸·항목 정보 (출처·설명·원래 메시지)", "Section·item info (source·description·original message)"))
--- 앞 세션의 보드에서 가져오기 (/clear 앞 세션 ADR-0033, fork한 앞 세션 ADR-0038, 흐름의 앞 단계 세션 ADR-0036, p 미리 보기의 짝): 그 보드의 항목 목록 창, Tab으로 여럿 고르고 Enter로 복사.
--- 가져온 항목의 원래 메시지는 앞 세션의 그 메시지다 (Enter로 그 세션에 간다)
-bmap("P", "board.copy_prev", L("앞 세션(/clear 앞·fork 앞·앞 단계)에서 가져오기 (Tab 고르기, Enter)", "Copy from the session before (/clear, fork, previous step) (Tab pick, Enter)"))
-bmap("r", "board.edit", L("고치기 (첫 줄 글, 다음 줄부터 자세히. 세션 칸 제목이면 이름·설명)", "Edit (first line: text, next lines: details. On a session section title: name·description)"))
-bmap("x", "board.done", L("끝 표시 (할 일·정할 것·사용자 칸)", "Mark done (To do·Open questions·user sections)"))
-bmap("d", "board.delete", L("지우기 (확인 창. 세션 칸 제목이면 칸, 항목은 메모로)", "Delete (confirm. On a session section title: the section, its items move to Notes)"))
-bmap("za", "board.fold", L("칸 접기/펴기", "Toggle section"))
-bmap("q", "board.toggle", L("보드 닫기", "Close board"))
-bmap("?", "keymap.window", L("이 도움말", "This help"))
+-- 맥락 보드 키(<leader>mm, <leader>ma, 보드 창 안의 키)는 여기서 묶지 않는다: 화면 묶음 porchr-code의 board 플러그인이
+-- 조작 모양이 nvim이면(이 플러그인을 조작 플러그인으로 읽으면) 묶음 <leader>m과 같이 묶는다. 보드 부품의 키는 그 부품이 조작 모양마다 갖는다
 
 -- 찾기·알림·나가기
 group("<leader>s", L("찾기", "search"))
