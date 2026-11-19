@@ -386,6 +386,10 @@ end
 cmap(n, "Y", "block.yank", L("블록 원문 복사", "Copy block raw text"))
 -- zy도 z로 시작해서 대화 창에 묶는다 (블록이면 줄마다 뒤 공백 없이 복사)
 map(vis, "zy", "edit.yank_trim", { win = "transcript", hidden = true })
+-- 답 창: j k는 답 줄을 옮긴다. 화면 묶음 porchr-code의 ask 플러그인이 같은 키를 다시 묶어 그 창에서 쓰고, 그 플러그인이 없을 때
+-- porchr-ui의 최소판 답 고르기에서 이 묶음이 쓰인다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
+map(n, "j", "block.next", { desc = L("아래 답", "Next answer"), win = "permission", hidden = true })
+map(n, "k", "block.prev", { desc = L("위 답", "Previous answer"), win = "permission", hidden = true })
 -- Enter: 대화 창에서는 블록 펼치기/접기, 입력창(normal)에서는 보내기
 map(n, "<CR>", function()
   if p.state().focus == "input" then p.action("prompt.submit") else p.action("block.toggle") end
