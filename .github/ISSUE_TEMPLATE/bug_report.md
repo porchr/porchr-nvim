@@ -21,7 +21,7 @@ labels: bug
 - macOS / Linux version · OS 판:
 - Terminal (Ghostty, iTerm2, …) · 터미널:
 - tmux (`tmux -V`, or none · 없으면 없음):
-- Plugins (default porchr-nvim, `--no-plugins`, others) · 플러그인:
+- Plugins (default porchr-nvim with the screen bundle porchr-code, `--screen`, `[ui] disable`, `--no-plugins`, others) · 플러그인 (기본 porchr-nvim과 화면 묶음 porchr-code, `--screen`, `[ui] disable`, `--no-plugins`, 그 밖):
 
 **Logs · 기록** (optional · 있으면)
 `~/.local/state/porchr/logs/core.log`, `porchr status --json`. Remove anything private before pasting · 붙이기 전에 개인 정보는 지운다.
