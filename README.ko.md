@@ -132,7 +132,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `Esc` | 닫고 NORMAL로 | NORMAL로 |
 
   blink는 열린 메뉴의 `Ctrl+Space`로 설명 창을 켜고 끄지만, 여기서는 닫기다 (설명 창은 고른 줄에 잠깐 머물면 저절로 뜬다). 한글 입력 상태의 `Ctrl+N`·`Ctrl+P`(Ctrl+ㅜ·ㅔ)도 후보를 옮긴다 (porchr-ui가 Ctrl과 같이 친 자모를 영문 키로 바꾼다). tmux 안이면 tmux 설정에 `set -s extended-keys on`과 `set -as terminal-features ',xterm*:extkeys'`가 있어야 한다 (porchr-ui README "tmux에서"). 없으면 Ctrl이 빠진 `ㅜ`·`ㅔ`로 와서 글자로 들어간다. 그때는 `↓`·`↑`를 쓴다. 옵션 `porchr.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }`: 흐린 낱말을 끄려면 `ghost = false`, 낱말 창을 쓰는 대로 띄우려면 `auto_show = true`
-- **테마·아이콘:** 이 플러그인은 테마와 아이콘을 정하지 않는다. 테마와 아이콘은 porchr-code의 theme 플러그인 것이다: 테마 `terminal`(터미널 색을 따른다, 기본), `catppuccin-mocha`, `catppuccin-latte`와 `nerd` 아이콘 세트 (porchr-ui 기본 아이콘은 `plain`, theme 플러그인이 없으면 porchr-ui는 색 없이 그린다). `~/.config/porchr/themes/*.toml`에 테마 파일을 두면 같이 고를 수 있다 (모양은 porchr-ui `src/theme.rs` 맨 위 주석, 예는 porchr-code `theme/themes/`). 늘 쓸 테마·아이콘은 설정 파일에 적는다:
+- **테마·아이콘:** 이 플러그인은 테마와 아이콘을 정하지 않는다. 테마와 아이콘은 porchr-code의 theme 플러그인 것이다: 테마 `terminal`(터미널 색을 따른다, 기본), `catppuccin-mocha`, `catppuccin-latte`와 `nerd` 아이콘 세트 (porchr-ui 기본 아이콘은 `plain`, theme 플러그인이 없으면 porchr-ui는 색 없이 그린다). `~/.config/porchr/themes/*.toml`에 테마 파일을 두면 같이 고를 수 있다 (모양은 porchr-ui [플러그인 API 설명서](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.ko.md#테마-파일), 예는 porchr-code `theme/themes/`). 늘 쓸 테마·아이콘은 설정 파일에 적는다:
 
   ```toml
   [ui]
