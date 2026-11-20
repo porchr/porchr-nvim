@@ -406,6 +406,9 @@ map(n, "<leader>aj", "session.next_waiting", L("답 대기 세션으로", "Go to
 map(n, "<leader>ar", "core.reconnect", L("코어 다시 붙기", "Reconnect to core"))
 -- 처음 실행 창 다시 열기: 새 세션을 어떤 권한 모드로 띄울지 (porchr-ui 7-1a, ADR-0024. CLI는 porchr setup)
 map(n, "<leader>ap", "setup.permission", L("권한 모드 다시 고르기", "Pick permission mode again"))
+-- 처음 실행 창의 조작 고르기 다시 열기 (porchr-ui 로드맵 UP-7): 깔린 조작 플러그인(이것, 화면 묶음 porchr-code의 normal 조작 등) 중에 고르면
+-- 바로 다시 읽는다. 답은 state 폴더에 남고, 설정 파일 [ui] plugins·--plugin에 조작 플러그인을 적었으면 그것이 이긴다
+map(n, "<leader>ak", "setup.keymap", L("조작 플러그인 다시 고르기", "Pick control plugin again"))
 -- 입력창 Shift+Tab: 이 세션의 권한 모드를 다음 것으로 (Claude Code 터미널의 Shift+Tab과 같은 차례, porchr-ui 로드맵 U-b).
 -- manual(Claude Code의 default) → acceptEdits → plan → (그렇게 띄웠으면) bypassPermissions → (계정에서 켜졌으면) auto → manual.
 -- claude가 아직 안 떴으면 띄운 뒤 바꾼다. 새 세션을 어떤 모드로 띄울지는 위의 <leader>ap
