@@ -29,6 +29,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>qq` | 나가기 |
   | `<leader>aa` / `<leader>ac` / `<leader>aj` / `<leader>ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
   | `<leader>ap` | 권한 모드 다시 고르기 (porchr-ui 처음 실행 창, `setup.permission`) |
+  | `<leader>ak` | 조작 플러그인 다시 고르기 (porchr-ui 처음 실행 창, `setup.keymap`: 이 플러그인, 화면 묶음 porchr-code의 normal 조작 …, 고르면 바로 다시 읽는다. `[ui] plugins`·`--plugin`에 조작 플러그인을 적었으면 그것이 이긴다) |
   | `<leader>au` | 구독 사용량 창: 코어가 모든 세션에서 모은 에이전트마다의 최근 값 (Claude Code: 5시간·7일 창(계정에 따라 다른 창도)의 쓴 비율·풀릴 때까지 남은 시간·풀리는 시각·상태, 추가 사용량, 받은 때, 알린 세션). 값은 Claude Code가 API를 부를 때 알린 그대로다. 거르기 줄 없이 `j` `k` `gg` `G`로 움직이고 `q`로 닫는다 (`usage.view`) |
   | `<leader>ab` | 백그라운드 작업으로: 입력창 밑 줄(도는 서브에이전트·백그라운드 명령)의 작업을 띄운 블록으로, 누를 때마다 다음 작업 (`tasks.jump`) |
   | `<leader>as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main(이나 돌지 않는 sub)이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
