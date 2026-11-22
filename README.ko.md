@@ -8,7 +8,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 
 **기본 플러그인:** `porchr`를 설치하면 화면 묶음 [porchr-code](https://github.com/porchr/porchr-code)와 같이 켜진 채로 깔린다. porchr-code에는 normal 조작(`porchr-code.keymap`: Claude Code처럼 모드 없는 입력)도 있고, porchr-ui는 조작 플러그인을 하나만 읽는다: 처음 실행할 때 처음 실행 창이 어느 것을 쓸지 묻는다 (아래 "조작 고르기"). 다른 것을 고르지 않으면 porchr의 조작은 nvim식이다.
 
-- **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 찾기·sub 세션과 흐름·세션 이어받기와 fork 키. 기능(편집 엔진, 동작)은 porchr-ui에, 화면(세션 트리, 맥락 보드, 머리줄, 답 창, 목록 창)은 porchr-code에 있고 여기서는 키만 묶는다 ([ADR-0039](https://github.com/porchr/porchr/blob/main/docs/adr/0039-ui-engine-plugin-screens.md))
+- **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 찾기·입력창의 보낸 글 불러오기·sub 세션과 흐름·세션 이어받기와 fork 키. 기능(편집 엔진, 동작)은 porchr-ui에, 화면(세션 트리, 맥락 보드, 머리줄, 답 창, 목록 창)은 porchr-code에 있고 여기서는 키만 묶는다 ([ADR-0039](https://github.com/porchr/porchr/blob/main/docs/adr/0039-ui-engine-plugin-screens.md))
 - **하지 않는 것**: 특정 에이전트 CLI(Claude Code 등)의 원래 UI를 고치는 것. 에이전트 작업을 nvim에서 실시간으로 보는 것(nvim ↔ 에이전트 브리지).
 
 ## 기본 플러그인: 설치와 켜기
@@ -45,8 +45,10 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>fa` | 에이전트 세션 이어받기 창: porchr 밖(터미널)에서 만든 Claude Code 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다. 그 CLI 기록의 세션 목록(고친 때가 늦은 것부터, 지금 세션의 폴더와 그 아래가 먼저), 치면 거르고 `Enter`. 아래 "이어받기·fork" (`session.adopt`) |
   | `<leader>sk` / `<leader>n` | 키맵 목록 / 지난 알림 |
   | `<leader>sg` · `<leader>/` / `<leader>sw` | 세션 찾기 (모든 세션의 기록. 세션 id 앞 4글자 이상을 치면 그 세션 줄이 맨 위) / 커서 낱말·고른 글로 세션 찾기 |
+  | `<leader>si` | 보낸 글 찾기 창 (Claude Code의 `Ctrl+R` 창, 아래 "보낸 글 불러오기", `search.history`) |
   | 목록 창 (키맵, 세션 고르기, 세션 찾기, 폴더 고르기, 이어받기, 테마, 지난 알림, 보드 가져오기, 흐름 보기, 세션 정보, 구독 사용량): `Ctrl+d` `Ctrl+u` | 목록 반 화면 아래·위 (LazyVim snacks picker) |
   | 세션 찾기 창: `Ctrl+N` `Ctrl+P` `↑` `↓` / `Enter` / `Ctrl+T` / `Esc` | 옮기기 / 그 세션의 그 메시지로 (찾은 말이 `/` 찾는 글이 되어 `n` `N`, 다른 세션에서 왔으면 `<leader>bb`로 돌아온다) / 이 폴더 아래만 ↔ 모든 세션 / 닫기 (다시 열면 그대로) |
+  | 보낸 글 찾기 창: `Ctrl+N` `Ctrl+P` `↑` `↓` / `Enter` / `Ctrl+T` / `Esc` | 옮기기 / 고른 글을 입력창에 넣기 (보내지 않는다) / 범위 모든 세션(기본) → 이 폴더 → 이 세션 / 닫기 (쓰던 글 그대로) |
   | `Ctrl+h/j/k/l` | 창 이동 (위에서부터 대화 → 답 창 → 입력창). 가장자리면 tmux 패인으로. NORMAL에서만 |
   | `<leader>ui` | 입력창 켜기/끄기 (켜면 입력창으로) |
   | `<leader>uC` | 테마 고르기: 커서를 옮기면 화면이 바로 그 테마로 바뀐다 (미리 보기). Enter 정하기, Esc 되돌리기. 고른 것은 porchr-ui를 닫을 때까지 |
@@ -60,6 +62,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | 입력창: `x` `X` `D` `C` / `p` `P` / `u` `Ctrl+r` | 글자 지우기 / 붙이기 / 실행 취소·다시 하기 (INSERT 하나가 실행 취소 한 번) |
   | 입력창: `Alt+j` `Alt+k` (`<A-j>` `<A-k>`, NORMAL·visual·INSERT) | 지금 줄(visual이면 고른 줄들)을 숫자만큼 아래·위로 옮기기 (LazyVim과 같은 키, 고른 것·INSERT는 그대로). Cmd+j·Cmd+k로 쓰려면 아래 "Cmd로 줄 옮기기" |
   | 입력창: `Shift+Tab` (NORMAL·INSERT) | 이 세션의 권한 모드를 다음 것으로 (Claude Code 터미널의 Shift+Tab과 같은 차례: manual(Claude Code의 `default`) → acceptEdits → plan → bypassPermissions(그렇게 띄운 세션만) → auto(계정에서 켜졌을 때만) → manual, `permission_mode.next`). 새 세션의 모드는 `<leader>ap` |
+  | 입력창: `Ctrl+P` / `Ctrl+N` (NORMAL·INSERT) | 앞 보낸 글 / 뒤 보낸 글 (가장 새 글을 지나면 쓰던 글로). 여러 줄 글이어도 커서 자리와 상관없이. 아래 "보낸 글 불러오기" (`input.history_prev`·`input.history_next`) |
   | 입력창: `v` `V` → 이동·`iw`·`aw`·`o` → `d` `x` `c` `y` / `Esc` | 글자·줄로 고르고 지우기·바꾸기·복사 / 그만 |
   | 대화 창: `y` + 이동·`iw`·`aw`, `yy`, `v` `V` → `y` | 복사 (본문은 읽기 전용이라 `y`만. 화면에서 감긴 문단은 한 줄로, 줄 앞 장식은 빼고, 목록 표시는 남긴다). 복사한 곳이 잠깐 노랗다 |
   | 대화 창: `{` `}` / `za` / `zO` / `zc` / `Y` / `Ctrl+d` `Ctrl+u` | 앞·다음 블록 처음(블록 가운데에서 `{`는 그 블록 처음) / 커서 블록 펼치기·접기 (도구는 앞 30줄) / 전부 펴기 (도구는 명령·입력 전체·결과 전체·서브에이전트 안쪽까지) / 한 단계 접기 (전부 → 30줄 → 접힘) / 커서 블록 원문 복사(에이전트 글은 Markdown, 도구는 명령과 결과 전체) / 반 화면. `{` `}` `za` `zO` `zc` `Y`는 대화 창 전용 키다 (`win = "transcript"`) |
@@ -119,19 +122,22 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   keybind = super+j=text:\x1bj
   keybind = super+k=text:\x1bk
   ```
-- **자동완성 (LazyVim blink.cmp `enter` 프리셋):** 엔진은 porchr-ui이고 메뉴와 설명 창은 porchr-code의 pickers 플러그인이 그린다. 여기서는 키만 묶는다. 슬래시 명령은 `/`에서 창이 뜨고(이름·별칭으로 거른다, 첫 줄을 미리 고른다, 오른쪽에 설명 창. 글 가운데의 `/`는 스킬만: 모델이 쓸 수 있는 것만), 고르면 `/이름 `까지 넣고 보내지 않는다 (인자 힌트가 입력창에 흐리게 보인다). **`@` 파일 경로**는 글 맨 앞이나 빈칸 뒤의 `@`에서 창이 뜨고(후보는 Claude Code의 `@` 후보, 첫 줄을 미리 고른다), `Enter`면 `@경로 `까지 넣는다 (폴더는 `@폴더/`까지 넣고 그 안을 보인다). 경로는 Claude Code의 지금 폴더 기준이고, 세션 폴더와 다르면 창 제목에 보인다 (`@ · ./docs`). **낱말**(입력창 > 이 세션에서 보낸 글 > 본문)은 두 글자부터 첫 후보의 남은 글자를 커서 뒤에 흐리게 보이고 `Tab`으로 받는다. 낱말 창은 `Ctrl+Space`·`Ctrl+N`으로 열 때만 뜨고 미리 고르지 않는다. **다음 질문 추천**(claude가 턴 끝에 짐작한 다음 질문, 코어 설정 `[claude] prompt_suggestions`, 기본 켬)은 빈 입력창에 흐리게 보이고 `Tab`으로 넣는다 (Claude Code와 같다). 메뉴가 열려 있을 때만 먹는 키는 `{ win = "completion" }`으로 묶었다. 할 일이 없으면 원래 키로 간다 (blink `fallback`: 고른 줄이 없으면 Enter는 보내기). **NORMAL `Tab`은 입력창의 다음 질문 추천만 넣고 커서를 마지막 글자에 둔다. 그대로 NORMAL `Enter`면 바로 보낸다**
+- **보낸 글 불러오기 (셸·Claude Code의 지난 글 불러오기):** 입력창 NORMAL·INSERT에서 `Ctrl+P`는 앞 보낸 글, `Ctrl+N`은 뒤 보낸 글이다. 입력창 글이 여러 줄이어도 커서 자리와 상관없다 (줄 이동은 `↑` `↓`·`k` `j`). 불러오는 글은 이 세션에서 보낸 글 다음 같은 폴더의 다른 세션 글, 새 것부터 100개다 (슬래시 명령도 든다. 다른 세션·에이전트가 보낸 글, 사용량 한도 뒤 porchr가 이어 간 글은 들지 않는다). 보내지 않은 글은 기록에 들지 않는다: 처음 `Ctrl+P`를 누를 때 쓰던 글과 커서 자리를 따로 두고, `Ctrl+N`으로 가장 새 글을 지나면 그 글로 돌아온다 (한 번 더 눌러도 그대로). 불러온 글을 고친 것은 보내거나 쓰던 글로 돌아올 때까지 그 자리에 남고, 기록은 바뀌지 않는다. 자동완성 메뉴가 열려 있으면 `Ctrl+N` `Ctrl+P`는 다음·앞 후보다 (아래). 대화 창의 `Ctrl+N` `Ctrl+P`, 입력창 visual, 연산자 뒤(`d<C-n>`)는 vim처럼 줄 아래·위 그대로다. 한글 입력 상태와 tmux 설정은 아래 자동완성의 `Ctrl+N`·`Ctrl+P`와 같다
+
+  **보낸 글 찾기 창** `<leader>si`(Claude Code의 `Ctrl+R` 창)는 사용자가 보낸 글을 치는 말로 거른다. 창 안 `Ctrl+T`로 범위를 바꾸고 (모든 세션(기본) → 이 폴더 → 이 세션), `Enter`면 고른 글을 입력창에 넣는다 (보내지 않는다). 창과 그 키는 porchr-code의 창 것이다. INSERT `Ctrl+R`은 vim처럼 레지스터 넣기 그대로다
+- **자동완성 (LazyVim blink.cmp `enter` 프리셋):** 엔진은 porchr-ui이고 메뉴와 설명 창은 porchr-code의 pickers 플러그인이 그린다. 여기서는 키만 묶는다. 슬래시 명령은 `/`에서 창이 뜨고(이름·별칭으로 거른다, 첫 줄을 미리 고른다, 오른쪽에 설명 창. 글 가운데의 `/`는 스킬만: 모델이 쓸 수 있는 것만), 고르면 `/이름 `까지 넣고 보내지 않는다 (인자 힌트가 입력창에 흐리게 보인다). **`@` 파일 경로**는 글 맨 앞이나 빈칸 뒤의 `@`에서 창이 뜨고(후보는 Claude Code의 `@` 후보, 첫 줄을 미리 고른다), `Enter`면 `@경로 `까지 넣는다 (폴더는 `@폴더/`까지 넣고 그 안을 보인다). 경로는 Claude Code의 지금 폴더 기준이고, 세션 폴더와 다르면 창 제목에 보인다 (`@ · ./docs`). **낱말**(입력창 > 이 세션에서 보낸 글 > 본문)은 두 글자부터 첫 후보의 남은 글자를 커서 뒤에 흐리게 보이고 `Tab`으로 받는다. 낱말 창은 `Ctrl+Space`로 열 때만 뜨고 미리 고르지 않는다 (여는 키는 이것 하나다: 입력창의 `Ctrl+N`은 뒤 보낸 글이다). **다음 질문 추천**(claude가 턴 끝에 짐작한 다음 질문, 코어 설정 `[claude] prompt_suggestions`, 기본 켬)은 빈 입력창에 흐리게 보이고 `Tab`으로 넣는다 (Claude Code와 같다). 메뉴가 열려 있을 때만 먹는 키는 `{ win = "completion" }`으로 묶었다. 할 일이 없으면 원래 키로 간다 (blink `fallback`: 고른 줄이 없으면 Enter는 보내기). **NORMAL `Tab`은 입력창의 다음 질문 추천만 넣고 커서를 마지막 글자에 둔다. 그대로 NORMAL `Enter`면 바로 보낸다**
 
   | 키 (INSERT) | 메뉴가 열려 있을 때 | 닫혀 있을 때 |
   |---|---|---|
   | `Tab` | — | 흐린 글 받기 (낱말의 남은 글자, 빈 입력창의 다음 질문 추천). 없으면 아무것도 하지 않는다 |
   | `Ctrl+Space` | 닫기 | 열기 |
-  | `Ctrl+N` `↓` / `Ctrl+P` `↑` | 다음·앞 후보 (고른 글을 미리 넣는다) | `Ctrl+N`은 열기, 나머지는 원래 키 |
+  | `Ctrl+N` `↓` / `Ctrl+P` `↑` | 다음·앞 후보 (고른 글을 미리 넣는다) | `Ctrl+N` `Ctrl+P`는 뒤·앞 보낸 글 (위), `↓` `↑`는 원래 키 (줄 이동) |
   | `Enter` | 고른 후보 넣기 (고른 줄이 없으면 보내기) | 보내기 |
   | `Ctrl+Y` / `Ctrl+E` | 고르고 넣기 (고른 줄이 없으면 첫 줄) / 닫기 | — |
   | `Ctrl+F` `Ctrl+B` | 설명 창 아래·위로 | — |
   | `Esc` | 닫고 NORMAL로 | NORMAL로 |
 
-  blink는 열린 메뉴의 `Ctrl+Space`로 설명 창을 켜고 끄지만, 여기서는 닫기다 (설명 창은 고른 줄에 잠깐 머물면 저절로 뜬다). 한글 입력 상태의 `Ctrl+N`·`Ctrl+P`(Ctrl+ㅜ·ㅔ)도 후보를 옮긴다 (porchr-ui가 Ctrl과 같이 친 자모를 영문 키로 바꾼다). tmux 안이면 tmux 설정에 `set -s extended-keys on`과 `set -as terminal-features ',xterm*:extkeys'`가 있어야 한다 (porchr-ui README "tmux에서"). 없으면 Ctrl이 빠진 `ㅜ`·`ㅔ`로 와서 글자로 들어간다. 그때는 `↓`·`↑`를 쓴다. 옵션 `porchr.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }`: 흐린 낱말을 끄려면 `ghost = false`, 낱말 창을 쓰는 대로 띄우려면 `auto_show = true`
+  blink는 열린 메뉴의 `Ctrl+Space`로 설명 창을 켜고 끄지만, 여기서는 닫기다 (설명 창은 고른 줄에 잠깐 머물면 저절로 뜬다). 한글 입력 상태의 `Ctrl+N`·`Ctrl+P`(Ctrl+ㅜ·ㅔ)도 후보를 옮기고 메뉴가 닫혀 있으면 보낸 글을 불러온다 (porchr-ui가 Ctrl과 같이 친 자모를 영문 키로 바꾼다). tmux 안이면 tmux 설정에 `set -s extended-keys on`과 `set -as terminal-features ',xterm*:extkeys'`가 있어야 한다 (porchr-ui README "tmux에서"). 없으면 Ctrl이 빠진 `ㅜ`·`ㅔ`로 와서 글자로 들어간다. 그때는 `↓`·`↑`를 쓴다. 옵션 `porchr.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }`: 흐린 낱말을 끄려면 `ghost = false`, 낱말 창을 쓰는 대로 띄우려면 `auto_show = true`. macOS에서 `Ctrl+Space`가 입력 소스 바꾸기에 묶여 있으면 porchr-ui까지 오지 않는다: 시스템 설정 > 키보드 > 키보드 단축키 > 입력 소스에서 그 키를 끄거나, `~/.config/porchr/init.lua`에서 다른 키를 묶는다 (예: `porchr.keymap.set({ "insert", "replace" }, "<C-x>", "completion.show")`)
 - **테마·아이콘:** 이 플러그인은 테마와 아이콘을 정하지 않는다. 테마와 아이콘은 porchr-code의 theme 플러그인 것이다: 테마 `terminal`(터미널 색을 따른다, 기본), `catppuccin-mocha`, `catppuccin-latte`와 `nerd` 아이콘 세트 (porchr-ui 기본 아이콘은 `plain`, theme 플러그인이 없으면 porchr-ui는 색 없이 그린다). `~/.config/porchr/themes/*.toml`에 테마 파일을 두면 같이 고를 수 있다 (모양은 porchr-ui [플러그인 API 설명서](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.ko.md#테마-파일), 예는 porchr-code `theme/themes/`). 늘 쓸 테마·아이콘은 설정 파일에 적는다:
 
   ```toml
