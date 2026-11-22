@@ -479,6 +479,10 @@ map(nv, "<leader>sw", function()
   p.action("search.sessions_word")
   if visual then p.mode.set("normal") end
 end, L("커서 낱말·고른 글로 세션 찾기", "Search sessions for word·selection"))
+-- 보낸 글 찾기 (porchr#26, Claude Code의 Ctrl+R 창): 사용자가 보낸 글을 찾아 고르는 창 (화면 묶음 porchr-code의 창, 창 안 키도 그 창 것).
+-- 기본 모든 세션, 창 안 Ctrl+T로 범위 (이 세션·이 폴더·모든 세션), 고르면 입력창에 넣기만 하고 보내지 않는다.
+-- INSERT Ctrl+R은 vim처럼 레지스터 넣기라 그대로 두고 찾기 묶음에 둔다
+map(n, "<leader>si", "search.history", L("보낸 글 찾기", "Search sent messages"))
 map(n, "<leader>n", "notify.history", L("지난 알림", "Notification history"))
 group("<leader>q", L("나가기", "quit"))
 map(n, "<leader>qq", "quit", L("나가기", "Quit"))
