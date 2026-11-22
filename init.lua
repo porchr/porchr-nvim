@@ -308,15 +308,25 @@ hmap(n, "]p", "edit.paste_after_indent")
 hmap(n, "[p", "edit.paste_before_indent")
 -- 입력창 글을 $EDITOR(nvim)로 편집한다 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, u로 되돌린다)
 map({ n, i, "replace" }, "<C-g>", "editor.open", L("에디터로 입력창 편집 ($EDITOR)", "Edit input in $EDITOR"))
+-- 앞·뒤 보낸 글 (porchr#26, 셸·Claude Code의 지난 글 불러오기): 입력창 NORMAL·INSERT Ctrl+P는 앞 보낸 글, Ctrl+N은 뒤 보낸 글.
+-- 여러 줄 글이어도 커서 자리와 상관없이 (줄 이동은 ↑↓·k j). 이 세션에서 보낸 글 다음 같은 폴더의 다른 세션 글, 새 것부터 100개.
+-- 쓰던 글은 기록에 들지 않는다: 처음 Ctrl+P 때 porchr-ui가 따로 두고, Ctrl+N으로 가장 새 글을 지나면 커서 자리까지 돌아온다.
+-- 입력창에만 묶는다 (win = "input"): 대화 창의 Ctrl+N/P와 입력창 visual은 위 숨은 이동 키 그대로 줄 아래·위다.
+-- 자동완성 메뉴가 열려 있으면 메뉴 키(아래 win = "completion")가 창 키보다 먼저라 Ctrl+N/P는 다음·앞 후보다
+map({ n, i, "replace" }, "<C-p>", "input.history_prev", { desc = L("앞 보낸 글", "Previous sent message"), win = "input" })
+map({ n, i, "replace" }, "<C-n>", "input.history_next", { desc = L("뒤 보낸 글", "Next sent message"), win = "input" })
+-- 연산자 뒤 Ctrl+N/P는 vim처럼 줄 아래·위 (d<C-n> = dj): 입력창 NORMAL의 Ctrl+N/P가 보낸 글이라, 연산자 뒤 키맵에 따로 둔다
+hmap(o, "<C-n>", "motion.down")
+hmap(o, "<C-p>", "motion.up")
 
 -- 자동완성 (P1 단계 4 F5, LazyVim blink.cmp `enter` 프리셋). 엔진은 porchr-ui (슬래시 명령 + 입력창·보낸 글·본문의 낱말).
 -- 슬래시 명령은 /에서 창이 뜨고(글 가운데는 스킬만) 첫 줄을 미리 고른다. 낱말은 두 글자부터 첫 후보를 흐리게 보이고 Tab으로 받는다.
--- 낱말 창은 Ctrl+Space·Ctrl+N으로 열 때만 뜨고 미리 고르지 않는다 (Enter는 보내기).
+-- 낱말 창은 Ctrl+Space로 열 때만 뜨고 미리 고르지 않는다 (Enter는 보내기).
 -- 메뉴가 열려 있을 때만 먹는 키는 win = "completion". 그 동작이 할 일이 없으면(고른 줄 없이 Enter 등) 원래 키로 간다 (blink fallback).
--- 닫힌 메뉴는 Ctrl+Space로 열고 열린 메뉴는 Ctrl+Space로 닫는다. Ctrl+N도 연다 (vim INSERT의 Ctrl+N 낱말 완성. macOS에서 Ctrl+Space가 입력 소스 바꾸기일 수 있다).
+-- 닫힌 메뉴는 Ctrl+Space로 열고 열린 메뉴는 Ctrl+Space로 닫는다. 여는 키는 이것 하나다: 흐린 첫 후보 + Tab이 주로 쓰이고,
+-- 입력창의 Ctrl+N/P는 앞·뒤 보낸 글이다 (위). macOS에서 Ctrl+Space가 입력 소스 바꾸기면 ~/.config/porchr/init.lua에서 다른 키를 completion.show에 묶는다.
 -- 옵션: p.opt.completion = { ghost = true, auto_show = false, min_length = 2, docs = true }
 map({ i, "replace" }, "<C-Space>", "completion.show", L("자동완성 열기", "Open completion"))
-map({ i, "replace" }, "<C-n>", "completion.show", L("자동완성 열기", "Open completion"))
 -- 흐린 글 받기: 낱말의 첫 후보(쓰는 대로 커서 뒤에 흐리게), 빈 입력창의 다음 질문 추천 (Claude Code와 같다, 사용자 결정 2026-11-04).
 -- 흐린 글이 없으면 Tab은 아무것도 하지 않는다 (LazyVim도 AI 흐린 글을 Tab으로 받는다)
 map({ i, "replace" }, "<Tab>", "completion.accept_ghost", L("흐린 글 받기 (낱말·다음 질문 추천)", "Accept ghost text (word·prompt suggestion)"))
