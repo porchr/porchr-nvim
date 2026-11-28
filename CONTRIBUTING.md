@@ -1,8 +1,8 @@
 # Contributing · 기여하기
 
-The rules for all porchr repositories (philosophy, where a change goes, commits, license) are in [porchr's CONTRIBUTING.md](https://github.com/porchr/porchr/blob/main/CONTRIBUTING.md). This page has only what is particular to porchr-nvim.
+The rules for all porchr repositories (what porchr won't change, where a change goes, commits, license) are in [porchr's CONTRIBUTING.md](https://github.com/porchr/porchr/blob/main/CONTRIBUTING.md). This page has only what is particular to porchr-nvim.
 
-porchr의 모든 저장소에 같은 규칙(철학, 어디에 넣나, 커밋, 라이선스)은 [porchr의 CONTRIBUTING.md](https://github.com/porchr/porchr/blob/main/CONTRIBUTING.md)에 있다. 여기에는 porchr-nvim에만 있는 것만 둔다.
+porchr의 모든 저장소에 같은 규칙(porchr가 지키는 것, 어디에 넣나, 커밋, 라이선스)은 [porchr의 CONTRIBUTING.md](https://github.com/porchr/porchr/blob/main/CONTRIBUTING.md)에 있다. 여기에는 porchr-nvim에만 있는 것만 둔다.
 
 - **This plugin only binds keys**: the features (actions, the editing engine) are in [porchr-ui](https://github.com/porchr/porchr-ui), the screen (session tree, context board, header line, answer pane, list windows) is in the screen bundle [porchr-code](https://github.com/porchr/porchr-code), and this plugin says which key runs which action. A behavior that porchr-ui doesn't have yet goes to porchr-ui first. Keys inside a screen window (the tree, the board …) go to that screen plugin in porchr-code, which binds its own keys for the nvim style.
 - **The plugin API** (actions, keymaps, modes, options) is in porchr-ui's [plugin API reference](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.md).
