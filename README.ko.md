@@ -8,7 +8,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 
 **기본 플러그인:** `porchr`를 설치하면 화면 묶음 [porchr-code](https://github.com/porchr/porchr-code)와 같이 켜진 채로 깔린다. porchr-code에는 normal 조작(`porchr-code.keymap`: Claude Code처럼 모드 없는 입력)도 있고, porchr-ui는 조작 플러그인을 하나만 읽는다: 처음 실행할 때 처음 실행 창이 어느 것을 쓸지 묻는다 (아래 "조작 고르기"). 다른 것을 고르지 않으면 porchr의 조작은 nvim식이다.
 
-- **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 찾기·입력창의 보낸 글 불러오기·sub 세션과 흐름·세션 이어받기와 fork 키. 기능(편집 엔진, 동작)은 porchr-ui에, 화면(세션 트리, 맥락 보드, 머리줄, 답 창, 목록 창)은 porchr-code에 있고 여기서는 키만 묶는다 ([ADR-0039](https://github.com/porchr/porchr/blob/main/docs/adr/0039-ui-engine-plugin-screens.md))
+- **하는 것**: porchr-ui의 기능에 nvim/LazyVim식 키를 묶는다. 모달 편집(NORMAL·INSERT·VISUAL·REPLACE), leader 키와 which-key 창, 대화 기록을 키보드로 다니기(`j`/`k`/`gg`/`G`, `/` 찾기, 마크), 세션 찾기·입력창의 보낸 글 불러오기·sub 세션과 흐름·세션 이어받기와 fork 키. 기능(편집 엔진, 동작)은 porchr-ui에, 화면(세션 트리, 맥락 보드, 머리줄, 답 창, 목록 창)은 porchr-code에 있고 여기서는 키만 묶는다
 - **하지 않는 것**: 특정 에이전트 CLI(Claude Code 등)의 원래 UI를 고치는 것. 에이전트 작업을 nvim에서 실시간으로 보는 것(nvim ↔ 에이전트 브리지).
 
 ## 기본 플러그인: 설치와 켜기
@@ -18,7 +18,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 - **조작 고르기:** 처음 실행이고(처음 실행 창에서도 설정 파일에서도 권한 모드를 아직 고르지 않았다) 조작 플러그인이 둘 이상 깔려 있고 `--plugin`도 `[ui] plugins`도 없으면, 처음 실행 창이 권한 모드 앞에 어느 것을 쓸지 묻는다 (이 플러그인, porchr-code의 normal 조작 …). 답은 porchr의 state 폴더에 남는다 (설정 파일은 쓰지 않는다). 다시 고르기는 `<leader>ak`(normal 조작이면 `Ctrl+X k`)나 `porchr setup --keymap <이름>`(`porchr-nvim`, `porchr-code.keymap`). `[ui] plugins`·`--plugin`에 조작 플러그인을 적었으면 그것이 답보다 이긴다. 세션 트리·맥락 보드 같은 화면 창 안의 키는 고른 조작을 따른다: 화면 플러그인마다 조작 모양에 맞는 자기 키를 묶는다 (`porchr.style()`)
 - 끄기: 설정에 `[ui] plugins = []`, 또는 `porchr ui --no-keymap`: porchr-ui 내장 키맵으로 돌고 porchr-code의 화면은 남는다. `porchr ui --no-plugins`는 porchr-code까지 플러그인을 하나도 읽지 않는다. 플러그인이 없거나 고장 나면 porchr-ui 내장 키맵으로 돈다
 - 개발: `porchr ui --plugin <이 저장소 폴더>`로 설치된 것 대신 이 폴더를 읽는다 (화면 묶음은 `--screen <porchr-code 폴더>`로 같게)
-- **글 언어:** 키 설명(which-key 창·`<leader>sk`·창 도움말 `?`)·묶음 이름·이 플러그인의 알림은 설정 파일 맨 위 `lang`을 따른다 (`lang = "ko"`면 한국어, 없으면 영어. porchr-ui의 `porchr.lang()`, ADR-0028·0032). `porchr.lang`이 없는 옛 porchr-ui면 영어다. 모드 이름(NORMAL 등)은 두 언어 같다. 코드 주석은 한국어다
+- **글 언어:** 키 설명(which-key 창·`<leader>sk`·창 도움말 `?`)·묶음 이름·이 플러그인의 알림은 설정 파일 맨 위 `lang`을 따른다 (`lang = "ko"`면 한국어, 없으면 영어. porchr-ui의 `porchr.lang()`). `porchr.lang`이 없는 옛 porchr-ui면 영어다. 모드 이름(NORMAL 등)은 두 언어 같다. 코드 주석은 한국어다
 - **시험:** `lua tests/i18n.lua` (Lua 5.4): 두 언어의 글이 다 있는지, 영어에 한글이 없는지. 화면에서 키가 닿는지는 porchr-ui `tests/ui_tmux.sh`가 이 저장소를 읽어 본다 (영어 장면도 있다)
 - **답 창:** 권한 요청·질문·계획 승인의 답 창과 그 키(↑↓·Ctrl+N/P·숫자·Enter·Esc. 질문이 여럿이면 ←→, 여럿 고르기 질문은 Space도, 계획은 PgUp/PgDn도. 이 조작이면 `j`/`k`도 답 줄을 옮긴다)는 화면 묶음 porchr-code의 ask 플러그인이 갖고, 이 플러그인 키맵보다 먼저 받는다 (그 창이 받지 않는 Space·Tab·Ctrl+h/j/k/l은 이 플러그인 키로). 그 플러그인이 없거나 porchr-ui의 최소판 답 고르기가 그 위에 떴을 때도 `j`/`k`는 최소판의 답 줄을 옮긴다 (다른 키는 같다). `y`/`n`은 묶지 않는다 (한글 상태의 ㅛ/ㅜ는 Enter와 같이 와서 엉뚱한 답이 될 수 있다). `<leader>aa`로 답 창에 간다
 - **키 이름:** LazyVim 문서처럼 `<leader>ap`는 leader 키, `a`, `p` 차례다. leader는 Space이고, 바꾸려면 `~/.config/porchr/init.lua`에 `porchr.opt.leader = ","` (porchr는 그 파일을 이 플러그인 뒤에 읽는다). which-key 창, 키맵 목록(제목에 `<leader> = Space`), porchr-ui의 안내 글도 같은 모양으로 쓴다. 그냥 `Space`는 Space 키 그 자체다 (대화 창 블록 접기, 답 창 체크)
@@ -34,7 +34,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>au` | 구독 사용량 창: 코어가 모든 세션에서 모은 에이전트마다의 최근 값 (Claude Code: 5시간·7일 창(계정에 따라 다른 창도)의 쓴 비율·풀릴 때까지 남은 시간·풀리는 시각·상태, 추가 사용량, 받은 때, 알린 세션). 값은 Claude Code가 API를 부를 때 알린 그대로다. 거르기 줄 없이 `j` `k` `gg` `G`로 움직이고 `q`로 닫는다 (`usage.view`) |
   | `<leader>ab` | 백그라운드 작업으로: 입력창 밑 줄(도는 서브에이전트·백그라운드 명령)의 작업을 띄운 블록으로, 누를 때마다 다음 작업 (`tasks.jump`) |
   | `<leader>as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main(이나 돌지 않는 sub)이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
-  | `<leader>af` | 흐름 보기: 지금 세션(sub면 그 main)이 든 흐름의 단계 줄·상태·보고 미리 보기. `Enter` 그 단계 세션, `Ctrl+G` 그 보고 파일을 `$EDITOR`로 (`flow.view`, ADR-0036) |
+  | `<leader>af` | 흐름 보기: 지금 세션(sub면 그 main)이 든 흐름의 단계 줄·상태·보고 미리 보기. `Enter` 그 단계 세션, `Ctrl+G` 그 보고 파일을 `$EDITOR`로 (`flow.view`) |
   | `<leader>ah` | 흐름 넘기기: 입력창의 글(비었으면 에이전트의 마지막 글)을 보고로, 같은 폴더의 새 main인 다음 단계에 (확인 창 `y`·`Enter`, `flow.handoff`). 흐름에 들지 않은 세션이면 이 세션이 1단계인 흐름이 생긴다. main만 넘긴다. 턴 도중에는 입력창의 글만 보고가 되고, 그 턴이 끝나면 다음 단계가 뜬다 |
   | `<leader>,` | 세션 고르기 |
   | `[b` / `]b` / `<leader>bb` / `<leader>bd` | 이전·다음 세션(만든 순서) / 바로 전 세션 / 지금 세션 지우기 (트리 `d`와 같은 확인 창) |
@@ -93,7 +93,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   ```
 
   macism이 PATH에 없으면 아무 말 없이 아무 일도 없다 (`>/dev/null`). 안 바뀌면 porchr-ui를 띄운 셸에서 `command -v macism`을 보거나 절대 경로(`/opt/homebrew/bin/macism`)로 적는다. 답 창은 포커스가 갈 때다: 권한 요청이 와도 입력창에 쓰던 글이 있으면 답 창으로 저절로 가지 않아서, Tab·`<leader>aa`로 갈 때 바뀐다. `/` 찾기 줄은 알리지 않고, 화면 플러그인의 창(세션 고르기 창, 보드 더하기 창 `board_edit` …)에서는 이 예가 바꾸지 않는다: 거기서 한글로 바꿨다면 닫은 뒤 한/영 키를 누른다. 한글로 되돌리지는 않는다 (INSERT에 들어가서 한/영 키를 누른다. 되돌리기는 macOS 버그로 늦거나 안 먹을 때가 있다). INSERT 안의 한글 상태 Ctrl 키(Ctrl+N 자동완성 등)는 이것 없이도 된다 (porchr-ui README "키보드 확장"). SSH로 다른 컴퓨터의 porchr-ui에 붙으면 그 컴퓨터에서 돌아서 이 Mac의 입력기를 바꾸지 못한다. `porchr.on_ui`는 porchr-ui [플러그인 API 설명서](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.ko.md)에 있다
-  **입력창 vim 편집:** 엔진은 porchr-ui에 있고(ADR-0039) 여기서는 키만 묶는다. 연산자 뒤 텍스트 객체는 `operator` 키맵(nvim omap)에 묶는다. `clipboard = "unnamedplus"`라 `y` `d` `c` `x`는 시스템 클립보드에도 들어가고 `p`는 시스템 클립보드에서 꺼낸다 (LazyVim과 같다). 단어는 nvim처럼 글자 갈래로 나눈다 (`porchr를`은 두 단어, `W`는 하나).
+  **입력창 vim 편집:** 엔진은 porchr-ui에 있고 여기서는 키만 묶는다. 연산자 뒤 텍스트 객체는 `operator` 키맵(nvim omap)에 묶는다. `clipboard = "unnamedplus"`라 `y` `d` `c` `x`는 시스템 클립보드에도 들어가고 `p`는 시스템 클립보드에서 꺼낸다 (LazyVim과 같다). 단어는 nvim처럼 글자 갈래로 나눈다 (`porchr를`은 두 단어, `W`는 하나).
   **nvim 기본 동작:** nvim `:h index`와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다. 엔진은 porchr-ui이고, 같은 글·같은 키를 `nvim --headless`에 넣은 결과와 맞대는 시험이 있다 (porchr-ui `tests/vim/cases.txt`). 다 아는 vim 키라 which-key에서는 숨겼다 (`<leader>sk`에는 보인다).
   - 이동: `ge` `gE` `f` `F` `t` `T` `;` `,` `%`(숫자면 그 % 줄) `(` `)` `+` `-` `_` `g_` `|` `go` `gj` `gk` `g0` `g^` `g$` `gm` `gM`, `Ctrl+n` `Ctrl+p`(j k), `BS`(줄 처음이면 앞 줄 끝), Ctrl·Shift+화살표(단어), `Ctrl+Home` `Ctrl+End`(이 둘은 INSERT에서도). 본문에서도 먹는다 (`gj` `gk`는 `j` `k`와 같다)
   - 텍스트 객체: `iW` `aW` `i"` `a"` `i'` `a'` `` i` `` `` a` `` `i(` `a(`(`ib` `)`도) `i[` `i{`(`iB` `}`도) `i<` `ip` `ap` `is` `as` `it` `at`
@@ -147,7 +147,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   ```
 
   플러그인이 기본값을 정하려면 `porchr.opt.theme`·`porchr.opt.icons`를 쓴다 (설정 파일이 먼저다). 플러그인 폴더의 `themes/*.toml`도 테마로 읽힌다
-- **플러그인 API는 안정판이라고 밝힐 때까지 바뀔 수 있다** (ADR-0007). 지금 API(플러그인 API 3)는 porchr-ui [플러그인 API 설명서](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.ko.md)에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
+- **플러그인 API는 안정판이라고 밝힐 때까지 바뀔 수 있다.** 지금 API(플러그인 API 3)는 porchr-ui [플러그인 API 설명서](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.ko.md)에 있다. porchr-ui가 아는 API 버전과 매니페스트의 `api`가 다르면 porchr-ui는 이 플러그인을 읽지 않고 알린다
 
 ## 라이선스
 
