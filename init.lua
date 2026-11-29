@@ -246,6 +246,9 @@ for _, m in ipairs({
 }) do
   hmap({ i, "replace" }, m[1], m[2])
 end
+-- INSERT Alt+v: 클립보드 그림을 입력창에 붙인다 (자리 글 [Image #N]. Ctrl+v는 위의 vim "다음 키 그대로"라 Alt, Claude Code가 Windows에서 쓰는 키).
+-- macOS Ghostty에서 Option+v가 Alt+v로 오려면 macos-option-as-alt. 그림 파일은 터미널에 끌어 놓으면 경로 붙여 넣기로 붙는다
+map(i, "<A-v>", "input.paste_image", L("클립보드 그림 붙이기", "Paste clipboard image"))
 -- 줄 옮기기 (LazyVim <A-j> <A-k>, nvim :move): 지금 줄(visual이면 고른 줄들)을 아래·위로, 숫자만큼. INSERT·visual은 그대로.
 -- Cmd+j·Cmd+k로 쓰려면 Ghostty 설정에 `keybind = super+j=text:\x1bj`·`keybind = super+k=text:\x1bk` (README "Cmd로 줄 옮기기")
 for _, m in ipairs({ { "<A-j>", "edit.move_line_down", L("줄 아래로 옮기기", "Move line down") }, { "<A-k>", "edit.move_line_up", L("줄 위로 옮기기", "Move line up") } }) do
