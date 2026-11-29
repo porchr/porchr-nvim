@@ -293,6 +293,9 @@ for _, m in ipairs({
 end
 hmap(n, "gi", "edit.insert_last")
 hmap(n, "U", "edit.undo_line")
+-- g- g+: 바꾼 차례로 앞·뒤 글 상태 (실행 취소 나무: 되돌린 뒤 고쳐도 되돌린 상태가 갈래로 남고, 갈래를 건너 간다)
+hmap(n, "g-", "edit.undo_older")
+hmap(n, "g+", "edit.undo_newer")
 hmap(n, "R", "edit.replace_mode")
 -- 그 밖: [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
 -- gx 커서의 주소·경로 열기 (macOS open). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)

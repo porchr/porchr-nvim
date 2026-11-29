@@ -59,7 +59,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `h l j k w b e W B E 0 ^ $ gg G` | 이동 (숫자 접두: `3w`, `10l`, `5G` = 다섯째 줄). 화살표·Home·End도 이동. 입력창과 대화 창이 같다. 대화 창에서 `j` `k`(숫자 없는 `gg` `G`도)는 화면 줄 단위 |
   | 입력창: `{` `}` / `Ctrl+d` `Ctrl+u` | 앞·다음 빈 줄(문단, `d}`도 된다) / 반 화면 (보이는 곳과 커서를 같이). 입력창은 커서 위아래에 4줄을 남기고 스크롤한다 |
   | 입력창: `d` `c` `y` + 이동·`iw`·`aw`, `dd` `cc` `yy` | 지우기·바꾸기·복사 (`d2w` = `2dw`). 누르는 중인 키는 입력창 제목에 (`· d2`) |
-  | 입력창: `x` `X` `D` `C` / `p` `P` / `u` `Ctrl+r` | 글자 지우기 / 붙이기 / 실행 취소·다시 하기 (INSERT 하나가 실행 취소 한 번) |
+  | 입력창: `x` `X` `D` `C` / `p` `P` / `u` `Ctrl+r` / `g-` `g+` | 글자 지우기 / 붙이기 / 실행 취소·다시 하기 (INSERT 하나가 실행 취소 한 번) / 바꾼 차례로 앞·뒤 상태 (nvim처럼 실행 취소 나무: 되돌린 뒤 고쳐도 되돌린 상태가 갈래로 남고, `g-` `g+`는 갈래를 건너 간다) |
   | 입력창: `Alt+j` `Alt+k` (`<A-j>` `<A-k>`, NORMAL·visual·INSERT) | 지금 줄(visual이면 고른 줄들)을 숫자만큼 아래·위로 옮기기 (LazyVim과 같은 키, 고른 것·INSERT는 그대로). Cmd+j·Cmd+k로 쓰려면 아래 "Cmd로 줄 옮기기" |
   | 입력창: `Shift+Tab` (NORMAL·INSERT) | 이 세션의 권한 모드를 다음 것으로 (Claude Code 터미널의 Shift+Tab과 같은 차례: manual(Claude Code의 `default`) → acceptEdits → plan → bypassPermissions(그렇게 띄운 세션만) → auto(계정에서 켜졌을 때만) → manual, `permission_mode.next`). 새 세션의 모드는 `<leader>ap` |
   | 입력창: `Ctrl+P` / `Ctrl+N` (NORMAL·INSERT) | 앞 보낸 글 / 뒤 보낸 글 (가장 새 글을 지나면 쓰던 글로). 여러 줄 글이어도 커서 자리와 상관없이. 아래 "보낸 글 불러오기" (`input.history_prev`·`input.history_next`) |
@@ -107,7 +107,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   - 찾기 잇기: `gn` `gN`(`cgn` 뒤 `.`는 다음 찾은 곳), `g*` `g#`(낱말 일부도), `gd` `gD`(커서 줄 앞에서 처음 나오는 곳), 연산자 뒤 `/` `?` `n` `N`(`d/글<CR>`), 연산자 뒤 `v` `V`(`dvj`)
   - 본문 접기 (블록 하나가 접기 하나): `zo`(한 단계 펴기, `zc`의 거꾸로) `zC` `zA` `zR` `zM` `zv` `zj` `zk` `[z` `]z`
   - 그 밖: `R` 바꿔 쓰기(REPLACE, `Insert` 키로 INSERT와 오간다), INSERT `Ctrl+o`(normal 명령 하나), `U` 줄 되돌리기, visual 바꾸기의 `.`(같은 넓이), `[(` `[{` `])` `]}`, `]p` `[p`(들여쓰기 맞춤), `ga` `g8` `g Ctrl+g`(알림), `gx`(커서의 주소·경로 열기), 숫자를 세다가 `Del`은 끝 자리를 지운다. Finder가 만든 NFD 한글·결합 부호·ZWJ 그림 글자도 글자 하나다
-  - `Ctrl+l`(다시 그리기)은 창 이동이라 그대로, `g+` `g-`·INSERT `Ctrl+k`(다이그래프)는 아직 없다
+  - `Ctrl+l`(다시 그리기)은 창 이동이라 그대로, INSERT `Ctrl+k`(다이그래프)는 아직 없다
 
   **블록 visual:** `Ctrl+v`로 V-BLOCK (`v` `V` `Ctrl+v`로 서로 오간다). 화면 열로 네모나게 고른다 (탭은 8칸까지, 한글·그림 글자는 2칸). 입력창과 대화 창에서 (대화 창은 보이는 대로의 네모, 복사만)
   - 모든 visual 키가 블록에도 먹는다: `d` `x` `c` `s` `y` `r` `~` `u` `U` `g?` `>` `<` `J` `gJ` `p` `P` `Ctrl+a` `Ctrl+x` `g Ctrl+a`, `$`(줄마다 줄 끝까지), `o`
