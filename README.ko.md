@@ -116,6 +116,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   - 연산자 뒤 `Ctrl+v`: 다음 이동을 블록으로 (`d<C-v>2j`). `.`는 같은 줄 수·칸 수의 블록에 되풀이한다
   - visual에서 짧은 줄로 `j`하면 커서가 줄 끝 너머 한 칸에 선다 (nvim과 같다: 그 줄의 줄바꿈까지 고른다)
   **본문 읽기 전용 버퍼:** 대화 창에 글자 커서가 생겼다. 들어가면 맨 아래 줄(기억한 자리가 화면에 보이면 그 자리)이고, 커서가 맨 아래 줄이면 새 글을 따라간다. 커서 위아래에 4줄을 남기고 스크롤한다
+  **마우스:** 누르면 입력창·대화 창의 그 글자로 커서가 간다 (INSERT에서 입력창 밖을 누르면 NORMAL로). 두 번은 낱말, 세 번은 줄(V-LINE)을 고르고, 끌면 누른 창 안에서 고른다: 고른 것은 VISUAL로 남으니 평소처럼 `y`로 복사한다. 누르면 고르기는 끝난다. 바퀴는 마우스 밑 창으로 가서 그 창을 넘긴다 (`porchr.opt.mousescroll`, 3줄). 마우스 없이 커서 밑 주소를 열려면 `gx`
   **찾기·턴 점프·마크·`$EDITOR`:** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]`는 입력창에서는 아무것도 하지 않는다 (입력창 마크는 보내면 비운다)
 - **Cmd로 줄 옮기기 (Cmd+j·Cmd+k):** Cmd 키는 porchr-ui에 오지 않는다: Ghostty가 기본으로 `super+k`(화면 지우기)·`super+j`(선택으로 스크롤)를 쓰고, tmux 3.5a는 Ctrl·Alt·Shift만 넘긴다. `<A-j>` `<A-k>`(입력창 줄 옮기기, 트리 옮기기)를 Cmd+j·Cmd+k로 쓰려면 Ghostty 설정에 아래 두 줄을 넣어 Cmd+j·Cmd+k가 Alt+j·Alt+k를 보내게 한다 (Ghostty의 기본 키 둘을 덮는다. LazyVim도 같은 키라 nvim에서도 줄을 옮긴다). porchr는 Ghostty 설정을 고치지 않는다
   ```
