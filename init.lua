@@ -236,8 +236,10 @@ hmap(n, "zp", "edit.paste_after_inner")
 hmap(n, "zP", "edit.paste_before_inner")
 hmap(n, "zy", "op.yank")
 -- INSERT (nvim i_CTRL-…): Ctrl+w 앞 단어, Ctrl+u 줄 앞 (입력을 시작한 곳에서 한 번 멈춘다), Ctrl+t Ctrl+d 들여쓰기,
--- Ctrl+y 윗줄 글자, Ctrl+v·Ctrl+q 다음 키 그대로(Tab도), Ctrl+r " · Ctrl+r + 레지스터·클립보드 넣기, Shift·Ctrl+화살표 단어 이동
+-- Ctrl+y 윗줄 글자, Ctrl+v·Ctrl+q 다음 키 그대로(Tab도), Ctrl+r " · Ctrl+r + 레지스터·클립보드 넣기, Shift·Ctrl+화살표 단어 이동,
+-- ← →는 줄 안에서만 (nvim 기본 whichwrap=b,s: 줄 끝·처음에서 멈춘다. 엔진 기본 ← →는 다음·앞 줄로 넘어간다)
 for _, m in ipairs({
+  { "<Left>", "motion.left" }, { "<Right>", "motion.right" },
   { "<C-w>", "edit.delete_word_back" }, { "<A-BS>", "edit.delete_word_back" }, { "<C-u>", "edit.delete_line_back" },
   { "<C-t>", "edit.indent" }, { "<C-d>", "edit.dedent" }, { "<C-y>", "edit.char_above" },
   { "<C-v>", "edit.insert_literal" }, { "<C-q>", "edit.insert_literal" }, { "<C-r>", "edit.insert_register" },
