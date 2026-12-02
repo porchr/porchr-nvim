@@ -459,6 +459,8 @@ map(n, "<leader>bc", "session.info", L("세션 정보", "Session info"))
 map(n, "<leader>by", "session.yank", L("세션 id 복사", "Copy session id"))
 -- 지금 세션 fork: 같은 폴더에 새 세션, 그 대화는 이 세션의 대화를 이어받는다 (지금 세션은 그대로). 턴 도중이면 하지 않는다
 map(n, "<leader>bf", "session.fork", L("세션 fork", "Fork session"))
+-- 지금 세션의 모델·effort·권한 모드 창 (porchr가 띄우는 claude에 넘기는 값, 입력창 /model·/effort도 이 창을 연다). 창은 화면 묶음 것
+map(n, "<leader>bm", "session.spec", L("모델·effort·권한 모드", "Model·effort·permission mode"))
 group("<leader>f", L("새로 만들기", "new"))
 map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션: 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
