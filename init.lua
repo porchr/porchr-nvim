@@ -440,6 +440,9 @@ map(n, "<leader>af", "flow.view", L("흐름 보기", "Flow view"))
 map(n, "<leader>ah", "flow.handoff", L("흐름 넘기기 (입력창의 글이 보고)", "Hand off the flow (input is the report)"))
 -- 구독 사용량 창: 코어가 모든 세션에서 모은 에이전트마다의 최근 한도 값 (5시간·7일 창, 풀리는 때, 추가 사용량)
 map(n, "<leader>au", "usage.view", L("구독 사용량", "Subscription usage"))
+-- 에이전트 CLI 로그인: Claude Code는 porchr 안(claude -p)에서 /login을 막는다. $EDITOR처럼 화면을 넘겨 porchr login(Claude Code의
+-- claude auth login)을 돌리고, 끝나면 Enter로 돌아온다
+map(n, "<leader>al", "agent.login", L("Claude Code 로그인 (porchr login)", "Claude Code login (porchr login)"))
 
 -- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>fn 새 파일)
 map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
