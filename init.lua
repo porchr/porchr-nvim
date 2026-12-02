@@ -378,7 +378,7 @@ local function cmap(modes, keys, target, desc)
 end
 cmap(nv, "}", "block.next", L("다음 블록", "Next block"))
 cmap(nv, "{", "block.prev", L("앞 블록 (블록 가운데면 그 블록 처음)", "Previous block (mid-block: start of this block)"))
-cmap(n, "za", "block.toggle", L("펼치기/접기", "Toggle fold"))
+cmap(n, "za", "block.toggle", L("펼치기/접기 · 그림 줄은 갤러리", "Toggle fold · gallery on an image line"))
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기
 cmap(n, "zO", "block.full", L("전부 펴기", "Open fully"))
 cmap(n, "zc", "block.close", L("한 단계 접기", "Close one level"))
