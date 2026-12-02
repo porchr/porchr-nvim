@@ -56,7 +56,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>uC` | 테마 고르기: 커서를 옮기면 화면이 바로 그 테마로 바뀐다 (미리 보기). Enter 정하기, Esc 되돌리기. 고른 것은 porchr-ui를 닫을 때까지 |
   | `<leader>ut` | 끝난 도구 블록 숨기기·보이기 (Bash·서브에이전트 블록도). 이어진 숨긴 블록은 흐린 줄 하나 `⋯ 도구 3 숨김`으로 남고, 그 줄에서 `Enter`·`za`면 그 블록들이 보인다. `/` 찾기가 숨긴 블록 안에서 맞으면 그 블록을 편다. 도는·실패한 도구, 권한 요청·질문은 늘 보인다. 그 porchr-ui 전체에 걸리고 (세션을 바꿔도 그대로) 켤 때마다 꺼진 채로 시작한다. 숨긴 채로 시작하려면 `porchr.opt.hide_tools = true` (`transcript.toggle_tools`) |
   | `i` `a` `I` `A` `o` `O` (입력창에서) / `Esc` `Ctrl+C` | INSERT (여기서·뒤에서·줄 첫 글자·줄 끝·아래 줄·위 줄) / NORMAL. 본문(대화 창)에서는 아무것도 하지 않는다 |
-  | `Enter` | 대화 창: 커서가 있는 블록 펼치기/접기, 입력창(NORMAL): 보내기 |
+  | `Enter` | 대화 창: 커서가 있는 블록 펼치기/접기, 입력창(NORMAL): 보내기. 대화 창 질문 밑 그림 줄(`[Image #2] 8×4 png`)이면 그 질문의 그림을 그 그림부터 크게 보이는 갤러리 창 (그 줄을 눌러도). 갤러리에서 `h`/`l`·`←`/`→` 앞·다음 그림, `Esc`·`q` 닫기 (창과 키는 화면 묶음 porchr-code의 transcript 플러그인 것) |
   | `Enter` (INSERT) | 보내기. 보내면 NORMAL로 간다 (`normal_after_submit = true`). 턴이 도는 중이라 못 보냈으면 INSERT 그대로. INSERT에 남으려면 `~/.config/porchr/init.lua`에 `porchr.opt.normal_after_submit = false` |
   | `h l j k w b e W B E 0 ^ $ gg G` | 이동 (숫자 접두: `3w`, `10l`, `5G` = 다섯째 줄). 화살표·Home·End도 이동. 입력창과 대화 창이 같다. 대화 창에서 `j` `k`(숫자 없는 `gg` `G`도)는 화면 줄 단위 |
   | 입력창: `{` `}` / `Ctrl+d` `Ctrl+u` | 앞·다음 빈 줄(문단, `d}`도 된다) / 반 화면 (보이는 곳과 커서를 같이). 입력창은 커서 위아래에 4줄을 남기고 스크롤한다 |

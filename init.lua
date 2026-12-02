@@ -408,10 +408,10 @@ map(vis, "zy", "edit.yank_trim", { win = "transcript", hidden = true })
 -- porchr-ui의 최소판 답 고르기에서 이 묶음이 쓰인다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
 map(n, "j", "block.next", { desc = L("아래 답", "Next answer"), win = "permission", hidden = true })
 map(n, "k", "block.prev", { desc = L("위 답", "Previous answer"), win = "permission", hidden = true })
--- Enter: 대화 창에서는 블록 펼치기/접기, 입력창(normal)에서는 보내기
+-- Enter: 대화 창에서는 블록 펼치기/접기 (질문 밑 그림 줄이면 porchr-ui가 화면 플러그인의 그림 갤러리를 연다), 입력창(normal)에서는 보내기
 map(n, "<CR>", function()
   if p.state().focus == "input" then p.action("prompt.submit") else p.action("block.toggle") end
-end, L("펼치기/접기 · 입력창에서는 보내기", "Toggle fold · send in input box"))
+end, L("펼치기/접기 · 그림 줄은 갤러리 · 입력창에서는 보내기", "Toggle fold · gallery on an image line · send in input box"))
 
 -- 에이전트 (LazyVim의 <leader>a = AI 묶음).
 -- 답 창(권한 요청·질문·계획 승인)은 ↑↓·Ctrl+N/P·숫자·Enter·Esc를 이 키맵보다 먼저 받는다.
