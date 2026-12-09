@@ -41,7 +41,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `[b` / `]b` / `<leader>bb` / `<leader>bd` | 이전·다음 세션(만든 순서) / 바로 전 세션 / 지금 세션 지우기 (트리 `d`와 같은 확인 창) |
   | `<leader>br` / `<leader>bc` / `<leader>by` | 지금 세션 이름 바꾸기 (지금 이름이 든 한 줄 창, 비우고 Enter면 자동 이름으로. 사용자가 정한 이름이 자동 이름보다 늘 이기고, 코어가 가져서 모든 UI에 같다) / 세션 정보 (이름과 그 출처, porchr 세션 id, claude 세션 id, 폴더, main·sub, 세션의 출처(이어받은·fork로 이어받은 Claude 세션, fork한 앞 세션, fork해 간 세션), 흐름 단계, 만든 때, 상태, 모델·effort, 권한 모드, 로그인, 세션 폴더. 거르기 줄 없이 `j` `k` `gg` `G`로 움직이고 `q`로 닫는다. `Enter` 그 줄의 값 복사, `y` 세션 id 복사, `r` 이름 바꾸기) / 지금 세션 id 복사 |
   | `<leader>bf` | 지금 세션 fork: 같은 폴더에 새 porchr 세션을 내고, 그 대화는 지금 세션의 대화를 이어받는다 (첫 질문 때 뜬다, 지금 세션은 그대로). 보던 화면이 새 세션으로 간다. 아래 "이어받기·fork" (`session.fork`) |
-  | `<leader>bm` | 지금 세션의 모델·effort·권한 모드 창 (porchr-code의 창: 입력창 `/model`·`/effort`도 이 창을 연다, `session.spec`) |
+  | `<leader>bm` | 지금 세션의 모델·effort·권한 모드 창 (porchr-code의 창: 입력창 `/model`·`/effort`도 이 창을 연다, `session.spec`). 이 조작에서는 거르기 줄 없이 열린다: `j` `k` 모델, `h` `l` effort, `gg` `G`, `H` 고정 판 보이기·감추기, `Tab` 권한 모드, `Ctrl+F` 거르기 줄 켜기·끄기, `Enter` 정하기, `q`·`Esc` 닫기 |
   | `<leader>fn` / `<leader>fN` | 새 세션 (지금 세션의 폴더에) / 폴더 골라 새 세션 (세션을 연 폴더가 최근 순, 치면 거르기, `/` `~` `.`로 시작하면 경로를 치고 Tab으로 채우기, Enter. 없는 폴더는 만들지 않는다) |
   | `<leader>fs` | sub 세션: 지금 세션이 main이면 그 아래, sub면 그 main 아래에 지금 세션의 폴더로 (권한 모드는 main의 지금 모드, main이 계획 모드면 main에 정한 모드. `session.new_sub`) |
   | `<leader>fa` | 에이전트 세션 이어받기 창: porchr 밖(터미널)에서 만든 Claude Code 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다. 그 CLI 기록의 세션 목록(고친 때가 늦은 것부터, 지금 세션의 폴더와 그 아래가 먼저), 치면 거르고 `Enter`. 아래 "이어받기·fork" (`session.adopt`) |
