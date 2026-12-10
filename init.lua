@@ -165,18 +165,21 @@ for _, m in ipairs({
   hmap(nv, m[1], m[2])
 end
 -- 화면 스크롤: Ctrl+e Ctrl+y 한 줄, Ctrl+f Ctrl+b(PageDown PageUp Shift+↓↑) 한 쪽, zt zz zb 커서 줄을 위·가운데·아래로
--- (z<CR> z. z-는 첫 글자로), z+ z^ 다음·앞 쪽, H M L 보이는 곳의 위·가운데·아래 줄. 입력창과 대화 창에서.
+-- (z<CR> z. z-는 첫 글자로), z+ z^ 다음·앞 쪽, H M L 보이는 곳의 위·가운데·아래 줄 (normal의 H L은 LazyVim처럼 앞·뒤 buffer라
+-- visual과 연산자 뒤에서만, 아래 buffer 키). 입력창과 대화 창에서.
 -- 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄로 간다)
 local scrolls = {
   { "<C-e>", "scroll.line_down" }, { "<C-y>", "scroll.line_up" }, { "<C-f>", "scroll.page_down" }, { "<C-b>", "scroll.page_up" },
   { "<PageDown>", "scroll.page_down" }, { "<PageUp>", "scroll.page_up" }, { "<S-Down>", "scroll.page_down" }, { "<S-Up>", "scroll.page_up" },
   { "zt", "scroll.cursor_top" }, { "z<CR>", "scroll.cursor_top_first" }, { "zz", "scroll.cursor_middle" }, { "z.", "scroll.cursor_middle_first" },
   { "zb", "scroll.cursor_bottom" }, { "z-", "scroll.cursor_bottom_first" }, { "z+", "scroll.below_window" }, { "z^", "scroll.above_window" },
-  { "H", "motion.window_top" }, { "M", "motion.window_middle" }, { "L", "motion.window_bottom" },
+  { "M", "motion.window_middle" },
 }
 for _, m in ipairs(scrolls) do
   hmap(nv, m[1], m[2])
 end
+hmap({ v, vl, vb, o }, "H", "motion.window_top")
+hmap({ v, vl, vb, o }, "L", "motion.window_bottom")
 for _, k in ipairs({ "<PageDown>", "<PageUp>", "<S-Down>", "<S-Up>" }) do
   hmap({ i, "replace" }, k, k:find("Down") and "scroll.page_down" or "scroll.page_up")
 end
@@ -363,6 +366,35 @@ map(n, "<C-h>", "window.left", L("왼쪽 창", "Left window"))
 map(n, "<C-j>", "window.down", L("아래 창", "Lower window"))
 map(n, "<C-k>", "window.up", L("위 창", "Upper window"))
 map(n, "<C-l>", "window.right", L("오른쪽 창", "Right window"))
+-- window 나누기 (LazyVim: <C-w> 창 명령, <leader>- <leader>| 나누기, <leader>wd 닫기, <leader>wm 크게 보기). window는 buffer(세션의 대화·
+-- canvas) 하나를 보이는 자리다. 한 탭에서 대화를 보이는 window는 하나: 대화 window를 나누면 canvas 고르기 창을 열어 고른 것을 그쪽에
+group("<C-w>", L("window", "windows"))
+for _, m in ipairs({
+  { "h", "window.left", L("왼쪽 창", "Left window") },
+  { "j", "window.down", L("아래 창", "Lower window") },
+  { "k", "window.up", L("위 창", "Upper window") },
+  { "l", "window.right", L("오른쪽 창", "Right window") },
+  { "s", "window.split", L("아래로 나누기", "Split below") },
+  { "v", "window.vsplit", L("오른쪽으로 나누기", "Split right") },
+  { "c", "window.close", L("window 닫기", "Close window") },
+  { "q", "window.close", L("window 닫기", "Close window") },
+  { "o", "window.only", L("다른 window 모두 닫기 (트리도)", "Close other windows (tree too)") },
+  { "w", "window.next", L("다음 window", "Next window") },
+  { "<C-w>", "window.next", L("다음 window", "Next window") },
+  { "W", "window.prev", L("앞 window", "Previous window") },
+  { ">", "window.wider", L("넓히기", "Increase width") },
+  { "<lt>", "window.narrower", L("좁히기", "Decrease width") },
+  { "+", "window.taller", L("높이기", "Increase height") },
+  { "-", "window.shorter", L("낮추기", "Decrease height") },
+  { "=", "window.equal", L("크기 맞추기", "Equal size") },
+}) do
+  map(n, "<C-w>" .. m[1], m[2], m[3])
+end
+map(n, "<leader>-", "window.split", L("아래로 나누기", "Split window below"))
+map(n, "<leader>|", "window.vsplit", L("오른쪽으로 나누기", "Split window right"))
+group("<leader>w", L("window", "windows"))
+map(n, "<leader>wd", "window.close", L("window 닫기", "Delete window"))
+map(n, "<leader>wm", "window.maximize", L("window 크게 ↔ 되돌리기", "Maximize ↔ restore window"))
 group("<leader>u", L("화면", "ui"))
 map(n, "<leader>ui", "input.toggle", L("입력창 켜기/끄기", "Toggle input box"))
 map(n, "<leader>uC", "theme.pick", L("테마 고르기 (미리 보기)", "Pick theme (preview)"))
@@ -444,24 +476,37 @@ map(n, "<leader>au", "usage.view", L("구독 사용량", "Subscription usage"))
 -- claude auth login)을 돌리고, 끝나면 Enter로 돌아온다
 map(n, "<leader>al", "agent.login", L("Claude Code 로그인 (porchr login)", "Claude Code login (porchr login)"))
 
--- 세션 (LazyVim의 버퍼 자리: <leader>, 바꾸기, [b ]b, <leader>bb, <leader>bd 지우기, <leader>fn 새 파일)
-map(n, "<leader>,", "session.pick", L("세션 고르기", "Pick session"))
+-- buffer (LazyVim 버퍼 키): buffer는 세션의 대화(session buffer)나 Markdown 파일(canvas buffer)이고 목록은 탭마다다. H L [b ]b 앞·뒤,
+-- [B ]B 목록 차례 옮기기, <leader>bb 이 window의 바로 전, <leader>, 이 탭 buffer 고르기, <leader><space> 모든 세션 고르기.
+-- <leader>bd·bo·bl·br은 목록에서 빼기만 (세션은 지우지 않는다), 세션 지우기는 <leader>bD
+map(n, "H", "buffer.prev", L("앞 buffer", "Prev buffer"))
+map(n, "L", "buffer.next", L("다음 buffer", "Next buffer"))
 group("[", L("이전", "prev"))
 group("]", L("다음", "next"))
-map(n, "[b", "session.prev", L("이전 세션", "Previous session"))
-map(n, "]b", "session.next", L("다음 세션", "Next session"))
-group("<leader>b", L("세션", "session"))
-map(n, "<leader>bb", "session.other", L("바로 전 세션", "Alternate session"))
-map(n, "<leader>bd", "session.delete", L("세션 지우기", "Delete session"))
+map(n, "[b", "buffer.prev", L("앞 buffer", "Prev buffer"))
+map(n, "]b", "buffer.next", L("다음 buffer", "Next buffer"))
+map(n, "[B", "buffer.move_prev", L("buffer를 앞으로", "Move buffer prev"))
+map(n, "]B", "buffer.move_next", L("buffer를 뒤로", "Move buffer next"))
+map(n, "<leader>,", "buffer.pick", L("buffer 고르기 (이 탭)", "Switch buffer"))
+map(n, "<leader><Space>", "session.pick", L("세션 고르기", "Pick session"))
+group("<leader>b", L("buffer", "buffer"))
+map(n, "<leader>bb", "buffer.other", L("바로 전 buffer", "Switch to other buffer"))
+map(n, "<leader>bd", "buffer.close", L("목록에서 빼기", "Delete buffer"))
+map(n, "<leader>bo", "buffer.close_others", L("다른 buffer 빼기", "Delete other buffers"))
+map(n, "<leader>bl", "buffer.close_left", L("왼쪽 buffer 빼기", "Delete buffers to the left"))
+map(n, "<leader>br", "buffer.close_right", L("오른쪽 buffer 빼기", "Delete buffers to the right"))
+map(n, "<leader>bD", "session.delete", L("세션 지우기", "Delete session"))
 -- 지금 세션 이름 바꾸기 (트리 r과 같은 창, 비우고 Enter면 자동 이름으로), 세션 정보 (창 안 Enter 그 값 복사·y id 복사·r 이름 바꾸기), id 복사
-map(n, "<leader>br", "session.rename", L("세션 이름 바꾸기", "Rename session"))
+map(n, "<leader>bR", "session.rename", L("세션 이름 바꾸기", "Rename session"))
 map(n, "<leader>bc", "session.info", L("세션 정보", "Session info"))
 map(n, "<leader>by", "session.yank", L("세션 id 복사", "Copy session id"))
 -- 지금 세션 fork: 같은 폴더에 새 세션, 그 대화는 이 세션의 대화를 이어받는다 (지금 세션은 그대로). 턴 도중이면 하지 않는다
 map(n, "<leader>bf", "session.fork", L("세션 fork", "Fork session"))
 -- 지금 세션의 모델·effort·권한 모드 창 (porchr가 띄우는 claude에 넘기는 값, 입력창 /model·/effort도 이 창을 연다). 창은 화면 묶음 것
 map(n, "<leader>bm", "session.spec", L("모델·effort·권한 모드", "Model·effort·permission mode"))
-group("<leader>f", L("새로 만들기", "new"))
+group("<leader>f", L("파일·새로 만들기", "file/new"))
+-- canvas 열기 (LazyVim Find Files 자리): 맨 위에 캔버스(.porchr/canvas/), 그 아래 세션 폴더의 .md. 대화 window에서 열면 오른쪽에 나눠서
+map(n, "<leader>ff", "canvas.pick", L("canvas 열기", "Open canvas"))
 map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션: 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
 -- Enter로 그 폴더에 새 세션. 없는 폴더는 만들지 않고 알린다. 창 안 키는 porchr-ui가 받는다 (세션 고르기 창과 같다)
