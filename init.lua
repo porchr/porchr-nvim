@@ -116,11 +116,11 @@ map(n, "p", "edit.paste_after")
 map(n, "P", "edit.paste_before")
 map(n, "u", "edit.undo")
 map(n, "<C-r>", "edit.redo")
--- visual: v는 글자, V는 줄. 입력창과 대화 창에서 (대화 창에서는 y로 복사만)
+-- visual: v는 글자, V는 줄. 입력창과 대화 창·canvas window에서 (대화 창·canvas에서는 y로 복사만)
 local function visual(mode)
   return function()
     local f = p.state().focus
-    if f == "input" or f == "transcript" then p.mode.set(mode) end
+    if f == "input" or f == "transcript" or f:match("^canvas%.%d+$") then p.mode.set(mode) end
   end
 end
 map(n, "v", visual(v), L("고르기 (글자)", "Select (charwise)"))
