@@ -92,7 +92,8 @@ for _, m in ipairs({
 }) do
   map(nv, m[1], m[2], { hidden = true })
 end
--- 여러 줄 이동: { } 앞·다음 빈 줄(문단, 대화 창에서는 블록), Ctrl+d·Ctrl+u 반 화면 (보이는 곳도 같이)
+-- 여러 줄 이동: { } 앞·다음 빈 줄(문단, 대화 창에서도 vim 그대로: 블록 안 빈 줄과 블록 사이 빈 줄에 선다. 블록 단위는 [[ ]]),
+-- Ctrl+d·Ctrl+u 반 화면 (보이는 곳도 같이)
 map(nv, "{", "motion.paragraph_prev", L("앞 빈 줄 (문단)", "Previous blank line (paragraph)"))
 map(nv, "}", "motion.paragraph_next", L("다음 빈 줄 (문단)", "Next blank line (paragraph)"))
 map(nv, "<C-d>", "scroll.half_down", L("반 화면 아래", "Half page down"))
@@ -280,11 +281,15 @@ end
 for _, m in ipairs({ { "g*", "search.part_forward" }, { "g#", "search.part_backward" }, { "gd", "search.declaration" }, { "gD", "search.declaration" } }) do
   hmap(nv, m[1], m[2])
 end
--- 턴 점프·마크 (대화 창에서 먹는다). 블록 { }가 vim 문단이면 턴은 한 단계 큰 절(section) [[ ]]다.
--- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } [[ ]] 마크로 가기).
+-- 블록·턴 점프·마크 (대화 창에서 먹는다). { }가 vim 문단이면 블록은 한 단계 큰 절(section) [[ ]], 턴은 [t ]t (t = turn).
+-- [[ ]]는 블록 처음으로 ([[는 블록 가운데면 먼저 그 블록 처음, 숫자 접두, visual에서는 고른 범위를 늘린다).
+-- 대화 창 전용(win)으로 묶으면 그 창에서 [b [t [z가 가려져서 보통 키로 묶는다 (아래 [z ]z와 같다. 입력창·canvas window에서는 아무것도 안 한다).
+-- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } ( ) % [[ ]] [t ]t 마크로 가기).
 -- ' `를 누르고 기다리면 which-key 창에 마크 목록이 뜬다
-map(nv, "]]", "turn.next", L("다음 턴", "Next turn"))
-map(nv, "[[", "turn.prev", L("앞 턴 (턴 가운데면 그 턴 처음)", "Previous turn (mid-turn: start of this turn)"))
+map(nv, "]]", "block.next", L("다음 블록", "Next block"))
+map(nv, "[[", "block.prev", L("앞 블록 (블록 가운데면 그 블록 처음)", "Previous block (mid-block: start of this block)"))
+map(nv, "]t", "turn.next", L("다음 턴", "Next turn"))
+map(nv, "[t", "turn.prev", L("앞 턴 (턴 가운데면 그 턴 처음)", "Previous turn (mid-turn: start of this turn)"))
 map(n, "m", "mark.set", L("마크 두기 (+ a~z)", "Set mark (+ a-z)"))
 map(nv, "'", "mark.jump_line", L("마크 줄로 (+ a~z, '' 뛰기 전)", "Jump to mark line (+ a-z, '' before the jump)"))
 map(nv, "`", "mark.jump", L("마크 글자로 (+ a~z)", "Jump to mark position (+ a-z)"))
@@ -419,14 +424,12 @@ map(n, "<leader>uC", "theme.pick", L("테마 고르기 (미리 보기)", "Pick t
 -- 켤 때마다 꺼진 채로 시작한다. 숨긴 채로 시작하려면 ~/.config/porchr/init.lua에 porchr.opt.hide_tools = true
 map(n, "<leader>ut", "transcript.toggle_tools", L("끝난 도구 블록 숨기기/보이기", "Hide/show finished tool blocks"))
 
--- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
--- { }는 앞·다음 블록 처음으로 (블록 가운데에서 {는 그 블록 처음으로, 숫자 접두가 된다. visual에서는 고른 범위를 늘린다),
--- za·Enter는 커서가 있는 블록 펼치기/접기, Y는 그 블록의 원문 복사 (에이전트 글은 Markdown, 도구는 명령과 결과 전체)
+-- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서, { }도 vim 문단). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
+-- 블록 사이 이동은 [[ ]] (위 블록·턴 점프), za·Enter는 커서가 있는 블록 펼치기/접기,
+-- Y는 그 블록의 원문 복사 (에이전트 글은 Markdown, 도구는 명령과 결과 전체)
 local function cmap(modes, keys, target, desc)
   map(modes, keys, target, { desc = desc, win = "transcript" })
 end
-cmap(nv, "}", "block.next", L("다음 블록", "Next block"))
-cmap(nv, "{", "block.prev", L("앞 블록 (블록 가운데면 그 블록 처음)", "Previous block (mid-block: start of this block)"))
 cmap(n, "za", "block.toggle", L("펼치기/접기 · 그림 줄은 갤러리", "Toggle fold · gallery on an image line"))
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기
 cmap(n, "zO", "block.full", L("전부 펴기", "Open fully"))
@@ -441,7 +444,7 @@ for _, m in ipairs({
 }) do
   cmap(nv, m[1], m[2], m[3])
 end
--- [ ]로 시작하는 대화 창 전용 키를 두면 그 창에서 [[ [b가 가려진다: [z ]z는 보통 키 (다른 창에서는 아무것도 안 한다)
+-- [ ]로 시작하는 대화 창 전용 키를 두면 그 창에서 [[ [t [b가 가려진다: [z ]z는 보통 키 (다른 창에서는 아무것도 안 한다)
 hmap(nv, "[z", "block.fold_start")
 hmap(nv, "]z", "block.fold_end")
 -- 대화 창 전용 z 키(za zO zc)가 있으면 그 창에서는 z로 시작하는 보통 키를 보지 않는다: 화면 스크롤 z 키도 대화 창에 묶는다
