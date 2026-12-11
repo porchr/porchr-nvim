@@ -379,6 +379,7 @@ for _, m in ipairs({
   { "s", "window.split", L("아래로 나누기", "Split below") },
   { "v", "window.vsplit", L("오른쪽으로 나누기", "Split right") },
   { "f", "open.file_split", L("커서의 파일을 아래에", "Split and open file under cursor") },
+  { "gf", "open.file_tab", L("커서의 파일을 새 탭에", "Open file under cursor in a new tab") },
   { "c", "window.close", L("window 닫기", "Close window") },
   { "q", "window.close", L("window 닫기", "Close window") },
   { "o", "window.only", L("다른 window 모두 닫기 (트리도)", "Close other windows (tree too)") },
@@ -398,6 +399,18 @@ map(n, "<leader>|", "window.vsplit", L("오른쪽으로 나누기", "Split windo
 group("<leader>w", L("window", "windows"))
 map(n, "<leader>wd", "window.close", L("window 닫기", "Delete window"))
 map(n, "<leader>wm", "window.maximize", L("window 크게 ↔ 되돌리기", "Maximize ↔ restore window"))
+-- 탭 (LazyVim: <leader><tab> 묶음, vim gt gT). 탭마다 window 나눔·buffer 목록·지금 세션·세션 트리가 따로다. 새 탭은 welcome이고 지금 탭 바로
+-- 뒤에, 탭을 닫으면 오른쪽 탭으로 (마지막 탭이면 왼쪽). gt에 숫자를 붙이면 그 번호의 탭, gT는 그만큼 앞 탭
+group("<leader><tab>", L("탭", "tabs"))
+map(n, "<leader><tab><tab>", "tab.new", L("새 탭", "New Tab"))
+map(n, "<leader><tab>]", "tab.next", L("다음 탭", "Next Tab"))
+map(n, "<leader><tab>[", "tab.prev", L("앞 탭", "Previous Tab"))
+map(n, "<leader><tab>d", "tab.close", L("탭 닫기", "Close Tab"))
+map(n, "<leader><tab>o", "tab.only", L("다른 탭 닫기", "Close Other Tabs"))
+map(n, "<leader><tab>f", "tab.first", L("처음 탭", "First Tab"))
+map(n, "<leader><tab>l", "tab.last", L("마지막 탭", "Last Tab"))
+hmap(n, "gt", "tab.next")
+hmap(n, "gT", "tab.prev")
 group("<leader>u", L("화면", "ui"))
 map(n, "<leader>ui", "input.toggle", L("입력창 켜기/끄기", "Toggle input box"))
 map(n, "<leader>uC", "theme.pick", L("테마 고르기 (미리 보기)", "Pick theme (preview)"))
