@@ -369,7 +369,8 @@ map(n, "<C-j>", "window.down", L("아래 창", "Lower window"))
 map(n, "<C-k>", "window.up", L("위 창", "Upper window"))
 map(n, "<C-l>", "window.right", L("오른쪽 창", "Right window"))
 -- window 나누기 (LazyVim: <C-w> 창 명령, <leader>- <leader>| 나누기, <leader>wd 닫기, <leader>wm 크게 보기). window는 buffer(세션의 대화·
--- canvas) 하나를 보이는 자리다. 한 탭에서 대화를 보이는 window는 하나: 대화 window를 나누면 canvas 고르기 창을 열어 고른 것을 그쪽에
+-- canvas) 하나를 보이는 자리다. 나누면 새 window도 같은 buffer: 대화 window면 그 세션 (한 탭의 대화 window는 모두 지금 세션, 스크롤·커서는
+-- window마다)
 group("<C-w>", L("window", "windows"))
 for _, m in ipairs({
   { "h", "window.left", L("왼쪽 창", "Left window") },
