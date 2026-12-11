@@ -306,13 +306,15 @@ hmap(n, "g-", "edit.undo_older")
 hmap(n, "g+", "edit.undo_newer")
 hmap(n, "R", "edit.replace_mode")
 -- 그 밖: [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
--- gx 커서의 주소·경로 열기 (macOS open). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
+-- gx 커서의 주소·경로 열기 (macOS open), gf 커서의 파일(대화 글의 경로·도구 블록의 파일·canvas 안 상대 링크)을 canvas로 (지금 window가
+-- canvas면 그 window에, 대화면 오른쪽에 나눠서. .md가 아니면 알리기만). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
 for _, m in ipairs({
   { "[(", "motion.unmatched_paren_prev" }, { "[{", "motion.unmatched_brace_prev" }, { "])", "motion.unmatched_paren_next" }, { "]}", "motion.unmatched_brace_next" },
   { "ga", "info.char" }, { "g8", "info.bytes" }, { "g<C-g>", "info.position" }, { "gx", "open.cursor" },
 }) do
   hmap(nv, m[1], m[2])
 end
+hmap(n, "gf", "open.file")
 -- visual에서 gv는 지금 고르기와 지난 고르기를 바꾼다
 hmap(vis, "gv", "visual.reselect")
 hmap(n, "]p", "edit.paste_after_indent")
@@ -376,6 +378,7 @@ for _, m in ipairs({
   { "l", "window.right", L("오른쪽 창", "Right window") },
   { "s", "window.split", L("아래로 나누기", "Split below") },
   { "v", "window.vsplit", L("오른쪽으로 나누기", "Split right") },
+  { "f", "open.file_split", L("커서의 파일을 아래에", "Split and open file under cursor") },
   { "c", "window.close", L("window 닫기", "Close window") },
   { "q", "window.close", L("window 닫기", "Close window") },
   { "o", "window.only", L("다른 window 모두 닫기 (트리도)", "Close other windows (tree too)") },
