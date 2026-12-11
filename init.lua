@@ -399,8 +399,8 @@ map(n, "<leader>|", "window.vsplit", L("오른쪽으로 나누기", "Split windo
 group("<leader>w", L("window", "windows"))
 map(n, "<leader>wd", "window.close", L("window 닫기", "Delete window"))
 map(n, "<leader>wm", "window.maximize", L("window 크게 ↔ 되돌리기", "Maximize ↔ restore window"))
--- 탭 (LazyVim: <leader><tab> 묶음, vim gt gT). 탭마다 window 나눔·buffer 목록·지금 세션·세션 트리가 따로다. 새 탭은 welcome이고 지금 탭 바로
--- 뒤에, 탭을 닫으면 오른쪽 탭으로 (마지막 탭이면 왼쪽). gt에 숫자를 붙이면 그 번호의 탭, gT는 그만큼 앞 탭
+-- 탭 (LazyVim: <leader><tab> 묶음, vim gt gT). 탭마다 window 나눔·buffer 목록·지금 세션·세션 트리가 따로다. 새 탭은 welcome이고 맨 끝에,
+-- 탭을 닫으면 오른쪽 탭으로 (마지막 탭이면 왼쪽). gt에 숫자를 붙이면 그 번호의 탭, gT는 그만큼 앞 탭
 group("<leader><tab>", L("탭", "tabs"))
 map(n, "<leader><tab><tab>", "tab.new", L("새 탭", "New Tab"))
 map(n, "<leader><tab>]", "tab.next", L("다음 탭", "Next Tab"))
