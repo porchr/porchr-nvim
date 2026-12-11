@@ -6,7 +6,7 @@
 -- 전체 키는 Space sk로 본다. 그래서 바닥 안내 줄은 끈다.
 -- 입력창은 vim처럼 편집한다: normal·insert·visual, 이동·연산자·텍스트 객체·붙이기·실행 취소. 엔진은 porchr-ui(Rust),
 -- 여기서는 키만 묶는다. 대화 창(본문)은 읽기 전용 버퍼다: 글자 커서로 같은 이동을 쓰고, v V y로 고르고 복사한다.
--- 트리·맥락 보드·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
+-- 트리·답 창은 창 전용 키(win)가 먼저라 같은 j k가 그 창의 동작이 된다.
 -- 내장 전역 키(Ctrl+Q, Ctrl+X, Tab 등)는 끈다. 입력창 글 편집 키(Enter 보내기, Alt·Shift+Enter, BS, 화살표 등)는 porchr-ui 것이 남는다.
 -- 키 제약: F키를 쓰지 않는다. Option+숫자는 AeroSpace가 쓴다.
 
@@ -312,7 +312,8 @@ hmap(n, "g+", "edit.undo_newer")
 hmap(n, "R", "edit.replace_mode")
 -- 그 밖: [( [{ ]) ]} 짝 없는 괄호, ]p [p 지금 줄 들여쓰기에 맞춰 붙이기, ga g8 g Ctrl+g 글자·자리 정보 (알림),
 -- gx 커서의 주소·경로 열기 (macOS open), gf 커서의 파일(대화 글의 경로·도구 블록의 파일·canvas 안 상대 링크)을 canvas로 (지금 window가
--- canvas면 그 window에, 대화면 오른쪽에 나눠서. .md가 아니면 알리기만). 숫자를 세다가 Del은 끝 자리를 지운다 (porchr-ui)
+-- canvas면 그 window에, 대화면 오른쪽에 나눠서. 캔버스(세션 main 폴더의 .porchr/canvas/ 아래 .md)가 아니면 알리기만). 숫자를 세다가 Del은
+-- 끝 자리를 지운다 (porchr-ui)
 for _, m in ipairs({
   { "[(", "motion.unmatched_paren_prev" }, { "[{", "motion.unmatched_brace_prev" }, { "])", "motion.unmatched_paren_next" }, { "]}", "motion.unmatched_brace_next" },
   { "ga", "info.char" }, { "g8", "info.bytes" }, { "g<C-g>", "info.position" }, { "gx", "open.cursor" },
@@ -525,8 +526,10 @@ map(n, "<leader>bf", "session.fork", L("세션 fork", "Fork session"))
 -- 지금 세션의 모델·effort·권한 모드 창 (porchr가 띄우는 claude에 넘기는 값, 입력창 /model·/effort도 이 창을 연다). 창은 화면 묶음 것
 map(n, "<leader>bm", "session.spec", L("모델·effort·권한 모드", "Model·effort·permission mode"))
 group("<leader>f", L("파일·새로 만들기", "file/new"))
--- canvas 열기 (LazyVim Find Files 자리): 맨 위에 캔버스(.porchr/canvas/), 그 아래 세션 폴더의 .md. 대화 window에서 열면 오른쪽에 나눠서
+-- canvas 열기 (LazyVim Find Files 자리): 캔버스만 (main 세션 폴더의 .porchr/canvas/ 아래 .md). 대화 window에서 열면 오른쪽에 나눠서
 map(n, "<leader>ff", "canvas.pick", L("canvas 열기", "Open canvas"))
+-- 에이전트가 마지막으로 쓴 캔버스 열기 (알림 "에이전트가 캔버스를 썼다"가 이 키를 보인다). 대화 window면 porchr.opt.canvas_split 쪽에 나눠서
+map(n, "<leader>fc", "canvas.open_last", L("쓴 캔버스 열기", "Open written canvas"))
 map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션: 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
 -- Enter로 그 폴더에 새 세션. 없는 폴더는 만들지 않고 알린다. 창 안 키는 porchr-ui가 받는다 (세션 고르기 창과 같다)
@@ -540,13 +543,10 @@ map(n, "<leader>fa", "session.adopt", L("에이전트 세션 이어받기", "Ado
 -- 세션 트리 키(<leader>e, 트리 창 안의 키)는 여기서 묶지 않는다: 화면 묶음 porchr-code의 tree 플러그인이
 -- 조작 모양이 nvim이면(이 플러그인을 조작 플러그인으로 읽으면) neo-tree식 키로 묶는다. 트리 부품의 키는 그 부품이 조작 모양마다 갖는다
 
--- 맥락 보드 키(<leader>mm, <leader>ma, 보드 창 안의 키)는 여기서 묶지 않는다: 화면 묶음 porchr-code의 board 플러그인이
--- 조작 모양이 nvim이면(이 플러그인을 조작 플러그인으로 읽으면) 묶음 <leader>m과 같이 묶는다. 보드 부품의 키는 그 부품이 조작 모양마다 갖는다
-
 -- 찾기·알림·나가기
 group("<leader>s", L("찾기", "search"))
 map(n, "<leader>sk", "keymap.list", L("키맵 목록", "Keymaps"))
--- 세션 찾기 (LazyVim의 grep 자리): 모든 세션의 기록(질문·답·생각·도구 제목·질문 창·보드·출력)에서 찾는
+-- 세션 찾기 (LazyVim의 grep 자리): 모든 세션의 기록(질문·답·생각·도구 제목·질문 창·출력)에서 찾는
 -- 가운데 창. 치고 멈추면 찾는다. 창 안: Ctrl+N/P·↑↓ 옮기기, Enter 가기(그 세션의 그 메시지, 찾은 말이 / 찾는 글이 되어 n N),
 -- Esc 닫기, Ctrl+T 이 폴더 아래만 ↔ 모든 세션. 다시 열면 지난 말·결과가 그대로다. 다른 세션에서 왔으면 Space bb로 돌아간다
 -- 세션 id 앞 4글자 이상(또는 전체 id)을 치면 그 세션 줄이 결과 맨 위에 뜬다 (Enter로 그 세션으로, porchr ui <id 앞자리>와 같은 규칙)
