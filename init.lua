@@ -517,6 +517,8 @@ map(n, "<leader>bo", "buffer.close_others", L("다른 buffer 빼기", "Delete ot
 map(n, "<leader>bl", "buffer.close_left", L("왼쪽 buffer 빼기", "Delete buffers to the left"))
 map(n, "<leader>br", "buffer.close_right", L("오른쪽 buffer 빼기", "Delete buffers to the right"))
 map(n, "<leader>bD", "session.delete", L("세션 지우기", "Delete session"))
+-- 지금 세션의 에이전트 프로세스 닫기 (기록은 남고 다음 글이 다시 띄운다, buffer 빼기 <leader>bd와 다르다): 턴 중·백그라운드 작업이 남았으면 묻는다
+map(n, "<leader>bx", "session.close_agent", L("에이전트 프로세스 닫기", "Close agent process"))
 -- 지금 세션 이름 바꾸기 (트리 r과 같은 창, 비우고 Enter면 자동 이름으로), 세션 정보 (창 안 Enter 그 값 복사·y id 복사·r 이름 바꾸기), id 복사
 map(n, "<leader>bR", "session.rename", L("세션 이름 바꾸기", "Rename session"))
 map(n, "<leader>bc", "session.info", L("세션 정보", "Session info"))
