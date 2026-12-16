@@ -282,7 +282,8 @@ end
 for _, m in ipairs({ { "g*", "search.part_forward" }, { "g#", "search.part_backward" }, { "gd", "search.declaration" }, { "gD", "search.declaration" } }) do
   hmap(nv, m[1], m[2])
 end
--- 블록·턴 점프·마크 (대화 창에서 먹는다). { }가 vim 문단이면 블록은 한 단계 큰 절(section) [[ ]], 턴은 [t ]t (t = turn).
+-- 블록·턴·링크 점프·마크 (대화 창에서 먹는다). { }가 vim 문단이면 블록은 한 단계 큰 절(section) [[ ]], 턴은 [t ]t (t = turn),
+-- 링크 글은 [l ]l (Markdown 링크는 링크 글 처음, 맨 주소는 그 주소. canvas window에서도).
 -- [[ ]]는 블록 처음으로 ([[는 블록 가운데면 먼저 그 블록 처음, 숫자 접두, visual에서는 고른 범위를 늘린다).
 -- 대화 창 전용(win)으로 묶으면 그 창에서 [b [t [z가 가려져서 보통 키로 묶는다 (아래 [z ]z와 같다. 입력창·canvas window에서는 아무것도 안 한다).
 -- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } ( ) % [[ ]] [t ]t 마크로 가기).
@@ -291,6 +292,8 @@ map(nv, "]]", "block.next", L("다음 블록", "Next block"))
 map(nv, "[[", "block.prev", L("앞 블록 (블록 가운데면 그 블록 처음)", "Previous block (mid-block: start of this block)"))
 map(nv, "]t", "turn.next", L("다음 턴", "Next turn"))
 map(nv, "[t", "turn.prev", L("앞 턴 (턴 가운데면 그 턴 처음)", "Previous turn (mid-turn: start of this turn)"))
+map(nv, "]l", "link.next", L("다음 링크 글", "Next link text"))
+map(nv, "[l", "link.prev", L("앞 링크 글 (링크 가운데면 그 링크 처음)", "Previous link text (mid-link: start of this link)"))
 map(n, "m", "mark.set", L("마크 두기 (+ a~z)", "Set mark (+ a-z)"))
 map(nv, "'", "mark.jump_line", L("마크 줄로 (+ a~z, '' 뛰기 전)", "Jump to mark line (+ a-z, '' before the jump)"))
 map(nv, "`", "mark.jump", L("마크 글자로 (+ a~z)", "Jump to mark position (+ a-z)"))
