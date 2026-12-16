@@ -569,8 +569,12 @@ group("z", L("접기", "fold"))
 
 -- 에이전트 상태는 화면 묶음 porchr-code의 statusline 플러그인이 그리는 진행 줄(대화 맨 아래)과 머리줄에 보인다
 
--- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase)
+-- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase).
+-- 세션을 다시 띄울 때 처음부터 다시 받는 지난 이벤트(porchr.state().replay_seq까지)는 건너뛴다: buffer·탭을 바꿔 그 세션을 다시 띄울 때마다
+-- 지난 멈춘 턴마다 알림이 다시 떴다
 p.on("turn_ended", function(ev)
+  local st = p.state() or {}
+  if ev.seq <= (st.replay_seq or 0) then return end
   if ev.payload.stopReason == "cancelled" then
     p.notify(L("턴을 멈췄다 (porchr-nvim)", "Turn stopped (porchr-nvim)"))
   end
