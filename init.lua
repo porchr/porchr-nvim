@@ -517,6 +517,8 @@ map(n, "<leader>bo", "buffer.close_others", L("다른 buffer 빼기", "Delete ot
 map(n, "<leader>bl", "buffer.close_left", L("왼쪽 buffer 빼기", "Delete buffers to the left"))
 map(n, "<leader>br", "buffer.close_right", L("오른쪽 buffer 빼기", "Delete buffers to the right"))
 map(n, "<leader>bD", "session.delete", L("세션 지우기", "Delete session"))
+-- 지금 세션의 에이전트 프로세스 닫기 (기록은 남고 다음 글이 다시 띄운다, buffer 빼기 <leader>bd와 다르다): 턴 중·백그라운드 작업이 남았으면 묻는다
+map(n, "<leader>bx", "session.close_agent", L("에이전트 프로세스 닫기", "Close agent process"))
 -- 지금 세션 이름 바꾸기 (트리 r과 같은 창, 비우고 Enter면 자동 이름으로), 세션 정보 (창 안 Enter 그 값 복사·y id 복사·r 이름 바꾸기), id 복사
 map(n, "<leader>bR", "session.rename", L("세션 이름 바꾸기", "Rename session"))
 map(n, "<leader>bc", "session.info", L("세션 정보", "Session info"))
@@ -569,8 +571,12 @@ group("z", L("접기", "fold"))
 
 -- 에이전트 상태는 화면 묶음 porchr-code의 statusline 플러그인이 그리는 진행 줄(대화 맨 아래)과 머리줄에 보인다
 
--- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase)
+-- 코어 이벤트: 멈춘 턴은 알려 준다. 이벤트는 코어가 보낸 모양 그대로다 (payload 필드는 camelCase).
+-- 세션을 다시 띄울 때 처음부터 다시 받는 지난 이벤트(porchr.state().replay_seq까지)는 건너뛴다: buffer·탭을 바꿔 그 세션을 다시 띄울 때마다
+-- 지난 멈춘 턴마다 알림이 다시 떴다
 p.on("turn_ended", function(ev)
+  local st = p.state() or {}
+  if ev.seq <= (st.replay_seq or 0) then return end
   if ev.payload.stopReason == "cancelled" then
     p.notify(L("턴을 멈췄다 (porchr-nvim)", "Turn stopped (porchr-nvim)"))
   end
