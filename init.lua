@@ -82,9 +82,10 @@ map(i, "<C-c>", "mode.normal", "NORMAL")
 -- 보내면 NORMAL로 간다 (위 normal_after_submit)
 
 -- vim 이동. normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다.
--- 입력창과 대화 창이 같은 키를 쓴다. 대화 창에서 j k(숫자 없는 gg G도)는 화면 줄 단위다 (LazyVim의 j → gj와 같다)
+-- 입력창과 대화 창이 같은 키를 쓴다. j k는 숫자가 없으면 화면 줄, 숫자를 주면 글 줄이다 (LazyVim의 j → gj와 같다. 연산자 뒤는 글 줄).
+-- 대화 창에서는 숫자를 줘도 화면 줄이고, 숫자 없는 gg G도 맨 위·맨 아래 화면 줄이다
 for _, m in ipairs({
-  { "h", "motion.left" }, { "l", "motion.right" }, { "j", "motion.down" }, { "k", "motion.up" },
+  { "h", "motion.left" }, { "l", "motion.right" }, { "j", "motion.display_down" }, { "k", "motion.display_up" },
   { "w", "motion.word_next" }, { "b", "motion.word_prev" }, { "e", "motion.word_end" },
   { "W", "motion.WORD_next" }, { "B", "motion.WORD_prev" }, { "E", "motion.WORD_end" },
   { "0", "motion.line_start" }, { "^", "motion.first_char" }, { "$", "motion.line_end" },
