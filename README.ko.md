@@ -27,7 +27,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
 
   | 키 | 동작 |
   |---|---|
-  | `<leader>qq` | 나가기 |
+  | `<leader>qq` | 나가기 (그 뒤 코어가 할 일은 코어 설정 `[core] on_ui_quit`대로, `stop`이고 도는 턴이나 백그라운드 작업이 있으면 porchr-ui가 먼저 묻는다: porchr-ui README) |
   | `<leader>aa` / `<leader>ac` / `<leader>aj` / `<leader>ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
   | `<leader>ap` | 권한 모드 다시 고르기 (porchr-ui 처음 실행 창, `setup.permission`) |
   | `<leader>ak` | 조작 플러그인 다시 고르기 (porchr-ui 처음 실행 창, `setup.keymap`: 이 플러그인, 화면 묶음 porchr-code의 normal 조작 …, 고르면 바로 다시 읽는다. `[ui] plugins`·`--plugin`에 조작 플러그인을 적었으면 그것이 이긴다) |

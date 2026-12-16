@@ -27,7 +27,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
 
   | Key | Action |
   |---|---|
-  | `<leader>qq` | Quit |
+  | `<leader>qq` | Quit (what the core does then follows the core setting `[core] on_ui_quit`; with `stop` and a running turn or background task porchr-ui asks first: see porchr-ui's README) |
   | `<leader>aa` / `<leader>ac` / `<leader>aj` / `<leader>ar` | Go to answer pane / Stop turn / Go to session waiting for an answer / Reconnect to core |
   | `<leader>ap` | Pick permission mode again (porchr-ui first-run window, `setup.permission`) |
   | `<leader>ak` | Pick the control plugin again (porchr-ui first-run window, `setup.keymap`: this plugin, the screen bundle porchr-code's normal controls …; picking reloads right away. A control plugin named in `[ui] plugins` or `--plugin` wins) |
