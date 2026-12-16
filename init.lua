@@ -26,6 +26,9 @@ p.opt.leader = " "
 p.opt.hangul_keys = true
 p.opt.builtin_keys = false
 p.opt.hintline = false
+-- tmux 안이면 porchr-ui 패인에 @pane-is-vim 표시를 둔다 (smart-splits.nvim과 같은 관례): tmux 설정의 Ctrl+h/j/k/l 바인딩이 이 표시를 보고
+-- 그 키를 porchr-ui에 넘긴다 (아래 window 이동. porchr-ui README "tmux에서")
+p.opt.tmux_pane_is_vim = true
 p.opt.timeoutlen = 300
 -- y d c x는 시스템 클립보드에도 넣고, p는 시스템 클립보드에서 꺼낸다 (LazyVim의 clipboard=unnamedplus와 같다)
 p.opt.clipboard = "unnamedplus"

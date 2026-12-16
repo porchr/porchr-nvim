@@ -86,7 +86,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   **세션 트리:** 트리의 키(`<leader>e`와 트리 창 안의 키)와 옵션(`tree_open`·`tree_width`·`tree_scope`)은 기본 화면 묶음 porchr-code의 tree 플러그인이 갖는다. 이 플러그인을 조작 플러그인으로 쓰면 tree 플러그인이 nvim 모양 키(neo-tree식)로 묶는다. 키 표는 [porchr-code README](https://github.com/porchr/porchr-code/blob/main/README.ko.md#세션-트리)에 있다. Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   숫자 접두는 NORMAL 어디서나 된다 (대화 창에서 `3j`는 세 화면 줄, `2}`는 두 블록).
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 대화 맨 아래의 진행 줄과 입력창 아래의 머리줄에 보인다 (porchr-code의 statusline 플러그인).
-  **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다.
+  **tmux 패인과 Ctrl+h/j/k/l:** 이 플러그인은 `porchr.opt.tmux_pane_is_vim = true`로 porchr-ui가 tmux 패인에 `@pane-is-vim` 표시(smart-splits.nvim과 같은 관례)를 두게 한다. tmux 설정의 Ctrl+h/j/k/l 바인딩이 `#{@pane-is-vim}`을 보면 porchr-ui까지 온다 (줄은 porchr-ui README "tmux에서". vim-tmux-navigator의 `is_vim` 정규식에 `porchr-ui`를 넣었으면 뺀다: 모드 없는 normal 조작으로 띄운 porchr-ui에서도 그 키를 가져간다).
   한글 입력 상태에서도 normal 모드 키가 먹는다 (`<leader>ㅂㅂ` = `<leader>qq`, `ㅇㅇ` = `dd`, `hangul_keys`. Shift 글자 `A` `I` `D` 등은 한글 상태에서 소문자가 된다: 아래 "한·중·일 입력기").
   **한·중·일 입력기:** 한글 상태의 Shift 글자는 터미널이 Shift를 빼고 자모만 보낸다 (두벌식에서 Shift가 글자를 바꾸지 않는 19개 `A` `S` `D` `F` `G` `H` `J` `K` `L` `Z` `X` `C` `V` `B` `N` `M` `Y` `U` `I`. Ghostty는 Shift만 누른 글자 키에 수식을 붙이지 않는다). 그래서 porchr-ui가 `A`와 `a`를 가를 수 없다. 메시지는 한글로 치고 NORMAL·답 창에서는 영문으로 쓰려면, INSERT를 나가거나 답 창으로 갈 때 macOS 입력기를 영문으로 바꾸는 도구를 붙인다 (nvim의 im-select.nvim과 같은 자리). porchr는 입력기를 바꾸지 않는다. 아래는 [macism](https://github.com/laishulu/macism)(`brew install laishulu/homebrew/macism`)으로 하는 예다. `~/.config/porchr/init.lua`에 넣는다:
 
