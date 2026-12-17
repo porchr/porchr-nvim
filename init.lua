@@ -434,9 +434,9 @@ hmap(n, "gT", "tab.prev")
 group("<leader>u", L("화면", "ui"))
 map(n, "<leader>ui", "input.toggle", L("입력창 켜기/끄기", "Toggle input box"))
 map(n, "<leader>uC", "theme.pick", L("테마 고르기 (미리 보기)", "Pick theme (preview)"))
--- 끝난 도구 블록 숨기기 (porchr#9): 이어진 숨긴 블록은 흐린 자리 줄 하나(`⋯ 도구 3 숨김`)로 남는다. 그 porchr-ui 전체에 걸리고
--- 켤 때마다 꺼진 채로 시작한다. 숨긴 채로 시작하려면 ~/.config/porchr/init.lua에 porchr.opt.hide_tools = true
-map(n, "<leader>ut", "transcript.toggle_tools", L("끝난 도구 블록 숨기기/보이기", "Hide/show finished tool blocks"))
+-- 작업 과정 숨기기 (porchr#62): 턴의 사용자 글과 마지막 에이전트 글 사이(생각·도구·중간 글)를 줄 없이 뺀다. 턴 끝 줄은 남는다.
+-- 그 porchr-ui 전체에 걸리고 켤 때마다 꺼진 채로 시작한다. 숨긴 채로 시작하려면 ~/.config/porchr/init.lua에 porchr.opt.hide_work = true
+map(n, "<leader>ut", "transcript.toggle_work", L("작업 과정 숨기기/보이기", "Hide/show Work"))
 
 -- 대화 창(본문): 이동은 위의 vim 이동 그대로 (글자 커서, { }도 vim 문단). 대화 창에서만 먹는 키는 블록 단위다 (win = "transcript").
 -- 블록 사이 이동은 [[ ]] (위 블록·턴 점프), za·Enter는 커서가 있는 블록 펼치기/접기,
@@ -446,14 +446,16 @@ local function cmap(modes, keys, target, desc)
 end
 cmap(n, "za", "block.toggle", L("펼치기/접기 · 그림 줄은 갤러리", "Toggle fold · gallery on an image line"))
 -- 도구 블록은 접힘 ↔ 앞 30줄 (za·Enter). zO는 전부(명령·입력 전체·결과 전체·서브에이전트 안쪽까지), zc는 한 단계 접기
+-- (그 블록이 이미 접혔거나 접을 수 없으면 그 블록이 든 작업 과정을 한 줄로 접는다: nvim에서 접힌 접기의 zc가 바깥 접기를 접듯이)
 cmap(n, "zO", "block.full", L("전부 펴기", "Open fully"))
 cmap(n, "zc", "block.close", L("한 단계 접기", "Close one level"))
--- 본문 접기 (nvim 접기 키. 블록 하나가 접기 하나다): zo 한 단계 펴기 (zc의 거꾸로: 접힘 → 30줄 → 전부), zC 다 접기,
--- zA 접혔으면 전부 ↔ 다 접기, zR zM 모든 블록 전부 펴기·접기, zv 커서 블록이 접혔으면 펴기,
--- zj 다음 접는 블록(생각·도구·출력) 처음, zk 앞 접는 블록 끝, [z ]z 펼친 접는 블록의 처음·끝
+-- 본문 접기 (nvim 접기 키. 블록 하나가 접기 하나고, 작업 과정이 그 바깥 접기다): zo 한 단계 펴기 (zc의 거꾸로: 접힘 → 30줄 → 전부),
+-- zC 다 접기 (작업 과정도), zA 접혔으면 전부 ↔ 다 접기, zR zM 모든 블록·작업 과정 펴기·접기, zv 커서 블록이 접혔으면 펴기,
+-- zj 다음 접는 블록(생각·도구·출력·접힌 작업 과정) 처음, zk 앞 접는 블록 끝, [z ]z 펼친 접는 블록의 처음·끝.
+-- 접힌 작업 과정 줄에서 za·Enter·zo·zO·zA·zv는 그 작업 과정을 편다
 for _, m in ipairs({
-  { "zo", "block.open", L("한 단계 펴기", "Open one level") }, { "zC", "block.close_all", L("다 접기", "Close fully") }, { "zA", "block.toggle_all", L("전부 펴기 ↔ 다 접기", "Open fully ↔ close fully") },
-  { "zR", "block.open_every", L("모든 블록 전부 펴기", "Open all blocks fully") }, { "zM", "block.close_every", L("모든 블록 접기", "Close all blocks") }, { "zv", "block.reveal", L("접혔으면 펴기", "Open if closed") },
+  { "zo", "block.open", L("한 단계 펴기", "Open one level") }, { "zC", "block.close_all", L("다 접기 (작업 과정도)", "Close fully (and its Work)") }, { "zA", "block.toggle_all", L("전부 펴기 ↔ 다 접기", "Open fully ↔ close fully") },
+  { "zR", "block.open_every", L("모든 블록·작업 과정 전부 펴기", "Open all blocks and Work fully") }, { "zM", "block.close_every", L("모든 블록·작업 과정 접기", "Close all blocks and Work") }, { "zv", "block.reveal", L("접혔으면 펴기", "Open if closed") },
   { "zj", "block.next_fold", L("다음 접는 블록", "Next fold") }, { "zk", "block.prev_fold", L("앞 접는 블록 끝", "End of previous fold") },
 }) do
   cmap(nv, m[1], m[2], m[3])
