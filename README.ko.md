@@ -65,7 +65,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `i` `a` `I` `A` `o` `O` (입력창에서) / `Esc` `Ctrl+C` | INSERT (여기서·뒤에서·줄 첫 글자·줄 끝·아래 줄·위 줄) / NORMAL. 본문(대화 창)에서는 아무것도 하지 않는다 |
   | `Enter` | 대화 창: 커서가 있는 블록 펼치기/접기, 입력창(NORMAL): 보내기. 대화 창 질문 밑 그림 줄(`[Image #2] 8×4 png`)이면 그 질문의 그림을 그 그림부터 크게 보이는 갤러리 창 (그 줄이나 질문 그림 상자를 눌러도, 상자는 첫 그림부터). 갤러리에서 `h`/`l`·`←`/`→` 앞·다음 그림, `Esc`·`q` 닫기 (창과 키는 화면 묶음 porchr-code의 transcript 플러그인 것) |
   | `Enter` (INSERT) | 보내기. 보내면 NORMAL로 간다 (`normal_after_submit = true`). 턴이 도는 중이라 못 보냈으면 INSERT 그대로. INSERT에 남으려면 `~/.config/porchr/init.lua`에 `porchr.opt.normal_after_submit = false` |
-  | `h l j k w b e W B E 0 ^ $ gg G` | 이동 (숫자 접두: `3w`, `10l`, `5G` = 다섯째 줄). 화살표·Home·End도 이동. 입력창과 대화 창이 같다. 대화 창에서 `j` `k`(숫자 없는 `gg` `G`도)는 화면 줄 단위 |
+  | `h l j k w b e W B E 0 ^ $ gg G` | 이동 (숫자 접두: `3w`, `10l`, `5G` = 다섯째 줄). 화살표·Home·End도 이동. 입력창과 대화 창이 같다. `j` `k`(와 ↑ ↓)는 숫자가 없으면 화면 줄, 숫자를 주면 글 줄 (LazyVim과 같다, 길게 감긴 줄에서 다른 줄처럼 움직인다). 대화 창에서는 숫자를 줘도 화면 줄이고, 숫자 없는 `gg` `G`도 화면 줄 단위 |
   | `{` `}` / `Ctrl+d` `Ctrl+u` | 앞·다음 빈 줄(vim 문단, 공백만 있는 줄은 빈 줄이 아니다. 입력창은 `d}`, 대화 창은 `y}`도 된다. 대화 창에서는 블록 안 빈 줄(에이전트 글의 문단 사이, 출력 안 빈 줄)과 블록 사이 빈 줄에 선다) / 반 화면 (보이는 곳과 커서를 같이). 입력창은 커서 위아래에 4줄을 남기고 스크롤한다 |
   | 입력창: `d` `c` `y` + 이동·`iw`·`aw`, `dd` `cc` `yy` | 지우기·바꾸기·복사 (`d2w` = `2dw`). 누르는 중인 키는 입력창 제목에 (`· d2`) |
   | 입력창: `x` `X` `D` `C` / `p` `P` / `u` `Ctrl+r` / `g-` `g+` | 글자 지우기 / 붙이기 / 실행 취소·다시 하기 (INSERT 하나가 실행 취소 한 번) / 바꾼 차례로 앞·뒤 상태 (nvim처럼 실행 취소 나무: 되돌린 뒤 고쳐도 되돌린 상태가 갈래로 남고, `g-` `g+`는 갈래를 건너 간다) |
@@ -77,7 +77,8 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | 대화 창: `]]` `[[` / `za` / `zO` / `zc` / `Y` / `Ctrl+d` `Ctrl+u` | 다음·앞 블록 처음(블록 가운데에서 `[[`는 그 블록 처음, visual에서는 고른 범위를 블록 단위로 늘린다) / 커서 블록 펼치기·접기 (도구는 앞 30줄, 질문 밑 그림 줄에서는 `Enter`처럼 그림 갤러리) / 전부 펴기 (도구는 명령·입력 전체·결과 전체·서브에이전트 안쪽까지) / 한 단계 접기 (전부 → 30줄 → 접힘) / 커서 블록 원문 복사(에이전트 글은 Markdown, 도구는 명령과 결과 전체) / 반 화면. `za` `zO` `zc` `Y`는 대화 창 전용 키다 (`win = "transcript"`). `]]` `[[`는 그 창에서 `]t` `]b` `]z`를 가리지 않게 보통 키로 묶었다 (다른 창에서는 아무것도 안 한다) |
   | `/` `?` / `n` `N` / `*` `#` / `Esc` | 찾기 (머리줄 자리에 찾기 줄, 치는 동안 따라간다, Esc는 원래 자리로) / 다음·앞 찾은 곳 (끝에서 돌면 `W`) / 커서 낱말 찾기 / 찾은 곳 칠하기 끄기. 입력창과 대화 창의 글을 찾는다. 소문자만 치면 대소문자를 가리지 않는다 (smartcase). 대화 창에서는 접힌 블록 안도 찾아서 편다 |
   | 대화 창: `]t` `[t` | 다음·앞 턴 처음 (t = turn, 사용자 질문 블록. `[t`는 턴 가운데면 그 턴 처음, 더 없으면 맨 아래·맨 위 줄) |
-  | 대화 창: `m` + a~z / `'` + 글자 / `` ` `` + 글자 / `''` | 마크 두기 / 그 줄로 / 그 글자로 / 뛰기 전 자리 (`/ n N * # gg G { } ( ) % [[ ]] [t ]t`와 마크로 가기가 뛰기). `'`를 누르고 기다리면 마크 목록 |
+  | 대화 창: `]l` `[l` | 다음·앞 링크 글 처음 (l = link. Markdown 링크는 뒤에 보이는 주소가 아니라 링크 글, 맨 주소는 그 주소. 파일 경로는 링크가 아니다. `[l`은 링크 가운데면 그 링크 처음, 더 없으면 그대로. canvas window에서도) |
+  | 대화 창: `m` + a~z / `'` + 글자 / `` ` `` + 글자 / `''` | 마크 두기 / 그 줄로 / 그 글자로 / 뛰기 전 자리 (`/ n N * # gg G { } ( ) % [[ ]] [t ]t [l ]l`와 마크로 가기가 뛰기). `'`를 누르고 기다리면 마크 목록 |
   | `Ctrl+g` (NORMAL·INSERT) | 입력창 글을 `$EDITOR`(nvim)로 편집 (Claude Code의 Ctrl+G). 저장하고 닫으면 입력창 글이 바뀐다 (보내지 않는다, `u`로 되돌린다). `:cq`면 그대로 |
 
   **세션 찾기:** LazyVim의 grep 자리(`<leader>sg` `<leader>/` `<leader>sw`)다. 찾는 창과 그 키는 porchr-code의 pickers 플러그인 것이다 (어느 조작 플러그인이든 같은 키). 치고 멈추면 찾는다. 도는 턴의 글은 그 턴이 끝나야 찾히니, 지금 세션의 도는 턴은 `/`로 찾는다. 셸에서는 `porchr search`, 그 자리에서 열기는 `porchr ui <id> --seq <n>`
@@ -85,7 +86,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   **세션 트리:** 트리의 키(`<leader>e`와 트리 창 안의 키)와 옵션(`tree_open`·`tree_width`·`tree_scope`)은 기본 화면 묶음 porchr-code의 tree 플러그인이 갖는다. 이 플러그인을 조작 플러그인으로 쓰면 tree 플러그인이 nvim 모양 키(neo-tree식)로 묶는다. 키 표는 [porchr-code README](https://github.com/porchr/porchr-code/blob/main/README.ko.md#세션-트리)에 있다. Ctrl+h로 트리에 들어가고 Ctrl+l로 나온다. 지운 세션은 휴지통(상태 폴더의 `trash/`)으로 간다.
   숫자 접두는 NORMAL 어디서나 된다 (대화 창에서 `3j`는 세 화면 줄, `2}`는 두 블록).
   NORMAL은 창을 옮기지 않는다: 처음에는 입력창에서 NORMAL로 시작하고, INSERT에서 Esc를 누르면 입력창에 남는다 (nvim과 같다). 에이전트 상태는 대화 맨 아래의 진행 줄과 입력창 아래의 머리줄에 보인다 (porchr-code의 statusline 플러그인).
-  **tmux를 vim-tmux-navigator식으로 쓰면** `is_vim` 정규식에 `porchr-ui`를 더해야 Ctrl+h/j/k/l이 porchr-ui까지 온다.
+  **tmux 패인과 Ctrl+h/j/k/l:** 이 플러그인은 `porchr.opt.tmux_pane_is_vim = true`로 porchr-ui가 tmux 패인에 `@pane-is-vim` 표시(smart-splits.nvim과 같은 관례)를 두게 한다. tmux 설정의 Ctrl+h/j/k/l 바인딩이 `#{@pane-is-vim}`을 보면 porchr-ui까지 온다 (줄은 porchr-ui README "tmux에서". vim-tmux-navigator의 `is_vim` 정규식에 `porchr-ui`를 넣었으면 뺀다: 모드 없는 normal 조작으로 띄운 porchr-ui에서도 그 키를 가져간다).
   한글 입력 상태에서도 normal 모드 키가 먹는다 (`<leader>ㅂㅂ` = `<leader>qq`, `ㅇㅇ` = `dd`, `hangul_keys`. Shift 글자 `A` `I` `D` 등은 한글 상태에서 소문자가 된다: 아래 "한·중·일 입력기").
   **한·중·일 입력기:** 한글 상태의 Shift 글자는 터미널이 Shift를 빼고 자모만 보낸다 (두벌식에서 Shift가 글자를 바꾸지 않는 19개 `A` `S` `D` `F` `G` `H` `J` `K` `L` `Z` `X` `C` `V` `B` `N` `M` `Y` `U` `I`. Ghostty는 Shift만 누른 글자 키에 수식을 붙이지 않는다). 그래서 porchr-ui가 `A`와 `a`를 가를 수 없다. 메시지는 한글로 치고 NORMAL·답 창에서는 영문으로 쓰려면, INSERT를 나가거나 답 창으로 갈 때 macOS 입력기를 영문으로 바꾸는 도구를 붙인다 (nvim의 im-select.nvim과 같은 자리). porchr는 입력기를 바꾸지 않는다. 아래는 [macism](https://github.com/laishulu/macism)(`brew install laishulu/homebrew/macism`)으로 하는 예다. `~/.config/porchr/init.lua`에 넣는다:
 
@@ -103,12 +104,13 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   macism이 PATH에 없으면 아무 말 없이 아무 일도 없다 (`>/dev/null`). 안 바뀌면 porchr-ui를 띄운 셸에서 `command -v macism`을 보거나 절대 경로(`/opt/homebrew/bin/macism`)로 적는다. 답 창은 포커스가 갈 때다: 권한 요청이 와도 입력창에 쓰던 글이 있으면 답 창으로 저절로 가지 않아서, Tab·`<leader>aa`로 갈 때 바뀐다. `/` 찾기 줄은 알리지 않고, 화면 플러그인의 창(세션 고르기 창, 이름 바꾸기 창 …)에서는 이 예가 바꾸지 않는다: 거기서 한글로 바꿨다면 닫은 뒤 한/영 키를 누른다. 한글로 되돌리지는 않는다 (INSERT에 들어가서 한/영 키를 누른다. 되돌리기는 macOS 버그로 늦거나 안 먹을 때가 있다). INSERT 안의 한글 상태 Ctrl 키(Ctrl+N 자동완성 등)는 이것 없이도 된다 (porchr-ui README "키보드 확장"). SSH로 다른 컴퓨터의 porchr-ui에 붙으면 그 컴퓨터에서 돌아서 이 Mac의 입력기를 바꾸지 못한다. `porchr.on_ui`는 porchr-ui [플러그인 API 설명서](https://github.com/porchr/porchr-ui/blob/main/docs/plugin-api.ko.md)에 있다
   **입력창 vim 편집:** 엔진은 porchr-ui에 있고 여기서는 키만 묶는다. 연산자 뒤 텍스트 객체는 `operator` 키맵(nvim omap)에 묶는다. `clipboard = "unnamedplus"`라 `y` `d` `c` `x`는 시스템 클립보드에도 들어가고 `p`는 시스템 클립보드에서 꺼낸다 (LazyVim과 같다). 단어는 nvim처럼 글자 갈래로 나눈다 (`porchr를`은 두 단어, `W`는 하나).
   **nvim 기본 동작:** nvim `:h index`와 맞대어 입력창·본문에서 뜻이 있는 것을 넣었다. 엔진은 porchr-ui이고, 같은 글·같은 키를 `nvim --headless`에 넣은 결과와 맞대는 시험이 있다 (porchr-ui `tests/vim/cases.txt`). 다 아는 vim 키라 which-key에서는 숨겼다 (`<leader>sk`에는 보인다).
+  - flash (LazyVim의 flash.nvim, porchr-ui `tests/vim/flash.txt`가 flash.nvim을 얹은 nvim과 맞댄다): `f` `F` `t` `T`는 줄을 넘어 찾고 소문자로 치면 대소문자를 가리지 않는다. 찾는 동안 찾는 쪽 글이 흐려지고 보이는 찾는 글자가 칠해진다. 칠이 남은 동안 `f` `t`는 글자를 묻지 않고 처음 찾은 쪽으로 하나 더, `F` `T`는 반대쪽으로 (`;` `,`도). `s`는 친 글이 맞는 보이는 곳마다 그 뒤 글자에 이름표를 붙이고, 이름표를 치면 그리로 간다 (Enter는 다음 맞는 곳, 연산자 뒤면 그 글자까지, visual이면 고른 범위를 늘린다). 바꾸기 `s` `S`는 LazyVim처럼 없다 (`cl` `cc`)
   - 이동: `ge` `gE` `f` `F` `t` `T` `;` `,` `%`(숫자면 그 % 줄) `(` `)` `+` `-` `_` `g_` `|` `go` `gj` `gk` `g0` `g^` `g$` `gm` `gM`, `Ctrl+n` `Ctrl+p`(j k), `BS`(줄 처음이면 앞 줄 끝), Ctrl·Shift+화살표(단어), `Ctrl+Home` `Ctrl+End`(이 둘은 INSERT에서도). 본문에서도 먹는다 (`gj` `gk`는 `j` `k`와 같다)
   - 텍스트 객체: `iW` `aW` `i"` `a"` `i'` `a'` `` i` `` `` a` `` `i(` `a(`(`ib` `)`도) `i[` `i{`(`iB` `}`도) `i<` `ip` `ap` `is` `as` `it` `at`
-  - 편집 (입력창): `r` `J` `gJ` `~` `s` `S` `Y`(= `y$`) `gp` `gP` `gI` `Ctrl+a` `Ctrl+x` `.`(되풀이) `gv`, 연산자 `gu` `gU` `g~` `g?` `>` `<` (두 번이면 줄: `guu` `gUU` `>>`), 숫자 붙은 INSERT(`3ia`, `2o`)
-  - visual: `u` `U` `~` `g?` `>` `<` `r` `J` `gJ` `p` `P` `D` `X` `Y` `C` `S` `R` `s` `Ctrl+a` `Ctrl+x` `g Ctrl+a` `g Ctrl+x` `O`
+  - 편집 (입력창): `r` `J` `gJ` `~` `Y`(= `y$`) `gp` `gP` `gI` `Ctrl+a` `Ctrl+x` `.`(되풀이) `gv`, 연산자 `gu` `gU` `g~` `g?` `>` `<` (두 번이면 줄: `guu` `gUU` `>>`), 숫자 붙은 INSERT(`3ia`, `2o`)
+  - visual: `u` `U` `~` `g?` `>` `<` `r` `J` `gJ` `p` `P` `D` `X` `Y` `C` `R` `Ctrl+a` `Ctrl+x` `g Ctrl+a` `g Ctrl+x` `O`
   - INSERT: `←` `→`(줄 안에서만: 줄 끝·처음에서 멈춘다, nvim 기본 `whichwrap`. REPLACE도) `Ctrl+w` `Alt+BS`(앞 단어, nvim 단어 갈래) `Ctrl+u`(줄 앞) `Ctrl+t` `Ctrl+d`(들여쓰기) `Ctrl+y`(윗줄 글자) `Ctrl+v` `Ctrl+q`(다음 키 그대로, Tab도) `Ctrl+r "`·`Ctrl+r +`(레지스터·클립보드), `Alt+v`(클립보드 그림을 질문에 `[Image #N]`으로, porchr-ui `input.paste_image`. `Ctrl+v`는 vim의 그대로 넣기로 두고, Alt+V는 Claude Code가 Windows에서 쓰는 키다. macOS Ghostty는 `macos-option-as-alt`를 켰을 때만 Option+v를 Alt+v로 보낸다. 터미널에 끌어 놓은 그림 파일은 INSERT·NORMAL 어디서나 붙는다. 터미널이 붙여넣기 이벤트를 하면(Ghostty 1.4.0 이상, tmux 안이면 `focus-events on`) Cmd+V로도 화면 갈무리가 붙는다: porchr-ui README "질문에 그림"), Option+←·Option+→(단어 처음·단어 끝 뒤, 셸·macOS와 같다. Ghostty는 기본 키로 보낸다. Option+b·f는 Ghostty `macos-option-as-alt`를 켰을 때. porchr-ui 입력창 편집 키라 여기서 묶지 않는다)
-  - 들여쓰기: `autoindent = true`, `shiftwidth = 2` (nvim autoindent·smarttab, LazyVim shiftwidth): `o` `O`·줄바꿈이 윗줄 들여쓰기를 따르고, 들여쓰기만 두고 나가면 지운다. `cc` `S`는 들여쓰기를 남긴다
+  - 들여쓰기: `autoindent = true`, `shiftwidth = 2` (nvim autoindent·smarttab, LazyVim shiftwidth): `o` `O`·줄바꿈이 윗줄 들여쓰기를 따르고, 들여쓰기만 두고 나가면 지운다. `cc`는 들여쓰기를 남긴다
   **nvim 기본 동작 더:** 같은 방식으로 맞댄다 (화면 스크롤은 porchr-ui `tests/vim/screen.txt`: 창 높이 10, scrolloff 4)
   - 화면 (입력창·본문): `Ctrl+e` `Ctrl+y` 한 줄, `Ctrl+f` `Ctrl+b`(`PageDown` `PageUp` `Shift+↓↑`, 이것들은 INSERT에서도) 한 쪽, `zt` `zz` `zb`(`z<CR>` `z.` `z-`는 첫 글자로) `z+` `z^`, `M`, `H` `L`(visual·연산자 뒤만: normal은 앞·뒤 buffer). 끝에서는 빈 줄 없이 채운다 (nvim은 글 끝 아래 빈 줄까지 내린다. 커서는 nvim과 같은 줄)
   - 뛰기: `Ctrl+o` `Ctrl+i`(입력창·대화 창 따로. `Ctrl+i`는 터미널이 Tab과 가를 때: tmux 밖 Ghostty 등. **tmux 안에서는 Tab으로 와서 흐린 글 받기가 된다.** tmux 안에서도 쓰려면 porchr-ui README "tmux에서"의 Ctrl+i 줄을 tmux 설정에 더한다), `g;` `g,` 바꾼 곳, `gi` 지난 INSERT 자리, `` ]` `` `` [` `` `]'` `['` 다음·앞 마크. 입력창에도 마크 `m{a-z}`와 특별 마크 `'[ '] '< '> '^ '. '( ') '{ '}` (연산자 뒤에서도: `d'a`)
@@ -118,14 +120,14 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   - `Ctrl+l`(다시 그리기)은 창 이동이라 그대로, INSERT `Ctrl+k`(다이그래프)는 아직 없다
 
   **블록 visual:** `Ctrl+v`로 V-BLOCK (`v` `V` `Ctrl+v`로 서로 오간다). 화면 열로 네모나게 고른다 (탭은 8칸까지, 한글·그림 글자는 2칸). 입력창과 대화 창에서 (대화 창은 보이는 대로의 네모, 복사만)
-  - 모든 visual 키가 블록에도 먹는다: `d` `x` `c` `s` `y` `r` `~` `u` `U` `g?` `>` `<` `J` `gJ` `p` `P` `Ctrl+a` `Ctrl+x` `g Ctrl+a`, `$`(줄마다 줄 끝까지), `o`
-  - 블록에서만: `I` `A`(블록 앞·뒤에 입력하고 나오면 고른 줄마다. `A`는 짧은 줄을 블록 끝까지 채운다, `$A`는 줄 끝마다), `D` `C`(줄 끝까지), `X` `Y`(블록 지우기·복사), `S` `R`(고른 줄 바꾸기), `O`(같은 줄의 다른 모서리)
+  - 모든 visual 키가 블록에도 먹는다: `d` `x` `c` `y` `r` `~` `u` `U` `g?` `>` `<` `J` `gJ` `p` `P` `Ctrl+a` `Ctrl+x` `g Ctrl+a`, `$`(줄마다 줄 끝까지), `o`
+  - 블록에서만: `I` `A`(블록 앞·뒤에 입력하고 나오면 고른 줄마다. `A`는 짧은 줄을 블록 끝까지 채운다, `$A`는 줄 끝마다), `D` `C`(줄 끝까지), `X` `Y`(블록 지우기·복사), `R`(고른 줄 바꾸기), `O`(같은 줄의 다른 모서리)
   - `zy`(줄마다 뒤 공백 없이 복사), `zp` `zP`(블록을 뒤 공백 없이 붙이기). 블록 레지스터는 `p` `P` `gp` `gP` `]p` `[p`와 INSERT `Ctrl+r "`도 받는다. 한 줄 글을 블록에 `p`하면 고른 줄마다 들어간다 (nvim과 같다)
   - 연산자 뒤 `Ctrl+v`: 다음 이동을 블록으로 (`d<C-v>2j`). `.`는 같은 줄 수·칸 수의 블록에 되풀이한다
   - visual에서 짧은 줄로 `j`하면 커서가 줄 끝 너머 한 칸에 선다 (nvim과 같다: 그 줄의 줄바꿈까지 고른다)
   **본문 읽기 전용 버퍼:** 대화 창에 글자 커서가 생겼다. 들어가면 맨 아래 줄(기억한 자리가 화면에 보이면 그 자리)이고, 커서가 맨 아래 줄이면 새 글을 따라간다. 커서 위아래에 4줄을 남기고 스크롤한다
   **마우스:** 누르면 입력창·대화 창의 그 글자로 커서가 간다 (INSERT에서 입력창 밖을 누르면 NORMAL로). 두 번은 낱말, 세 번은 줄(V-LINE)을 고르고, 끌면 누른 창 안에서 고른다: 고른 것은 VISUAL로 남으니 평소처럼 `y`로 복사한다. 누르면 고르기는 끝난다. 바퀴는 마우스 밑 창으로 가서 그 창을 넘긴다 (`porchr.opt.mousescroll`, 3줄). 대화 창의 링크(링크 글·보이는 주소·표 안 링크 글)는 porchr-ui가 누르기로 연다: macOS Ghostty·Warp는 그냥 클릭(Cmd+클릭도), 그 밖은 Ctrl·Alt+클릭이고, 두 번 누르기 시간(0.5초)이 지나면 연다 (두 번 누르면 낱말을 고르고 열지 않는다. 끄기는 `porchr.opt.mouselinks = false`, porchr-ui README "링크"). 마우스 없이 열려면 `gx` (링크 글 위에서도)
-  **찾기·턴 점프·마크·`$EDITOR`:** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]` `[t` `]t`는 입력창에서는 아무것도 하지 않는다 (입력창 마크는 보내면 비운다)
+  **찾기·턴 점프·마크·`$EDITOR`:** `ignorecase = true`, `smartcase = true` (LazyVim 기본). 찾기 줄은 porchr-ui가 받는다 (BS·Ctrl+W·Ctrl+U, ↑↓ 지난 찾기, 한글은 그대로). 마크는 세션마다, porchr-ui를 끄면 사라진다. `[[` `]]` `[t` `]t` `[l` `]l`은 입력창에서는 아무것도 하지 않는다 (입력창 마크는 보내면 비운다)
 - **Cmd로 줄 옮기기 (Cmd+j·Cmd+k):** Cmd 키는 porchr-ui에 오지 않는다: Ghostty가 기본으로 `super+k`(화면 지우기)·`super+j`(선택으로 스크롤)를 쓰고, tmux 3.5a는 Ctrl·Alt·Shift만 넘긴다. `<A-j>` `<A-k>`(입력창 줄 옮기기, 트리 옮기기)를 Cmd+j·Cmd+k로 쓰려면 Ghostty 설정에 아래 두 줄을 넣어 Cmd+j·Cmd+k가 Alt+j·Alt+k를 보내게 한다 (Ghostty의 기본 키 둘을 덮는다. LazyVim도 같은 키라 nvim에서도 줄을 옮긴다). porchr는 Ghostty 설정을 고치지 않는다
   ```
   keybind = super+j=text:\x1bj

@@ -42,9 +42,9 @@ local function load_with(lang)
   _G.porchr = p
   dofile(entry)
   _G.porchr = nil
-  -- 플러그인이 내는 알림: 멈춘 턴
-  got.handlers.turn_ended({ payload = { stopReason = "cancelled" } })
-  got.handlers.turn_ended({ payload = { stopReason = "end_turn" } })
+  -- 플러그인이 내는 알림: 멈춘 턴 (지난 이벤트를 다시 받는 동안은 알리지 않으니 seq가 있다: state()에 replay_seq가 없으면 0)
+  got.handlers.turn_ended({ seq = 1, payload = { stopReason = "cancelled" } })
+  got.handlers.turn_ended({ seq = 2, payload = { stopReason = "end_turn" } })
   return got
 end
 
@@ -78,11 +78,12 @@ for k in pairs(ko.groups) do if en.groups[k] == nil then bad("ko에만 있는 �
 for k in pairs(en.groups) do if ko.groups[k] == nil then bad("en에만 있는 묶음: %s", k) end end
 if #ko.notes ~= #en.notes then bad("알림 수가 다르다: ko %d, en %d", #ko.notes, #en.notes) end
 if #ko.notes ~= 1 then bad("멈춘 턴만 알린다: 알림 %d개", #ko.notes) end
--- 두 언어가 같은 설명은 정한 것만 (모드 이름). 한국어에 L 없이 영어를 적으면 여기서 걸린다
-local SAME = { NORMAL = true, INSERT = true }
+-- 두 언어가 같은 설명은 정한 것만: 모드 이름, 사용자가 정한 말 buffer·window (한국어 글에서도 그대로 쓴다. 다른 글은 L로 옮긴다).
+-- 한국어에 L 없이 영어를 적으면 여기서 걸린다
+local SAME = { NORMAL = true, INSERT = true, buffer = true, window = true }
 for k, s in pairs(ko_t) do
   if en_t[k] == s and not SAME[s] then bad("두 언어가 같다 (L(한국어, 영어)로): %s = %q", k, s) end
-  if en_t[k] ~= s and not has_hangul(s) then bad("한국어 쪽에 한글이 없다 (L의 순서가 바뀌었나): %s = %q", k, s) end
+  if en_t[k] ~= s and not has_hangul(s) and not SAME[s] then bad("한국어 쪽에 한글이 없다 (L의 순서가 바뀌었나): %s = %q", k, s) end
 end
 -- porchr.lang이 없거나(옛 porchr-ui) 모르는 값이면 영어
 for _, lang in ipairs({ false, "fr" }) do

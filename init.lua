@@ -26,6 +26,9 @@ p.opt.leader = " "
 p.opt.hangul_keys = true
 p.opt.builtin_keys = false
 p.opt.hintline = false
+-- tmux 안이면 porchr-ui 패인에 @pane-is-vim 표시를 둔다 (smart-splits.nvim과 같은 관례): tmux 설정의 Ctrl+h/j/k/l 바인딩이 이 표시를 보고
+-- 그 키를 porchr-ui에 넘긴다 (아래 window 이동. porchr-ui README "tmux에서")
+p.opt.tmux_pane_is_vim = true
 p.opt.timeoutlen = 300
 -- y d c x는 시스템 클립보드에도 넣고, p는 시스템 클립보드에서 꺼낸다 (LazyVim의 clipboard=unnamedplus와 같다)
 p.opt.clipboard = "unnamedplus"
@@ -82,9 +85,10 @@ map(i, "<C-c>", "mode.normal", "NORMAL")
 -- 보내면 NORMAL로 간다 (위 normal_after_submit)
 
 -- vim 이동. normal·visual에서, 숫자 접두가 된다 (3w, 2dd, d3w). 화살표·Home·End도 이동이다.
--- 입력창과 대화 창이 같은 키를 쓴다. 대화 창에서 j k(숫자 없는 gg G도)는 화면 줄 단위다 (LazyVim의 j → gj와 같다)
+-- 입력창과 대화 창이 같은 키를 쓴다. j k는 숫자가 없으면 화면 줄, 숫자를 주면 글 줄이다 (LazyVim의 j → gj와 같다. 연산자 뒤는 글 줄).
+-- 대화 창에서는 숫자를 줘도 화면 줄이고, 숫자 없는 gg G도 맨 위·맨 아래 화면 줄이다
 for _, m in ipairs({
-  { "h", "motion.left" }, { "l", "motion.right" }, { "j", "motion.down" }, { "k", "motion.up" },
+  { "h", "motion.left" }, { "l", "motion.right" }, { "j", "motion.display_down" }, { "k", "motion.display_up" },
   { "w", "motion.word_next" }, { "b", "motion.word_prev" }, { "e", "motion.word_end" },
   { "W", "motion.WORD_next" }, { "B", "motion.WORD_prev" }, { "E", "motion.WORD_end" },
   { "0", "motion.line_start" }, { "^", "motion.first_char" }, { "$", "motion.line_end" },
@@ -165,6 +169,10 @@ for _, m in ipairs({
 }) do
   hmap(nv, m[1], m[2])
 end
+-- flash.nvim(LazyVim): f F t T는 줄을 넘어 찾고 찾는 글자를 칠한다 (소문자로 치면 대소문자를 가리지 않는다). 칠한 것이 남은 동안
+-- f t는 글자를 묻지 않고 다음으로, F T는 앞으로 (; ,도 그대로). s는 친 글이 맞는 보이는 곳마다 이름표를 붙이고 이름표를 치면 그리로 간다
+-- (연산자 뒤면 그 글자까지, visual이면 고른 범위를 늘린다). 입력창과 대화 창에서
+map({ n, v, vl, vb, o }, "s", "flash.jump", L("이름표로 뛰기 (flash)", "Flash"))
 -- 화면 스크롤: Ctrl+e Ctrl+y 한 줄, Ctrl+f Ctrl+b(PageDown PageUp Shift+↓↑) 한 쪽, zt zz zb 커서 줄을 위·가운데·아래로
 -- (z<CR> z. z-는 첫 글자로), z+ z^ 다음·앞 쪽, H M L 보이는 곳의 위·가운데·아래 줄 (normal의 H L은 LazyVim처럼 앞·뒤 buffer라
 -- visual과 연산자 뒤에서만, 아래 buffer 키). 입력창과 대화 창에서.
@@ -210,22 +218,24 @@ end
 for _, m in ipairs({ { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" } }) do
   map(o, m[1], m[2])
 end
--- 편집 (입력창): r 글자 바꾸기, J gJ 줄 잇기, ~ 대소문자, s S, Y(y$), gp gP, gI, Ctrl+a Ctrl+x 숫자, . 되풀이, gv 지난 고르기
+-- 편집 (입력창): r 글자 바꾸기, J gJ 줄 잇기, ~ 대소문자, Y(y$), gp gP, gI, Ctrl+a Ctrl+x 숫자, . 되풀이, gv 지난 고르기.
+-- s S(바꾸기)는 LazyVim처럼 묶지 않는다 (s는 아래 flash 뛰기, 같은 일은 cl cc)
 for _, m in ipairs({
   { "r", "edit.replace_char" }, { "J", "edit.join" }, { "gJ", "edit.join_nospace" }, { "~", "edit.toggle_case_char" },
-  { "s", "edit.substitute" }, { "S", "edit.substitute_line" }, { "Y", "edit.yank_to_end" },
+  { "Y", "edit.yank_to_end" },
   { "gp", "edit.paste_after_move" }, { "gP", "edit.paste_before_move" }, { "gI", "edit.insert_col1" },
   { "<C-a>", "edit.increment" }, { "<C-x>", "edit.decrement" }, { ".", "edit.repeat" }, { "gv", "visual.reselect" },
 }) do
   hmap(n, m[1], m[2])
 end
--- visual: u U ~ g? 대소문자, > < 들여쓰기(숫자만큼), r J gJ p P, D X Y C S R(고른 줄), s(c), Ctrl+a Ctrl+x, g Ctrl+a(늘려 가며), O(다른 끝)
+-- visual: u U ~ g? 대소문자, > < 들여쓰기(숫자만큼), r J gJ p P, D X Y C R(고른 줄), Ctrl+a Ctrl+x, g Ctrl+a(늘려 가며), O(다른 끝).
+-- s S는 LazyVim처럼 묶지 않는다 (s는 flash 뛰기, 같은 일은 c와 R)
 for _, m in ipairs({
   { "u", "op.lower" }, { "U", "op.upper" }, { "~", "op.toggle_case" }, { "g?", "op.rot13" },
   { "r", "edit.replace_char" }, { "J", "edit.join" }, { "gJ", "edit.join_nospace" },
   { "p", "edit.paste_after" }, { "P", "edit.paste_before" },
   { "D", "edit.delete_to_end" }, { "X", "edit.delete_to_end" }, { "Y", "edit.yank_to_end" },
-  { "C", "edit.change_to_end" }, { "S", "edit.substitute_line" }, { "R", "edit.substitute_line" }, { "s", "edit.substitute" },
+  { "C", "edit.change_to_end" }, { "R", "edit.substitute_line" },
   { "<C-a>", "edit.increment" }, { "<C-x>", "edit.decrement" }, { "g<C-a>", "edit.increment_seq" }, { "g<C-x>", "edit.decrement_seq" },
   { "O", "visual.swap_corner" }, { "zp", "edit.paste_after_inner" }, { "zP", "edit.paste_before_inner" }, { "zy", "edit.yank_trim" },
 }) do
@@ -281,7 +291,8 @@ end
 for _, m in ipairs({ { "g*", "search.part_forward" }, { "g#", "search.part_backward" }, { "gd", "search.declaration" }, { "gD", "search.declaration" } }) do
   hmap(nv, m[1], m[2])
 end
--- 블록·턴 점프·마크 (대화 창에서 먹는다). { }가 vim 문단이면 블록은 한 단계 큰 절(section) [[ ]], 턴은 [t ]t (t = turn).
+-- 블록·턴·링크 점프·마크 (대화 창에서 먹는다). { }가 vim 문단이면 블록은 한 단계 큰 절(section) [[ ]], 턴은 [t ]t (t = turn),
+-- 링크 글은 [l ]l (Markdown 링크는 링크 글 처음, 맨 주소는 그 주소. canvas window에서도).
 -- [[ ]]는 블록 처음으로 ([[는 블록 가운데면 먼저 그 블록 처음, 숫자 접두, visual에서는 고른 범위를 늘린다).
 -- 대화 창 전용(win)으로 묶으면 그 창에서 [b [t [z가 가려져서 보통 키로 묶는다 (아래 [z ]z와 같다. 입력창·canvas window에서는 아무것도 안 한다).
 -- 마크: m + a~z로 두고, ' + 글자는 그 줄로, ` + 글자는 그 글자로. ''는 뛰기 전 자리 (/ n N * # gg G { } ( ) % [[ ]] [t ]t 마크로 가기).
@@ -290,6 +301,8 @@ map(nv, "]]", "block.next", L("다음 블록", "Next block"))
 map(nv, "[[", "block.prev", L("앞 블록 (블록 가운데면 그 블록 처음)", "Previous block (mid-block: start of this block)"))
 map(nv, "]t", "turn.next", L("다음 턴", "Next turn"))
 map(nv, "[t", "turn.prev", L("앞 턴 (턴 가운데면 그 턴 처음)", "Previous turn (mid-turn: start of this turn)"))
+map(nv, "]l", "link.next", L("다음 링크 글", "Next link text"))
+map(nv, "[l", "link.prev", L("앞 링크 글 (링크 가운데면 그 링크 처음)", "Previous link text (mid-link: start of this link)"))
 map(n, "m", "mark.set", L("마크 두기 (+ a~z)", "Set mark (+ a-z)"))
 map(nv, "'", "mark.jump_line", L("마크 줄로 (+ a~z, '' 뛰기 전)", "Jump to mark line (+ a-z, '' before the jump)"))
 map(nv, "`", "mark.jump", L("마크 글자로 (+ a~z)", "Jump to mark position (+ a-z)"))
