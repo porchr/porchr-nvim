@@ -488,6 +488,20 @@ for _, w in ipairs({ "transcript", "canvas" }) do
 end
 -- zy도 z로 시작해서 대화 창에 묶는다 (블록이면 줄마다 뒤 공백 없이 복사)
 map(vis, "zy", "edit.yank_trim", { win = "transcript", hidden = true })
+-- 시작 화면 (porchr-ui를 세션 없이 켰을 때, 입력창이 없다): 한 글자 키. 조작 플러그인과 상관없이 같은 키다 (화면 묶음 porchr-code의 normal
+-- 조작도). 메뉴는 화면 묶음이 이 창에 묶인 키로 그린다. 세션 트리는 <leader>e도 된다. 트리·고르기 창에서 연 세션이 시작 화면 자리에 뜬다
+local function smap(keys, target, desc)
+  map(n, keys, target, { desc = desc, win = "start" })
+end
+smap("f", "session.pick", L("세션 찾기 (세션 고르기 창)", "Find sessions (session picker)"))
+smap("c", "canvas.pick", L("캔버스 찾기", "Find canvases"))
+smap("s", "snapshot.restore", L("Restore: 지난번 닫을 때의 탭·window 되살리기", "Restore: bring back the tabs and windows of the last close"))
+smap("r", "session.recent", L("최근 세션 (최근 활동 순)", "Recent sessions (most recent activity first)"))
+smap("n", "start.new", L("새 세션 (welcome: 첫 글을 쓴다)", "New session (welcome: type the first message)"))
+smap("/", "search.sessions", L("세션 글 찾기", "Search session text"))
+smap("e", "tree.toggle", L("세션 트리", "Session tree"))
+smap("q", "quit", L("나가기", "Quit"))
+
 -- 답 창: j k는 답 줄을 옮긴다. 화면 묶음 porchr-code의 ask 플러그인이 같은 키를 다시 묶어 그 창에서 쓰고, 그 플러그인이 없을 때
 -- porchr-ui의 최소판 답 고르기에서 이 묶음이 쓰인다 (↑↓·Ctrl+N/P·숫자·Enter·Esc는 답 창이 먼저 받는다)
 map(n, "j", "block.next", { desc = L("아래 답", "Next answer"), win = "permission", hidden = true })
