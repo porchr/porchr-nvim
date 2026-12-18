@@ -470,6 +470,22 @@ for _, m in ipairs(scrolls) do
   end
 end
 cmap(n, "Y", "block.yank", L("블록 원문 복사", "Copy block raw text"))
+-- 대화 창·canvas window(읽기 전용)의 i a I A: 입력창으로 가서 INSERT (window를 위아래로 나눴을 때 Ctrl+j를 여러 번 누르지 않게).
+-- i a는 입력창의 지난 커서 자리에서 vim 그대로 (i는 그 글자 앞, a는 뒤: INSERT에서 Esc로 나왔으면 a가 쓰던 자리), I는 글 맨 앞,
+-- A는 글 맨 끝. 숫자 접두는 버린다. Enter는 그대로 블록 펼치기. normal에만 묶어 연산자 뒤 글 대상(yiw)·visual의 i a는 그대로
+local function to_input(...)
+  local steps = { ... }
+  return function()
+    p.action("focus.input")
+    for _, a in ipairs(steps) do p.action(a) end
+  end
+end
+for _, w in ipairs({ "transcript", "canvas" }) do
+  map(n, "i", to_input("edit.insert"), { desc = L("입력창에서 입력", "Insert in input box"), win = w })
+  map(n, "a", to_input("edit.append"), { desc = L("입력창에서 커서 뒤에 입력", "Append in input box"), win = w })
+  map(n, "I", to_input("motion.first_line", "motion.line_start", "edit.insert"), { desc = L("입력창 글 맨 앞에서 입력", "Insert at start of input"), win = w })
+  map(n, "A", to_input("motion.last_line", "edit.append_end"), { desc = L("입력창 글 맨 끝에서 입력", "Append at end of input"), win = w })
+end
 -- zy도 z로 시작해서 대화 창에 묶는다 (블록이면 줄마다 뒤 공백 없이 복사)
 map(vis, "zy", "edit.yank_trim", { win = "transcript", hidden = true })
 -- 답 창: j k는 답 줄을 옮긴다. 화면 묶음 porchr-code의 ask 플러그인이 같은 키를 다시 묶어 그 창에서 쓰고, 그 플러그인이 없을 때
