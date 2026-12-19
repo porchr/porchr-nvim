@@ -27,7 +27,7 @@ p.opt.hangul_keys = true
 p.opt.builtin_keys = false
 p.opt.hintline = false
 -- tmux 안이면 porchr-ui 패인에 @pane-is-vim 표시를 둔다 (smart-splits.nvim과 같은 관례): tmux 설정의 Ctrl+h/j/k/l 바인딩이 이 표시를 보고
--- 그 키를 porchr-ui에 넘긴다 (아래 window 이동. porchr-ui README "tmux에서")
+-- 그 키를 porchr-ui에 넘긴다 (아래 window 이동. porchr-ui 안내서 "tmux에서")
 p.opt.tmux_pane_is_vim = true
 p.opt.timeoutlen = 300
 -- y d c x는 시스템 클립보드에도 넣고, p는 시스템 클립보드에서 꺼낸다 (LazyVim의 clipboard=unnamedplus와 같다)
@@ -266,7 +266,7 @@ end
 -- macOS Ghostty에서 Option+v가 Alt+v로 오려면 macos-option-as-alt. 그림 파일은 터미널에 끌어 놓으면 경로 붙여 넣기로 붙는다
 map(i, "<A-v>", "input.paste_image", L("클립보드 그림 붙이기", "Paste clipboard image"))
 -- 줄 옮기기 (LazyVim <A-j> <A-k>, nvim :move): 지금 줄(visual이면 고른 줄들)을 아래·위로, 숫자만큼. INSERT·visual은 그대로.
--- Cmd+j·Cmd+k로 쓰려면 Ghostty 설정에 `keybind = super+j=text:\x1bj`·`keybind = super+k=text:\x1bk` (README "Cmd로 줄 옮기기")
+-- Cmd+j·Cmd+k로 쓰려면 Ghostty 설정에 `keybind = super+j=text:\x1bj`·`keybind = super+k=text:\x1bk` (docs/guide.ko.md "Cmd로 줄 옮기기")
 for _, m in ipairs({ { "<A-j>", "edit.move_line_down", L("줄 아래로 옮기기", "Move line down") }, { "<A-k>", "edit.move_line_up", L("줄 위로 옮기기", "Move line up") } }) do
   map({ n, v, vl, vb, i, "replace" }, m[1], m[2], m[3])
 end
@@ -307,7 +307,7 @@ map(n, "m", "mark.set", L("마크 두기 (+ a~z)", "Set mark (+ a-z)"))
 map(nv, "'", "mark.jump_line", L("마크 줄로 (+ a~z, '' 뛰기 전)", "Jump to mark line (+ a-z, '' before the jump)"))
 map(nv, "`", "mark.jump", L("마크 글자로 (+ a~z)", "Jump to mark position (+ a-z)"))
 -- 뛰기: Ctrl+o Ctrl+i 뛰기 목록 (입력창·대화 창 따로. Ctrl+i는 터미널이 Tab과 가를 때: Ghostty 등 kitty 키 방식.
--- tmux 안에서는 Tab으로 온다: porchr-ui README "tmux에서"의 Ctrl+i 줄),
+-- tmux 안에서는 Tab으로 온다: porchr-ui 안내서 "tmux에서"의 Ctrl+i 줄),
 -- g; g, 바꾼 곳 목록, gi 지난 INSERT 자리에서 입력 (입력창), ]` [` 다음·앞 마크, ]' [' 그 줄.
 -- 입력창 마크: a~z, ''(뛰기 전), '[ '](바꾸거나 복사한 곳), '< '>(지난 고르기), '^(INSERT에서 나온 자리), '.(마지막으로 바꾼 곳),
 -- '( ') '{ '}(지금 문장·문단). 연산자 뒤에서도 된다 (d'a, y`a). 대화 창은 a~z와 ''
