@@ -55,6 +55,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>fA` | 에이전트 골라 새 세션 (`<leader>fn`은 기본 에이전트로 연다: 설정 파일 `default_agent`) |
   | `<leader>fs` | sub 세션: 지금 세션이 main이면 그 아래, sub면 그 main 아래에 지금 세션의 폴더로 (권한 모드는 main의 지금 모드, main이 계획 모드면 main에 정한 모드. `session.new_sub`) |
   | `<leader>fa` | 에이전트 세션 이어받기 창: porchr 밖(터미널)에서 만든 Claude Code 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다. 그 CLI 기록의 세션 목록(고친 때가 늦은 것부터, 지금 세션의 폴더와 그 아래가 먼저), 치면 거르고 `Enter`. 아래 "이어받기·fork" (`session.adopt`) |
+  | `<leader>ft` | 휴지통 창: 지운 세션과 크기. `Enter` 되살려 열기, `Ctrl+R` 되살리기만, `Ctrl+E` 영구히 지우기, 맨 아래 줄은 비우기 (영구히 지우기는 늘 먼저 묻는다) (`trash.view`) |
   | `<leader>sk` / `<leader>n` | 키맵 목록 / 지난 알림 |
   | `<leader>sg` · `<leader>/` / `<leader>sw` | 세션 찾기 (모든 세션의 기록. 세션 id 앞 4글자 이상을 치면 그 세션 줄이 맨 위) / 커서 낱말·고른 글로 세션 찾기 |
   | `<leader>si` | 보낸 글 찾기 창 (Claude Code의 `Ctrl+R` 창, 아래 "보낸 글 불러오기", `search.history`) |

@@ -55,6 +55,7 @@ The default plugin that lets you drive porchr-ui like nvim/LazyVim. It sets the 
   | `<leader>fA` | New session with a picked agent (`<leader>fn` uses the default agent: `default_agent` in the config file) |
   | `<leader>fs` | Sub session: under the current session if it is a main, or under its main if it is a sub, in the current session's folder (it starts in the main's current permission mode; while the main is in plan mode, in the mode set for the main. `session.new_sub`) |
   | `<leader>fa` | Adopt an agent session: continue a Claude Code session made outside porchr (in a terminal), or the conversation of a deleted porchr session, as a new porchr session. A list of that CLI's recorded sessions (most recently changed first, the current session's folder and below first); type to filter, `Enter`. See "Adopt·fork" below (`session.adopt`) |
+  | `<leader>ft` | Trash: the deleted sessions with their size. `Enter` restores and opens one, `Ctrl+R` only restores it, `Ctrl+E` deletes it forever, the last row empties the trash (deleting always asks first) (`trash.view`) |
   | `<leader>sk` / `<leader>n` | Keymaps / Notification history |
   | `<leader>sg` · `<leader>/` / `<leader>sw` | Search sessions (records of all sessions. Type the first 4 or more characters of a session id and that session's row is at the top) / Search sessions for word·selection |
   | `<leader>si` | Search sent messages window (Claude Code's `Ctrl+R` window, see "Recalling sent messages" below, `search.history`) |

@@ -588,6 +588,8 @@ map(n, "<leader>fs", "session.new_sub", L("sub 세션 (지금 main 아래)", "Su
 -- 에이전트 세션 이어받기: porchr 밖(터미널)에서 만든 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다.
 -- 그 CLI 기록의 세션 목록, 치면 거르고 Enter, 맞는 줄이 없으면 친 글을 세션 id·이름으로. 창 안 키는 porchr-ui가 받는다 (충돌 창 y f n도)
 map(n, "<leader>fa", "session.adopt", L("에이전트 세션 이어받기", "Adopt an agent session"))
+-- 휴지통: 지운 세션을 되살리거나 영구히 지운다 (영구히 지우기는 늘 확인 창)
+map(n, "<leader>ft", "trash.view", L("휴지통", "Trash"))
 
 -- 세션 트리 키(<leader>e, 트리 창 안의 키)는 여기서 묶지 않는다: 화면 묶음 porchr-code의 tree 플러그인이
 -- 조작 모양이 nvim이면(이 플러그인을 조작 플러그인으로 읽으면) neo-tree식 키로 묶는다. 트리 부품의 키는 그 부품이 조작 모양마다 갖는다
