@@ -540,7 +540,7 @@ map(n, "<leader>ah", "flow.handoff", L("흐름 넘기기 (입력창의 글이 �
 map(n, "<leader>au", "usage.view", L("구독 사용량", "Subscription usage"))
 -- 에이전트 CLI 로그인: Claude Code는 porchr 안(claude -p)에서 /login을 막는다. $EDITOR처럼 화면을 넘겨 porchr login(Claude Code의
 -- claude auth login)을 돌리고, 끝나면 Enter로 돌아온다
-map(n, "<leader>al", "agent.login", L("Claude Code 로그인 (porchr login)", "Claude Code login (porchr login)"))
+map(n, "<leader>al", "agent.login", L("에이전트 로그인 (porchr login)", "Agent login (porchr login)"))
 
 -- buffer (LazyVim 버퍼 키): buffer는 세션의 대화(session buffer)나 Markdown 파일(canvas buffer)이고 목록은 탭마다다. H L [b ]b 앞·뒤,
 -- [B ]B 목록 차례 옮기기, <leader>bb 이 window의 바로 전, <leader>, 이 탭 buffer 고르기, <leader><space> 모든 세션 고르기.
@@ -581,6 +581,8 @@ map(n, "<leader>fn", "session.new", L("새 세션", "New session"))
 -- 폴더 골라 새 세션: 세션을 연 폴더가 최근 순, 치면 거른다. / ~ . 로 시작하면 경로 (Tab 채우기, 상대 경로는 지금 세션의 폴더에서).
 -- Enter로 그 폴더에 새 세션. 없는 폴더는 만들지 않고 알린다. 창 안 키는 porchr-ui가 받는다 (세션 고르기 창과 같다)
 map(n, "<leader>fN", "session.new_folder", L("새 세션 (폴더 고르기)", "New session (pick folder)"))
+-- 기본 에이전트(설정 파일 default_agent)가 아닌 에이전트로: <leader>fn은 기본 에이전트로 바로 연다
+map(n, "<leader>fA", "session.new_agent", L("새 세션 (에이전트 고르기)", "New session (pick agent)"))
 -- sub 세션: 지금 세션이 main이면 그 아래, sub면 그 main 아래에, 지금 세션의 폴더로. 권한 모드는 부모 것
 map(n, "<leader>fs", "session.new_sub", L("sub 세션 (지금 main 아래)", "Sub session (under the current main)"))
 -- 에이전트 세션 이어받기: porchr 밖(터미널)에서 만든 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다.
