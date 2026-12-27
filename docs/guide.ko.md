@@ -33,7 +33,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>aa` / `<leader>ac` / `<leader>aj` / `<leader>ar` | 답 창으로 / 턴 멈추기 / 답 대기 세션으로 / 코어 다시 붙기 |
   | `<leader>ap` | 권한 모드 다시 고르기 (porchr-ui 처음 실행 창, `setup.permission`) |
   | `<leader>ak` | 조작 플러그인 다시 고르기 (porchr-ui 처음 실행 창, `setup.keymap`: 이 플러그인, 화면 묶음 porchr-code의 normal 조작 …, 고르면 바로 다시 읽는다. `[ui] plugins`·`--plugin`에 조작 플러그인을 적었으면 그것이 이긴다) |
-  | `<leader>al` | Claude Code 로그인 (`agent.login`): Claude Code는 porchr 안(`claude -p`)에서 `/login`을 막는다. `$EDITOR`처럼 화면을 넘겨 `porchr login`(Claude Code의 `claude auth login`)을 돌리고, 끝나면 Claude Code가 쓴 글을 읽을 수 있게 Enter를 기다렸다가 돌아온다. 0이 아닌 값으로 끝나면 알린다 |
+  | `<leader>al` | 지금 세션의 에이전트 CLI 로그인 (`agent.login`): Claude Code는 porchr 안(`claude -p`)에서 `/login`을 막는다. `$EDITOR`처럼 화면을 넘겨 `porchr login`(Claude Code의 `claude auth login`)을 돌리고, 끝나면 Claude Code가 쓴 글을 읽을 수 있게 Enter를 기다렸다가 돌아온다. 0이 아닌 값으로 끝나면 알린다 |
   | `<leader>au` | 구독 사용량 창: 코어가 모든 세션에서 모은 에이전트마다의 최근 값 (Claude Code: 5시간·7일 창(계정에 따라 다른 창도)의 쓴 비율·풀릴 때까지 남은 시간·풀리는 시각·상태, 추가 사용량, 받은 때, 알린 세션). 값은 Claude Code가 API를 부를 때 알린 그대로다. 거르기 줄 없이 `j` `k` `gg` `G`로 움직이고 `q`로 닫는다 (`usage.view`) |
   | `<leader>ab` | 백그라운드 작업으로: 입력창 밑 줄(도는 서브에이전트·백그라운드 명령)의 작업을 띄운 블록으로, 누를 때마다 다음 작업 (`tasks.jump`) |
   | `<leader>as` | 도는 sub로: 입력창 밑 도는 sub 줄의 sub로. main(이나 돌지 않는 sub)이면 첫 sub, 도는 sub면 다음 sub, 끝이면 main (`subs.jump`) |
@@ -52,6 +52,7 @@ porchr-ui를 nvim/LazyVim처럼 다루게 하는 기본 플러그인. 키맵과 
   | `<leader>bx` | 지금 세션의 에이전트 프로세스 닫기: 대화 기록은 남고 다음 글을 보내면 다시 띄운다 (`porchr close`와 같다, buffer를 목록에서 빼는 `<leader>bd`와 다르다). 턴이 도는 중이거나 백그라운드 작업(백그라운드 명령·하위 에이전트)이 남았으면 확인 창으로 묻는다 (닫으면 같이 끝난다), 쉬면 바로, 끝남이면 알리기만. 트리에서는 `x`가 커서 세션 (`session.close_agent`) |
   | `<leader>bm` | 지금 세션의 모델·effort·권한 모드 창 (porchr-code의 창: 입력창 `/model`·`/effort`도 이 창을 연다, `session.spec`. `/login`·`/status`·`/resume` 같은 porchr가 맡는 다른 슬래시 명령은 porchr-code 안내서에). 이 조작에서는 거르기 줄 없이 열린다: `j` `k` 모델, `h` `l` effort, `gg` `G`, `H` 판 보이기·감추기, `Tab` 권한 모드, `Ctrl+F` 거르기 줄 켜기·끄기, `Enter` 정하기, `q`·`Esc` 닫기 |
   | `<leader>fn` / `<leader>fN` | 새 세션 (지금 세션의 폴더에) / 폴더 골라 새 세션 (세션을 연 폴더가 최근 순, 치면 거르기, `/` `~` `.`로 시작하면 경로를 치고 Tab으로 채우기, Enter. 없는 폴더는 만들지 않는다) |
+  | `<leader>fA` | 에이전트 골라 새 세션 (`<leader>fn`은 기본 에이전트로 연다: 설정 파일 `default_agent`) |
   | `<leader>fs` | sub 세션: 지금 세션이 main이면 그 아래, sub면 그 main 아래에 지금 세션의 폴더로 (권한 모드는 main의 지금 모드, main이 계획 모드면 main에 정한 모드. `session.new_sub`) |
   | `<leader>fa` | 에이전트 세션 이어받기 창: porchr 밖(터미널)에서 만든 Claude Code 세션이나 지운 porchr 세션의 대화를 새 porchr 세션으로 잇는다. 그 CLI 기록의 세션 목록(고친 때가 늦은 것부터, 지금 세션의 폴더와 그 아래가 먼저), 치면 거르고 `Enter`. 아래 "이어받기·fork" (`session.adopt`) |
   | `<leader>sk` / `<leader>n` | 키맵 목록 / 지난 알림 |
