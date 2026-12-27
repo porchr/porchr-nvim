@@ -22,12 +22,14 @@ leader는 Space다. 누르고 잠깐 있으면 which-key 창이 뜨고, 전체 �
 | `Ctrl+h/j/k/l` | 창 이동 (NORMAL) |
 | `<leader><Space>` / `<leader>e` | 세션 고르기 / 세션 트리 |
 | `<leader>fn` / `<leader>fs` | 새 세션 / sub 세션 |
+| `<leader>fA` | 에이전트 골라 새 세션 |
 | `<leader>ac` / `<leader>aa` / `<leader>aj` | 턴 멈추기 / 답 창으로 / 답 대기 세션으로 |
 | `Shift+Tab` (입력창) | 다음 권한 모드 |
 | `<leader>bm` | 모델·effort·권한 모드 창 |
 | `<leader>sg` | 세션 찾기 |
 | `<leader>ff` | canvas 열기 |
-| `<leader>al` | Claude Code 로그인 |
+| `<leader>ft` | 휴지통: 지운 세션 되살리기 |
+| `<leader>al` | 에이전트 로그인 |
 | `<leader>qq` | 나가기 |
 
 옵션은 `~/.config/porchr/init.lua`에서 바꾼다. 예: `porchr.opt.leader = ","`, `porchr.opt.normal_after_submit = false`.

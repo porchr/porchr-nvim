@@ -22,12 +22,14 @@ The leader is Space. Press it and wait a moment for the which-key window; `<lead
 | `Ctrl+h/j/k/l` | Move between windows (NORMAL) |
 | `<leader><Space>` / `<leader>e` | Pick session / Session tree |
 | `<leader>fn` / `<leader>fs` | New session / Sub session |
+| `<leader>fA` | New session with a picked agent |
 | `<leader>ac` / `<leader>aa` / `<leader>aj` | Stop turn / Go to answer pane / Go to session waiting for an answer |
 | `Shift+Tab` (input box) | Next permission mode |
 | `<leader>bm` | Model·effort·permission mode window |
 | `<leader>sg` | Search sessions |
 | `<leader>ff` | Open canvas |
-| `<leader>al` | Claude Code login |
+| `<leader>ft` | Trash: restore deleted sessions |
+| `<leader>al` | Agent login |
 | `<leader>qq` | Quit |
 
 Change options in `~/.config/porchr/init.lua`, for example `porchr.opt.leader = ","` or `porchr.opt.normal_after_submit = false`.
